@@ -17,9 +17,9 @@ export const WALL_H = 1080;
  * opened from the note on the home board, so the wall never reloads under a
  * hand that is writing.
  */
-export type WallView = 'home' | 'day' | 'family' | 'house' | 'memories' | 'note';
+export type WallView = 'home' | 'day' | 'family' | 'house' | 'news' | 'memories' | 'note';
 /** The three doors the dock opens, named, so a new view is never a door by accident. */
-export type WallDoor = 'day' | 'family' | 'house';
+export type WallDoor = 'day' | 'family' | 'house' | 'news';
 
 /** What GET /api/panel answers. */
 export type WallPanel = Awaited<ReturnType<typeof api.panel>>;
@@ -28,7 +28,7 @@ export type WallPanel = Awaited<ReturnType<typeof api.panel>>;
 export const WALL_DOCK = [
   { id: 'day', label: 'THE DAY', sub: 'calendar · photos' },
   { id: 'family', label: 'FAMILY', sub: 'to do · notes' },
-  { id: 'pat', label: 'GARVAN', sub: 'say "Hey Garvan" or tap' },
+  { id: 'news', label: 'NEWS', sub: 'US · Lehigh Valley · Ireland' },
   { id: 'house', label: 'THE HOUSE', sub: 'lights · music · scenes' },
 ] as const;
 
@@ -44,6 +44,7 @@ export const WALL_BLOCK_PLACES: Record<string, readonly WallView[]> = {
   tasks: ['home', 'family'],
   scriptorium: ['home', 'family'],
   map: ['home', 'house'],
+  news: ['news'],
 };
 
 /** Pat, as the page sees her. */

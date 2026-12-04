@@ -1,0 +1,49 @@
+/* THE DÉISE: the wall's NEWS door (WallNews.tsx). The list and the story are
+   white cards on the blue ground; the QR code is always black on white so any
+   phone reads it. Every word is 20 px or more; every row is a 64 px+ target. */
+
+.wall-news { display: grid; grid-template-columns: 780px minmax(0, 1fr); gap: 28px; }
+
+.wall-news-list, .wall-news-story {
+  min-height: 0; overflow: clip; border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); border: var(--border) solid var(--line-soft);
+}
+.wall-news-list { display: flex; flex-direction: column; }
+.wall-news-head {
+  flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding: 14px 22px; border-bottom: var(--border) solid var(--line-soft);
+}
+.wall-news-head span { font-size: 22px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; color: var(--accent-ink); white-space: nowrap; }
+.wall-news-head small { font-size: 20px; color: var(--ink-2); white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
+
+.wall-news-row {
+  all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; min-height: 96px;
+  padding: 14px 22px 14px 16px; border-bottom: 1px solid var(--surface-3); border-left: 6px solid transparent; cursor: pointer;
+}
+.wall-news-row.is-on { background: var(--surface-2); border-left-color: var(--accent); }
+.wall-news-row:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.wall-news-title {
+  font-size: 27px; line-height: 1.2; color: var(--ink);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: clip;
+}
+.wall-news-row.is-on .wall-news-title { font-weight: 600; }
+.wall-news-row small { font-size: 20px; color: var(--ink-2); }
+.wall-news-row small b { color: var(--accent-ink); font-weight: 600; }
+
+.wall-news-story { display: flex; flex-direction: column; gap: 18px; padding: 32px 40px; }
+.wall-news-kick { margin: 0; font-size: 21px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent-ink); font-weight: 600; }
+.wall-news-story h2 { margin: 0; font-family: var(--display); font-size: 44px; line-height: 1.15; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: clip; }
+.wall-news-summary { margin: 0; font-size: 28px; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: clip; }
+.wall-news-nosum { font-style: italic; color: var(--ink-2); }
+
+.wall-news-more { margin-top: auto; display: flex; align-items: center; gap: 28px; padding-top: 22px; border-top: 1px solid var(--surface-3); }
+.wall-news-qr { width: 200px; height: 200px; flex: none; }
+.wall-news-qr-light { fill: var(--qr-light); }
+.wall-news-qr-dark { fill: var(--qr-dark); }
+.wall-news-more div { display: flex; flex-direction: column; gap: 6px; }
+.wall-news-more b { font-size: 30px; font-weight: 600; }
+.wall-news-more span { font-size: 24px; color: var(--ink-2); }
+
+.wall-news-problem { margin: 0; padding: 12px 22px; font-size: 22px; font-style: italic; color: var(--ink-2); background: var(--surface-2); }
+.wall-news-empty { margin: 0; padding: 22px; font-size: 26px; font-style: italic; color: var(--ink-2); }
+.wall-news > .wall-news-empty { grid-column: 1 / -1; color: var(--on-bg-2); }

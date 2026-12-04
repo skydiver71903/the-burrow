@@ -13,6 +13,17 @@ import {
 import type { TasksKeeperPayload, TasksRecordPayload, SavedTask } from '../../server/modules/tasks/index.ts';
 import type { TaskRule } from '../../shared/tasks-words.ts';
 import type { ChristmasPanelBlock, ChristmasWidget, SeasonPayload } from '../../shared/christmas.ts';
+/** THE DÉISE: one news tab as the wall's /api/panel read carries it (server/modules/news). */
+export type NewsSectionView = {
+  id: string;
+  label: string;
+  source: string;
+  items: { id: string; title: string; link: string; summary: string; published: string | null; local?: true }[];
+  fetchedAt: string | null;
+  problem: string | null;
+};
+export type NewsPanelBlock = { sections: NewsSectionView[]; checkedAt: string | null };
+
 export type { TasksKeeperPayload, TasksFamilyPayload, TasksRecordPayload, SavedTask } from '../../server/modules/tasks/index.ts';
 import type { ZoneModeView, ZoneSettings, ZoneControlResponse } from '../../server/modules/tasks/index.ts';
 export type { ZoneModeView, ZoneSettings, ZoneControlResponse } from '../../server/modules/tasks/index.ts';
@@ -3725,6 +3736,8 @@ export const api = {
         telly?: TellyPanelBlock;
         typing?: TypingPanelBlock;
         pensieve?: PensievePanelBlock;
+        /** THE DÉISE: the wall's NEWS door (server/modules/news). */
+        news?: NewsPanelBlock;
       };
     }>('/api/panel'),
   copyworkAssignments: (user?: string) =>

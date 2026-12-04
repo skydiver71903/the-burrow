@@ -112,6 +112,9 @@
      The same in every look: the note is written on cream paper and Burrow Koin is gold in
      every season, so a look changes neither (the ground behind them still follows it).
      The note's inks are told apart by name as well as colour (ISC-53); these name them. */
+  /* THE DÉISE: the News QR code, black on white in every look so any phone reads it. */
+  --qr-light: #ffffff;
+  --qr-dark:  #000000;
   --kit-note-black: #1f2422;
   --kit-note-red:   #a8232e;
   --kit-note-blue:  #1d4f91;

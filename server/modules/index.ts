@@ -9,6 +9,7 @@ import { music } from './music/index.ts';
 import { pensieve } from './pensieve/index.ts';
 import { tasks } from './tasks/index.ts';
 import { map } from './map/index.ts';
+import { news } from './news/index.ts';
 
 /**
  * THE REGISTRY.
@@ -18,7 +19,7 @@ import { map } from './map/index.ts';
  * navigation, the home screen, the wall panel and the export — with no other
  * edit anywhere in the codebase. (ISC-42)
  */
-export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, calendar, music, pensieve, tasks, map];
+export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, calendar, music, pensieve, tasks, map, news];
 
 // Tasks asks the registered modules for the daily habits they keep (the contract's `dailyHabits`).
 habitsFrom(() => MODULES);
@@ -31,6 +32,9 @@ habitsFrom(() => MODULES);
  * MODULES instead once those ties are cut.
  */
 export const HIDDEN_MODULES: ReadonlySet<string> = new Set(['scriptorium']);
+
+/** THE DÉISE: modules shown on the kitchen wall only: their wall block is served, but no nav entry or home widget on phones. */
+export const WALL_ONLY_MODULES: ReadonlySet<string> = new Set(['news']);
 
 export function moduleById(id: string): BurrowModule | undefined {
   return MODULES.find((m) => m.id === id);
@@ -56,7 +60,7 @@ export function navigation(
   viewer?: { admin?: boolean; family?: boolean; scopes?: string[] },
 ) {
   const scopes = viewer?.scopes;
-  const shown = mods.filter((module) => !HIDDEN_MODULES.has(module.id));
+  const shown = mods.filter((module) => !HIDDEN_MODULES.has(module.id) && !WALL_ONLY_MODULES.has(module.id));
   const visibleModules = scopes
     ? shown.filter(
         (module) =>
