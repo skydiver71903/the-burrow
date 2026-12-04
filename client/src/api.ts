@@ -1414,7 +1414,7 @@ export type TellyHistoryRow = {
   started_at: string;
   start_label: string;
   playing_minutes: number;
-  /** Why 'Plex says 90 and the Burrow says 60' is answerable. */
+  /** Why 'Plex says 90 and the Déise says 60' is answerable. */
   segments: TellySegment[];
 };
 export type TellyHistory = {
@@ -2080,7 +2080,7 @@ export type StuckCard = {
 };
 
 /**
- * PENSIEVE — the family's photos, read through the Burrow from the house photo
+ * PENSIEVE — the family's photos, read through the Déise from the house photo
  * server (run ISA burrow-pensieve, § API contract). Every URL in these payloads
  * is a Burrow route; the client never learns the photo server's address or key.
  */

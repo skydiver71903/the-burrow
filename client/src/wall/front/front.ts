@@ -149,7 +149,7 @@ export function roman(value: number): string {
   return out;
 }
 
-/** The year the Burrow began: Vol. I. Each January 1 in the house starts the next volume (2026-11-23: "Vol. I, from 2026"). */
+/** The year the Déise began: Vol. I. Each January 1 in the house starts the next volume (2026-11-23: "Vol. I, from 2026"). */
 export const FIRST_VOLUME_YEAR = 2026;
 
 /** The paper's volume and number, both read from the house day: a volume a year from 2026, and the day of the year. */

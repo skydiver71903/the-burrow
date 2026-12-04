@@ -517,8 +517,8 @@ export function EarlierCopyLine(): JSX.Element | null {
   return (
     <p className="earlier-copy" role="status">
       {copy.why === 'failed'
-        ? `The Burrow can't be reached right now. This is an earlier copy from ${when}.`
-        : `Still checking with the Burrow. This is an earlier copy from ${when}.`}
+        ? `The Déise can't be reached right now. This is an earlier copy from ${when}.`
+        : `Still checking with the Déise. This is an earlier copy from ${when}.`}
     </p>
   );
 }

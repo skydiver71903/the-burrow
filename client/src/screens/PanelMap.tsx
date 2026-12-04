@@ -280,7 +280,7 @@ function MiniFloor({
     <button
       type="button"
       className="map-panel-open"
-      aria-label={`Open the full Marauder's Map: ${floorName}, ${activeCount} active ${activeCount === 1 ? 'mark' : 'marks'}`}
+      aria-label={`Open the full house map: ${floorName}, ${activeCount} active ${activeCount === 1 ? 'mark' : 'marks'}`}
       onClick={(event) => onExpand(event.currentTarget)}
     >
       <span className="map-panel-mini-title">{floorName}</span>
@@ -419,9 +419,9 @@ export function PanelMapView({
 }): ReactElement {
   if (!expanded) {
     return (
-      <section className="map-panel-compact" aria-label="The Marauder's Map">
+      <section className="map-panel-compact" aria-label="The House">
         <div className="map-panel-heading">
-          <p className="label">The Marauder's Map</p>
+          <p className="label">The House</p>
           <p>The house is awake.</p>
         </div>
         <div className="map-panel-mini-grid">
@@ -465,7 +465,7 @@ export function PanelMapView({
         state={state}
         problem={problem}
         titleId="map-panel-title"
-        title="The Marauder's Map"
+        title="The House"
         renderLabelsAsHtml
         assetSources={assetSources}
         busyDevices={busyDevices}

@@ -10,6 +10,7 @@ import {
   type Person,
 } from '../api.ts';
 import { Icon, Seal } from '../icons.tsx';
+import { TrinityKnot } from '../ui.tsx';
 import {
   birthdayLine,
   doneLine,
@@ -68,7 +69,7 @@ export function Home({ me, go }: Props) {
   return (
     <div className={`home${young ? ' home-young' : ''}`} data-home-young={young ? 'true' : 'false'}>
       <div className="home-top touch-only">
-        <p className="home-wordmark">The <b>Burrow</b></p>
+        <p className="home-wordmark"><TrinityKnot className="wordmark-knot" size={22} />The <b>Déise</b></p>
       </div>
 
       <header className="home-greet">

@@ -1,7 +1,7 @@
 /**
  * The wall's picture kit (run ISA wall-kit ISC-5, ISC-8,
  * ISC-120, ISC-153): every painted picture the new wall screens draw, as an
- * SVG file the Burrow serves from `client/public/wall/kit/`. The Pi has no
+ * SVG file the Déise serves from `client/public/wall/kit/`. The Pi has no
  * emoji font, so a picture is always one of these files, never a glyph.
  *
  * The files are lane B's, drawn after Alex's yes on the redrawn sheet, and so
@@ -12,7 +12,7 @@
  *
  * test/wall-beats-places.test.ts holds the folder and this list to each other:
  * every file is named here and every entry has its files, every file is an SVG
- * by its bytes with nothing outside the Burrow in it, and every kit address in
+ * by its bytes with nothing outside the Déise in it, and every kit address in
  * the client names an entry. While both are empty the sweep says so and passes.
  */
 

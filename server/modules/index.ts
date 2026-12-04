@@ -23,6 +23,15 @@ export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, calendar, 
 // Tasks asks the registered modules for the daily habits they keep (the contract's `dailyHabits`).
 habitsFrom(() => MODULES);
 
+/**
+ * THE DÉISE: modules kept registered (their tables, data and routes stay intact)
+ * but taken off every screen: no nav entry, no home widget, no wall block.
+ * The Remembrall (scriptorium, the flashcards) is hidden rather than deleted
+ * because seed, media and the AI helpers still import it. Delete its line from
+ * MODULES instead once those ties are cut.
+ */
+export const HIDDEN_MODULES: ReadonlySet<string> = new Set(['scriptorium']);
+
 export function moduleById(id: string): BurrowModule | undefined {
   return MODULES.find((m) => m.id === id);
 }
@@ -47,12 +56,13 @@ export function navigation(
   viewer?: { admin?: boolean; family?: boolean; scopes?: string[] },
 ) {
   const scopes = viewer?.scopes;
+  const shown = mods.filter((module) => !HIDDEN_MODULES.has(module.id));
   const visibleModules = scopes
-    ? mods.filter(
+    ? shown.filter(
         (module) =>
           scopes.includes('*') || scopes.includes(`${module.id}:read`),
       )
-    : mods;
+    : shown;
   return [
     { label: 'Home', glyph: '🏠', href: '/', order: 10 },
     ...visibleModules.filter(m => !m.parentsOnly || viewer?.admin === true).map((m) => m.nav),

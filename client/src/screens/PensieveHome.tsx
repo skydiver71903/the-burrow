@@ -3,7 +3,7 @@ import { pensieveHomeRow } from '../pensieve.ts';
 import '../pensieve.css';
 
 /**
- * The Pensieve's row in The house card (home mockup A, C29): one line naming
+ * Photos's row in The house card (home mockup A, C29): one line naming
  * today's memory, a strip of one photo per year with its year under it, a
  * "+N more" tile, and how many years of this day there are. The whole row is
  * one button to `/pensieve`. When there is nothing to show it is one plain

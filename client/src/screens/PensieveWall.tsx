@@ -18,7 +18,7 @@ export function wallYears(slides: readonly PensieveSlide[]): number[] {
 }
 
 /**
- * The Pensieve on the kitchen wall (wall mockup A, C30): the photo in a cream
+ * Photos on the kitchen wall (wall mockup A, C30): the photo in a cream
  * frame, its gallery label beside it — the year large, how long ago, who and
  * where — and a row of year chips under it with the current year marked by a
  * dot AND a ring AND `aria-current`, never by colour alone. The wall has no
@@ -59,7 +59,7 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
   const stale = staleLine(block.status, block.asOf, now);
   if (line) {
     return (
-      <section className="pv-panel" aria-label="The Pensieve">
+      <section className="pv-panel" aria-label="Photos">
         <p className="pv-eyebrow">The Pensieve · on this day</p>
         <p className="pv-wall-line" data-pensieve-status={block.status}>{line}</p>
       </section>
@@ -81,7 +81,7 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
     />
   ));
   return (
-    <section className="pv-panel" aria-label="The Pensieve">
+    <section className="pv-panel" aria-label="Photos">
       <div className="pv-one-row">
         {onOpen ? (
           <button
@@ -117,7 +117,7 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
   );
 }
 
-/** The Pensieve pane the wall mounts: the pane above, keeping for itself which of its pictures have loaded. */
+/** Photos pane the wall mounts: the pane above, keeping for itself which of its pictures have loaded. */
 export function PensieveWallSection(props: Omit<PensieveWallPaneProps, 'loaded' | 'onLoaded' | 'onFailed'>) {
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(() => new Set());
   const onLoaded = (src: string) => setLoaded((known) => (known.has(src) ? known : new Set(known).add(src)));

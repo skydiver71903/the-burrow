@@ -11,6 +11,7 @@ import {
   type SessionPayload,
 } from './api.ts';
 import { Icon } from './icons.tsx';
+import { TrinityKnot } from './ui.tsx';
 import { identify, currentVisit, onRefusedCopy } from './kept.ts';
 import { install, push, popped, ownReturn, back, restamp, showingAlready } from './navigation.ts';
 import { regionRef, PageMark, EarlierCopyLine } from './page-region.tsx';
@@ -218,7 +219,7 @@ export function ImpersonationBanner({
 }) {
   return (
     <div className="impersonation-banner" role="status">
-      You're seeing the Burrow as <b>{as.name}</b> ·{' '}
+      You're seeing the Déise as <b>{as.name}</b> ·{' '}
       <button
         className="cta quiet"
         type="button"
@@ -462,7 +463,7 @@ export function App() {
     </HomeDoor>
   );
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
-  const houseName = branding?.houseName ?? 'The Burrow';
+  const houseName = branding?.houseName ?? 'The Déise';
 
   return (
     <div className="app">
@@ -473,7 +474,7 @@ export function App() {
       <div className="shell">
         <aside className="side desk-only">
           <p className="wordmark">
-            {houseName === 'The Burrow' ? <>The <span className="drop">Burrow</span></> : houseName}
+            <TrinityKnot className="wordmark-knot" size={22} />{houseName === 'The Déise' ? <>The <span className="drop">Déise</span></> : houseName}
           </p>
           <nav aria-label={houseName} ref={sideDoors}>
             {navGroups.map((group) => (
@@ -526,7 +527,7 @@ export function App() {
         }}
       />
       <EarlierCopyLine />
-      {signOutFailed ? <p className="signout-failed" role="alert">The Burrow couldn't sign you out. You're still signed in.</p> : null}
+      {signOutFailed ? <p className="signout-failed" role="alert">The Déise couldn't sign you out. You're still signed in.</p> : null}
     </div>
   );
 }
@@ -634,7 +635,7 @@ export function MobileNavigation({
 
   return (
     <>
-      <nav className="navbar family-mobile-nav touch-only" aria-label="The Burrow on this device">
+      <nav className="navbar family-mobile-nav touch-only" aria-label="The Déise on this device">
         {model.pinned.map((item) => {
           const isActive = navHrefIsActive(item.href, path);
           return (
@@ -698,8 +699,8 @@ export function MobileNavigation({
             >
               <span aria-hidden="true" />
             </button>
-            <h2 id="family-more-title">All around The Burrow</h2>
-            <nav className="family-more-nav" aria-label="Every place in The Burrow">
+            <h2 id="family-more-title">All around The Déise</h2>
+            <nav className="family-more-nav" aria-label="Every place in The Déise">
               {[...sheet.groups, ...(sheet.keeper ? [{ id: 'keeper', title: 'Keeper', items: [sheet.keeper] }] : [])].map((group) => (
                 <div className="family-more-group" key={group.id}>
                   {group.title ? <p className="family-more-group-title">{group.title}</p> : null}
@@ -766,8 +767,8 @@ function PerchBell({
           {letters > 0 ? (
             <button className="perch-line perch-letter-line" type="button" onClick={onLetters}>
               {letters === 1
-                ? '1 letter waits in the Owlery'
-                : `${letters} letters wait in the Owlery`}
+                ? '1 letter waits in Notes'
+                : `${letters} letters wait in Notes`}
             </button>
           ) : (
             <p className="perch-line">Nothing waits. All is well.</p>

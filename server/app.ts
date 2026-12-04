@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { readRequestBody, type JsonBodyOptions } from './lib/request-body.ts';
 import type { DB } from './db.ts';
 import { openDb, defaultDbPath } from './db.ts';
-import { allMigrations, MODULES, navigation } from './modules/index.ts';
+import { allMigrations, HIDDEN_MODULES, MODULES, navigation } from './modules/index.ts';
 import { audit, recentAudit } from './audit.ts';
 import { activityForUser, handleAdmin } from './admin.ts';
 import { ANSWERED_AS_HEADER } from '../shared/answered-as.ts';
@@ -372,6 +372,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const today = new Date();
     const blocks: Record<string, unknown> = {};
     for (const m of MODULES) {
+      if (HIDDEN_MODULES.has(m.id)) continue;
       if (m.panel) blocks[m.id] = await m.panel({ db, userId: '', today, ip });
     }
     // The wall belongs to the house, not a guest surface: it wears the house season.
@@ -474,6 +475,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const seenAs = actor.kind === 'user' && actor.via !== undefined;
     const widgets: Record<string, unknown> = {};
     for (const m of MODULES) {
+      if (HIDDEN_MODULES.has(m.id)) continue;
       if (m.parentsOnly && !isAdmin(actor) && !keeperByProxy(db, actor, m.id)) continue;
       if (hasScope(actor, `${m.id}:read`)) {
         widgets[m.id] = await m.widget(seenAs ? { db, userId, today, seenAs } : { db, userId, today });

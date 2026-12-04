@@ -1,5 +1,5 @@
 /* ============================================================
-   THE BURROW — design tokens
+   THE DÉISE (forked from The Burrow) — design tokens
    Direction 2 · ILLUMINATED — chosen by Alex 2026-07-26.
    Directions 1, 3 and 4 are kept in design/spike.html for reference only;
    this file is the single source of truth for the build.
@@ -85,7 +85,7 @@
      only carry the approved mockup's fixed light, shade and Pat's glow.
      The wall draws in one stack: P052 is the Palatino-style face the Pi has. */
   --wall-serif: 'Iowan Old Style', P052, 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --wall-foil:    #ffe9a6;               /* the gold foil's bright stop on THE BURROW */
+  --wall-foil:    #e6f0fb;               /* the bright stop on THE DÉISE */
   --wall-speck-1: rgba(255,255,255,.10); /* the ground's flecks, and the doors' top light */
   --wall-speck-2: rgba(255,255,255,.07);
   --wall-speck-3: rgba(255,255,255,.06);
@@ -99,8 +99,8 @@
   --pat-glow-4:    #ffffff;
   --pat-wash:      rgba(246,201,90,.38);
   --pat-scrim:     rgba(10,2,3,.55);
-  --pat-door-1:    #1d5a56;
-  --pat-door-2:    #0d3b39;
+  --pat-door-1:    #1a3f70;
+  --pat-door-2:    #0d2747;
   --pat-door-line: #ffe9a6;
   --pat-orb-1:     #fffbe8;
   --pat-orb-2:     #f6c95a;
@@ -141,66 +141,67 @@
 }
 
 /* ---------------- BASE ---------------- */
+/* THE DÉISE — Waterford blue and white, the county colours of the Déise.
+   Deep Waterford blue ground, white printed cards, Waterford-blue keylines. */
 :root[data-theme="base"],
 :root:not([data-theme]) {
   /* ground */
-  --bg:         #0d3b39;   /* deep teal — the page */
-  --bg-2:       #0a302e;
+  --bg:         #0d2747;   /* deep Waterford blue — the page */
+  --bg-2:       #0a1f3a;
 
   /* card surfaces */
-  --surface:    #f8f0de;   /* cream — the printed card */
-  --surface-2:  #f0e4c9;
-  --surface-3:  #e6d5b2;
+  --surface:    #fbfaf6;   /* white — the printed card */
+  --surface-2:  #eef2f7;
+  --surface-3:  #dfe6ef;
 
   /* rules and keylines */
-  --line:       #c9a227;   /* gold */
-  --line-soft:  #d9c48f;
+  --line:       #3a78c2;   /* Waterford blue */
+  --line-soft:  #b9cfe8;
 
   /* ink ON A CARD */
-  --ink:        #1c2a29;
-  --ink-2:      #5c5340;
-  --ink-3:      #7a6f56;   /* decoration only, never text */
+  --ink:        #1b2330;
+  --ink-2:      #4a5566;
+  --ink-3:      #7d8796;   /* decoration only, never text */
 
   /* ink ON THE GROUND */
-  --on-bg:      #f8f0de;
-  --on-bg-2:    #dcc99a;
-  --on-bg-3:    #b7a679;
-  --on-accent:  #e8b93f;   /* accent legible on the ground */
+  --on-bg:      #f7f9fc;
+  --on-bg-2:    #c9d8ec;
+  --on-bg-3:    #9fb6d4;
+  --on-accent:  #8fbcef;   /* accent legible on the ground */
   --on-ok:      #8fd0a8;   /* success legible on the ground */
 
   /* accents */
-  --accent:     #8e2b2b;   /* oxblood — actions, counts, CTA */
-  --accent-ink: #8e2b2b;   /* accent TEXT on cream, including surface-3 */
-  --accent-2:   #0f4c4a;   /* deep teal — success, secondary */
-  --gold:       #b8912a;
-  --gold-ink:   #735614;   /* readable on the deepest cream */
-  --disabled-bg: #e6d5b2;
-  --disabled-ink: #5c5340;
-  --disabled-line: #735614;
+  --accent:     #1d4f91;   /* Waterford blue — actions, counts, CTA */
+  --accent-ink: #1d4f91;   /* accent TEXT on white, including surface-3 */
+  --accent-2:   #1f6b45;   /* green — success, secondary */
+  --gold:       #5b93d6;   /* the ornament colour: light Waterford blue */
+  --gold-ink:   #1d4f91;   /* readable on the deepest card tone */
+  --disabled-bg: #dfe6ef;
+  --disabled-ink: #4a5566;
+  --disabled-line: #1d4f91;
 
   /* The Calendar — one hue per feed, in BOTH ink scales.
      --cal-*    the feed's ink ON A CARD (a day cell, the day detail)
-     --on-cal-* the same feed's ink ON THE GROUND (the legend, the masthead)
-     family is derived from --accent-2 / --on-ok, work from --accent / --on-accent. */
-  --cal-family:    #0f4c4a;
-  --cal-work:      #8e2b2b;
-  --cal-today:     #8e2b2b;
-  --on-cal-family: #8fd0a8;
-  --on-cal-work:   #e8b93f;
-  --on-cal-today:  #e8b93f;
+     --on-cal-* the same feed's ink ON THE GROUND (the legend, the masthead) */
+  --cal-family:    #1d4f91;
+  --cal-work:      #a8601e;
+  --cal-today:     #1d4f91;
+  --on-cal-family: #8fbcef;
+  --on-cal-work:   #f0b36a;
+  --on-cal-today:  #8fbcef;
 
-  --glow:       rgba(201,162,39,.22);
-  --glow-2:     rgba(142,43,43,.18);
+  --glow:       rgba(143,188,239,.22);
+  --glow-2:     rgba(29,79,145,.18);
   /* The page behind a pop-up: --bg at .78, the More sheet's backdrop as one colour. */
-  --backdrop:   rgba(13,59,57,.78);
-  --shadow:     5px 5px 0 rgba(12,44,42,.45);
-  --shadow-sm:  2px 2px 0 rgba(12,44,42,.45);
+  --backdrop:   rgba(13,39,71,.78);
+  --shadow:     5px 5px 0 rgba(6,20,40,.45);
+  --shadow-sm:  2px 2px 0 rgba(6,20,40,.45);
 
-  /* Marauder's Map */
+  /* The House map */
   --candle:      #e8b93f;
   --candle-halo: rgba(232,185,63,.28);
   --wash:        rgba(232,185,63,.16);
-  --parch-stain: rgba(122,111,86,.08);
+  --parch-stain: rgba(90,110,140,.08);
 }
 
 /* ---------------- HALLOWEEN ---------------- */

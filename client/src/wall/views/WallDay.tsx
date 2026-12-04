@@ -1,7 +1,7 @@
 /**
  * THE DAY (ISC-29, ISC-33): today's calendar with its who-is-home line, the
  * Pensieve's photos, Today's Bread, and the house list: groceries, the post,
- * copywork and the Christmas stickers. Each is the Burrow's existing wall
+ * copywork and the Christmas stickers. Each is the Déise's existing wall
  * section, hosted in a pane that fits it to the screen (ISC-2). The wall's
  * calendar block holds today only, so today is what shows (ISA decision
  * 2026-11-21 15:30; the coming days are pass 2).
@@ -76,7 +76,7 @@ export function WallPost({ post }: { post: OwleryPanelBlock | null | undefined }
                   is what the wall truly holds. A letter must have words, a drawing or a voice (owlery_letters'
                   CHECK), so one with neither words nor a drawing is a voice letter, and the wall says so. */}
               <LayeredLetter letter={{ ...broadcast, voice: null }} from={broadcast.sender} className="ow-bcast-letter" />
-              {broadcast.body_text === null && broadcast.ink === null ? <p className="ow-panel-voice">A voice letter: listen to it in the Owlery.</p> : null}
+              {broadcast.body_text === null && broadcast.ink === null ? <p className="ow-panel-voice">A voice letter: listen to it in Notes.</p> : null}
               <div className="ow-postmark">By {broadcast.carried_by} · {postDay(broadcast.day)}</div>
             </article>
           ))}
@@ -263,7 +263,7 @@ export function WallDay({ panel, onMemories }: { panel: WallPanel; onMemories?: 
           : <p className="wall-pane-empty">The calendar is not on the wall today.</p>}
       </WallFit>
       <div className="wall-day-middle">
-        <WallFit className="wall-day-photos" label="The Pensieve">
+        <WallFit className="wall-day-photos" label="Photos">
           {blocks.pensieve ? <PensieveWallSection block={blocks.pensieve} index={turn} now={now} onOpen={onMemories} />
             // A block for today with no photos says so in its own words; a block the wall does not hold (withheld, not read yet) is not that.
             : <p className="wall-pane-empty">The Pensieve is not on the wall today.</p>}

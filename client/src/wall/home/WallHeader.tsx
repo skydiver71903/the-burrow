@@ -6,6 +6,7 @@ import type { WallPlaceId } from './places.ts';
 import { HeaderWeather } from '../weather/HeaderWeather.tsx';
 import { HeaderRoomGate, useHeaderRoom } from '../weather/HeaderRoom.tsx';
 import { TimerControl } from '../timer-start/TimerControl.tsx';
+import { TrinityKnot } from '../../ui.tsx';
 
 export type WallHeaderProps = {
   now: Date;
@@ -17,8 +18,8 @@ export type WallHeaderProps = {
 };
 
 /**
- * The home board's header: THE BURROW, the house's date and a large clock, in
- * the house's own zone (ISC-27). When the Burrow has not answered for five
+ * The home board's header: the trinity knot and THE DÉISE, the house's date and a large clock, in
+ * the house's own zone (ISC-27). When the Déise has not answered for five
  * minutes the line under the name says so in words (ISC-92); it clears on the
  * next good read. While timers run, or a finished one's quiet notice stands,
  * they sit between the name and the clock and the date shortens to make room
@@ -58,11 +59,14 @@ function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
   const dateUnder = weatherOn && timers && !lost;
   return (
     <header className="wall-header" data-wall-card="header">
+      <div className="wall-brand">
+      <TrinityKnot className="wall-knot" size={92} />
       <div className="wall-word">
-        THE BURROW
+        THE DÉISE
         {lost
           ? <small className="wall-lost" role="alert"><span className="wall-lost-mark" aria-hidden="true">!</span>{lost}</small>
-          : <small>{dateUnder ? clock.date : 'FAMILY PORTAL'}</small>}
+          : <small>{dateUnder ? clock.date : 'DÚN GARBHÁN'}</small>}
+      </div>
       </div>
       {timers ? <TimerPills /> : null}
       {places.includes('timer') ? <div className="wall-place" data-place="timer"><TimerControl /></div> : null}

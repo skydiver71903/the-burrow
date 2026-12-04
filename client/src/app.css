@@ -105,6 +105,7 @@ body {
   color: var(--on-bg);
 }
 .wordmark .drop { color: var(--gold); }
+.wordmark-knot { vertical-align: middle; margin-right: 6px; color: var(--on-accent); }
 
 .subline {
   font-size: 11px;

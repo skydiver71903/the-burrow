@@ -858,7 +858,7 @@ export function KeeperMapEditor({
     <section className="ad-section ad-map" aria-labelledby="ad-map-heading">
       <div className="ad-section-head">
         <div>
-          <p className="label">The Marauder&apos;s Map</p>
+          <p className="label">The House</p>
           <h1 id="ad-map-heading">Put every mark in its proper place</h1>
         </div>
         {onRefresh ? (
@@ -2080,7 +2080,7 @@ export function KeeperMapArea({
       <section className="ad-section ad-map" aria-labelledby="ad-map-heading">
         <div className="ad-section-head">
           <div>
-            <p className="label">The Marauder&apos;s Map</p>
+            <p className="label">The House</p>
             <h1 id="ad-map-heading">Put every mark in its proper place</h1>
           </div>
         </div>

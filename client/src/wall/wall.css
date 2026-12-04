@@ -87,6 +87,8 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
   content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 2px;
   background: linear-gradient(90deg, transparent, var(--line) 12%, var(--line) 88%, transparent);
 }
+.wall-brand { display: flex; align-items: center; gap: 18px; }
+.wall-knot { flex: none; color: var(--on-accent); }
 .wall-word {
   font-size: 46px; line-height: 1.1; letter-spacing: .34em; font-weight: 600;
   background: linear-gradient(180deg, var(--wall-foil), var(--line) 55%, var(--gold));

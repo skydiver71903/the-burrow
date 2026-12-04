@@ -19,13 +19,42 @@ export function Corners() {
   );
 }
 
+/**
+ * The Déise's mark: the trinity knot (triquetra), drawn as an interlaced
+ * ribbon. Three arcs meet at three points; at each centre crossing one strand
+ * is redrawn on top so the ribbon weaves over and under. The ribbon's edge is
+ * currentColor and its middle is the ground behind it (--knot-fill, default
+ * --bg), so set `color` on the parent to recolour it.
+ */
+const KNOT_PATH = 'M50 10 A35.38 35.38 0 0 1 15.36 70 A35.38 35.38 0 0 1 84.64 70 A35.38 35.38 0 0 1 50 10 Z';
+const KNOT_OVERS = [
+  'M52.63 41.92 A35.38 35.38 0 0 1 68.88 47.28',
+  'M41.69 51.77 A35.38 35.38 0 0 1 38.2 35.01',
+  'M55.69 56.32 A35.38 35.38 0 0 1 42.91 67.71',
+];
+export function TrinityKnot({ size = 48, className }: { size?: number; className?: string }) {
+  const fill = { stroke: 'var(--knot-fill, var(--bg))' };
+  return (
+    <svg className={className} width={size} height={Math.round(size * 74 / 84)} viewBox="8 3 84 74" fill="none" aria-hidden="true" style={{ pointerEvents: 'none' }}>
+      <path d={KNOT_PATH} stroke="currentColor" strokeWidth={6.6} />
+      <path d={KNOT_PATH} style={fill} strokeWidth={3.4} />
+      {KNOT_OVERS.map((d) => (
+        <g key={d}>
+          <path d={d} stroke="currentColor" strokeWidth={6.6} />
+          <path d={d} style={fill} strokeWidth={3.4} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export function Masthead({ title, sub, small }: { title?: ReactNode; sub?: string; small?: boolean }) {
   return (
     <div className="masthead">
       <p className="wordmark" style={small ? { fontSize: 15 } : undefined}>
         {title ?? (
           <>
-            The <span className="drop">Burrow</span>
+            <TrinityKnot className="wordmark-knot" size={28} /> The <span className="drop">Déise</span>
           </>
         )}
       </p>
