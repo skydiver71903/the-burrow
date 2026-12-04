@@ -7188,3 +7188,17 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
     transition-property: none;
   }
 }
+
+/* ---------------- THE DÉISE: the kitchen wall settings hub ----------------
+   The hub's links sat in the browser's default link blue, unreadable on the
+   Waterford-blue ground. Each section is now a white card row. */
+.wall-settings { padding: var(--sp-5) var(--page-gutter); max-width: var(--frame-width); margin: 0 auto; }
+.wall-settings h1 { color: var(--on-bg); font-family: var(--display); font-weight: 400; margin: 0 0 var(--sp-4); }
+.wall-settings-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.wall-settings-list a {
+  display: flex; align-items: center; min-height: var(--tap-target); padding: var(--sp-3) var(--sp-4);
+  background: var(--surface); color: var(--ink); border: var(--border) solid var(--line-soft);
+  border-radius: var(--radius); text-decoration: none; font-size: 17px;
+}
+.wall-settings-list a::after { content: "›"; margin-left: auto; color: var(--accent-ink); font-size: 22px; }
+.wall-settings-list a:hover, .wall-settings-list a:focus-visible { border-color: var(--line); }
