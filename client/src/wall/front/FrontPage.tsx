@@ -25,7 +25,7 @@ import { FrontPageView } from './FrontPageView.tsx';
 import { CLIP_RETRY_AFTER_MS, clipMayTry, refusedClips } from './clip.ts';
 import { FrontTimerHoldsGate, useFrontTimerHolds } from './timers-read.ts';
 import {
-  FRONT_CHECK_MS, FRONT_LET_GO_MS, LEAD_TURN_MS, TURN_MS, anyHold, frontDrawn, frontStart, frontStep, inNightHours, leadOrder, restHours,
+  FRONT_CHECK_MS, FRONT_LET_GO_MS, LEAD_TURN_MS, TURN_MS, anyHold, frontDrawn, frontOpening, frontStep, inNightHours, leadOrder, restHours,
   type FrontHolds, type FrontInput, type FrontState,
 } from './front.ts';
 
@@ -46,7 +46,7 @@ export function FrontPage(props: WallFrontPageProps) {
 function FrontPageLayer({ panel, now, lost, patActive, openPhoto }: WallFrontPageProps) {
   const held = useWallHeld();
   const timers = useFrontTimerHolds();
-  const [state, apply] = useReducer((current: FrontState, input: FrontInput) => frontStep(current, input), Date.now(), frontStart);
+  const [state, apply] = useReducer((current: FrontState, input: FrontInput) => frontStep(current, input), Date.now(), (at: number) => frontOpening(at));
   const rest = restHours(panel?.blocks.pensieve?.front);
 
   // What holds the wall this instant, written at each render and read by the clock's own callback (never inside an updater).

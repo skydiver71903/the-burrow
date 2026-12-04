@@ -68,6 +68,20 @@ export function frontStart(at: number): FrontState {
   return { phase: 'board', quietSince: at };
 }
 
+/**
+ * THE DÉISE: `/panel?newspaper` brings the front page up within a second of
+ * loading, to preview it without the ten quiet minutes. The usual rules still
+ * apply after that: a touch takes it down, and the night hours hold it.
+ */
+export function frontWantedNow(search: string): boolean {
+  return new URLSearchParams(search).has('newspaper');
+}
+
+/** Where the quiet starts: now, or already a full wait ago when the address asks for the paper. */
+export function frontOpening(at: number, search = typeof window === 'undefined' ? '' : window.location.search): FrontState {
+  return frontStart(frontWantedNow(search) ? at - FRONT_IDLE_MS : at);
+}
+
 /** Anything holds the wall from the front page this instant. */
 export const anyHold = (holds: FrontHolds) => holds.pat || holds.held || holds.ringing || holds.night;
 
