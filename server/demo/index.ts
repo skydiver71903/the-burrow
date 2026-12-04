@@ -154,8 +154,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-taco',
       feed_id: 'family',
-      title: 'Family Taco Night',
-      location: 'The Burrow Kitchen',
+      title: 'Shepherd\'s Pie Night',
+      location: 'Kitchen',
       all_day: 1,
       start_at: null,
       end_at: null,
@@ -176,8 +176,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-piano',
       feed_id: 'family',
-      title: "Maya's Piano Lesson",
-      location: 'Oak Street Music Studio',
+      title: 'Max · Gym with Liam',
+      location: 'Gym',
       all_day: 0,
       start_at: atTime(today, 15, 30),
       end_at: atTime(today, 16, 30),
@@ -187,8 +187,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-soccer',
       feed_id: 'family',
-      title: "Leo's Soccer Practice",
-      location: 'Meadow Park Field 3',
+      title: 'Fionna · Book Club',
+      location: 'Library',
       all_day: 0,
       start_at: atTime(today, 17, 0),
       end_at: atTime(today, 18, 15),
@@ -198,7 +198,7 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-dentist',
       feed_id: 'family',
-      title: "Sam's Dentist Appointment",
+      title: 'Erik · Dentist',
       location: 'Valley Dental',
       all_day: 0,
       start_at: atTime(tomorrow, 10, 30),
@@ -209,8 +209,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-art',
       feed_id: 'family',
-      title: "Nora's Art Club",
-      location: 'Community Studio',
+      title: 'Max · Work Shift',
+      location: 'Downtown',
       all_day: 0,
       start_at: atTime(tomorrow, 16, 0),
       end_at: atTime(tomorrow, 17, 0),
@@ -220,8 +220,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-library',
       feed_id: 'family',
-      title: "Eli's Library Story Time",
-      location: 'Town Library',
+      title: 'Erik · Skydive',
+      location: 'Drop Zone',
       all_day: 0,
       start_at: atTime(day2, 10, 0),
       end_at: atTime(day2, 11, 0),
@@ -254,7 +254,7 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
       id: 'demo-cal-pancakes',
       feed_id: 'family',
       title: 'Sunday Pancake Breakfast',
-      location: 'The Burrow Kitchen',
+      location: 'Kitchen',
       all_day: 0,
       start_at: atTime(day5, 9, 0),
       end_at: atTime(day5, 10, 30),
@@ -264,8 +264,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-bday-maya',
       feed_id: 'family',
-      title: "Maya's Birthday",
-      location: 'The Burrow',
+      title: 'Christmas Party',
+      location: 'Home',
       all_day: 1,
       start_at: null,
       end_at: null,
@@ -341,8 +341,8 @@ export function demoPensieveStoredView(at = Date.now()): {
     durationSec: null,
     place: 'Oak Creek Trail',
     people: [
-      { id: DEMO_PERSON_IDS.maya, name: 'Maya' },
-      { id: DEMO_PERSON_IDS.leo, name: 'Leo' },
+      { id: DEMO_PERSON_IDS.maya, name: 'Erik' },
+      { id: DEMO_PERSON_IDS.leo, name: 'Fionna' },
     ],
     livePhotoVideoId: '00000000-0000-4000-8000-000000000101',
   };
@@ -354,11 +354,10 @@ export function demoPensieveStoredView(at = Date.now()): {
     w: 960,
     h: 720,
     durationSec: null,
-    place: 'The Burrow Backyard',
+    place: 'Backyard',
     people: [
-      { id: DEMO_PERSON_IDS.leo, name: 'Leo' },
-      { id: DEMO_PERSON_IDS.nora, name: 'Nora' },
-      { id: DEMO_PERSON_IDS.eli, name: 'Eli' },
+      { id: DEMO_PERSON_IDS.leo, name: 'Fionna' },
+      { id: DEMO_PERSON_IDS.nora, name: 'Max' },
     ],
     livePhotoVideoId: '00000000-0000-4000-8000-000000000102',
   };
@@ -370,10 +369,10 @@ export function demoPensieveStoredView(at = Date.now()): {
     w: 960,
     h: 720,
     durationSec: null,
-    place: 'The Burrow Kitchen',
+    place: 'Kitchen',
     people: [
-      { id: DEMO_PERSON_IDS.maya, name: 'Maya' },
-      { id: DEMO_PERSON_IDS.eli, name: 'Eli' },
+      { id: DEMO_PERSON_IDS.maya, name: 'Erik' },
+      { id: DEMO_PERSON_IDS.eli, name: 'Fionna' },
     ],
   };
   const item4: StoredItem = {
@@ -386,9 +385,9 @@ export function demoPensieveStoredView(at = Date.now()): {
     durationSec: null,
     place: 'Living Room',
     people: [
-      { id: DEMO_PERSON_IDS.maya, name: 'Maya' },
-      { id: DEMO_PERSON_IDS.leo, name: 'Leo' },
-      { id: DEMO_PERSON_IDS.nora, name: 'Nora' },
+      { id: DEMO_PERSON_IDS.maya, name: 'Erik' },
+      { id: DEMO_PERSON_IDS.leo, name: 'Fionna' },
+      { id: DEMO_PERSON_IDS.nora, name: 'Max' },
     ],
   };
 
@@ -519,7 +518,7 @@ export const DEMO_MUSIC_PLAYLISTS: readonly MusicItem[] = [
     id: 'spotify:playlist:3333333333333333333333',
     type: 'playlist',
     title: 'Road Trip Singalong',
-    subtitle: 'The Burrow Family',
+    subtitle: 'The Déise Family',
     art: null,
   },
 ];
