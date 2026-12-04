@@ -122,9 +122,13 @@
   --kit-koin-edge:  rgba(115,86,20,.18);   /* the pill's pressed lip */
   --kit-ring-dark:  #5a4310;               /* a face ring's outer keyline */
   /* The Daily Burrow's newsprint (approved mockup beats-3): its own paper and ink, the same in every look. */
-  --news-paper:   #f6ecd4;
+  /* THE DÉISE TIMES: an old Irish broadsheet. Blackletter masthead, Fell types for the body. */
+  --news-blackletter: 'UnifrakturMaguntia', 'Old English Text MT', var(--wall-serif);
+  --news-fell:       'IM Fell English', var(--wall-serif);
+  --news-fell-sc:    'IM Fell English SC', var(--wall-serif);
+  --news-paper:   #efe5cb;
   --news-paper-2: #efe2c3;                 /* the back of a turning page */
-  --news-ink:     #231a12;
+  --news-ink:     #221c14;
   --news-ink-2:   #5a4a35;
   --news-rule:    #3a2c1c;
   --news-fold:    rgba(90,62,20,.07);      /* the sheet's centre fold, and its light edge */

@@ -247,18 +247,18 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
   const faces = lead ? captionPeople(lead.shown.slide, people) : [];
 
   return (
-    <div className="wall-front" data-front="layer" data-front-leaving={leaving ? 'true' : undefined} role="region" aria-label="The Daily Déise">
+    <div className="wall-front" data-front="layer" data-front-leaving={leaving ? 'true' : undefined} role="region" aria-label="The Déise Times">
       <div className="wall-front-paper">
         <div className="wall-front-head">
           {weatherHeld ? (
             <div className="wall-front-ear wall-front-ear-held" data-front-ear="weather" data-front-held="">
-              <div className="wall-front-k">Weather</div>
+              <div className="wall-front-k">The Weather</div>
               <div className="wall-front-big">Not printed</div>
               <div className="wall-front-s">{lost ? 'The house has not answered' : 'No reading from the house'}</div>
             </div>
           ) : (
             <div className="wall-front-ear" data-front-ear="weather">
-              <div className="wall-front-k">Weather</div>
+              <div className="wall-front-k">The Weather</div>
               <div className="wall-front-wxrow">
                 <KitPicture place="wx" name={sky.mark} on="card" size={54} kit={kit} />
                 {sky.temperature ? <b>{sky.temperature}</b> : null}
@@ -269,7 +269,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
           )}
           <Masthead kit={kit} />
           <div className="wall-front-ear" data-front-ear="clock">
-            <div className="wall-front-k">{edition}</div>
+            <div className="wall-front-k">{edition} Edition</div>
             <div className="wall-front-tm">{clock.time}</div>
             <div className="wall-front-s wall-front-half">{clock.half}</div>
           </div>
@@ -279,7 +279,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
           <span className="wall-front-dl">{frontIssue(now)}</span>
           <b className="wall-front-dc">{frontDate(now)}</b>
           <span className="wall-front-dr" data-front-held={held ? '' : undefined}>
-            {held ? `${countWords(held)[0]!.toUpperCase()}${countWords(held).slice(1)} ${held === 1 ? 'story' : 'stories'} held · see within` : `${edition} edition`}
+            {held ? `${countWords(held)[0]!.toUpperCase()}${countWords(held).slice(1)} ${held === 1 ? 'story' : 'stories'} held · see within` : 'Price One Penny'}
           </span>
         </div>
 
@@ -311,7 +311,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
           <div className="wall-front-news">
             <div className="wall-front-col" data-front-col="ahead" ref={aheadRef}>
               <div className="wall-front-item" data-front-item="ahead">
-                <div className="wall-front-kick">The day ahead</div>
+                <div className="wall-front-kick">The Day’s Engagements</div>
                 {calendarHeld ? (
                   <Held
                     head="The Calendar Has Not Called In"
@@ -345,53 +345,37 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
             <div className="wall-front-col" data-front-col="side">
               {dish ? (
                 <div className="wall-front-item" data-front-item="dinner">
-                  <div className="wall-front-kick"><KitPicture place="mark" name="dinner" on="card" size={34} kit={kit} />Tonight’s supper</div>
+                  <div className="wall-front-kick"><KitPicture place="mark" name="dinner" on="card" size={34} kit={kit} />Bill of Fare</div>
                   <Fitted as="div" className="wall-front-h2" sizes={H2_SIZES} text={dish} />
                 </div>
               ) : null}
               {countdown ? (
                 <div className="wall-front-item" data-front-item="countdown">
-                  <div className="wall-front-kick"><KitPicture place="mark" name="countdown" on="card" size={34} kit={kit} />Counting down</div>
+                  <div className="wall-front-kick"><KitPicture place="mark" name="countdown" on="card" size={34} kit={kit} />Counting the Days</div>
                   <Countdown countdown={countdown} />
                 </div>
               ) : null}
               {strokes.length ? (
                 <div className="wall-front-item" data-front-item="note">
-                  <div className="wall-front-kick"><KitPicture place="mark" name="note" on="card" size={34} kit={kit} />Notice</div>
+                  <div className="wall-front-kick"><KitPicture place="mark" name="note" on="card" size={34} kit={kit} />Notices</div>
                   <div className="wall-front-notice" role="img" aria-label="The family’s note"><i className="wall-front-pin" /><NoteSheet strokes={strokes} className="wall-front-ink" /></div>
                 </div>
               ) : null}
               {!dish && !countdown && !strokes.length ? (
                 <div className="wall-front-item" data-front-item="quiet">
-                  <div className="wall-front-kick">At home</div>
+                  <div className="wall-front-kick">Household</div>
                   <div className="wall-front-sub">No supper, countdown or note on the board yet</div>
                 </div>
               ) : null}
             </div>
 
-            <div className="wall-front-chores" data-front-item="chores">
-              <div className="wall-front-kick">The chore report {board ? <em>{`${tasksPartLine(board)}, as of ${clock.time} ${clock.half}`}</em> : null}</div>
-              {rings.length ? (
-                <div className="wall-front-girls" data-count={rings.length} ref={girlsRef}>
-                  {rings.map((ring) => (
-                    <div key={ring.id} className="wall-front-girl" data-done={ring.finished ? 'true' : 'false'}>
-                      <span className="wall-ring" style={{ '--p': ring.finished ? 100 : ring.pct } as CSSProperties}>
-                        <PersonMark shape="ring" id={ring.id} initial={ring.initial} />
-                        {ring.finished ? <s className="wall-front-tick" aria-hidden="true" /> : null}
-                      </span>
-                      <Fitted as="b" className="wall-front-gname" sizes={GIRL_SIZES} text={ring.name} lines={1} />
-                      <span className="wall-front-gcount">{ring.words}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : <div className="wall-front-sub">{board ? 'No task lists today' : 'No task lists are on the wall today'}</div>}
-            </div>
+            {/* THE DÉISE: no chore report on the paper. */}
           </div>
         </div>
 
         <div className="wall-front-foot">
           <span>{lead ? 'Touch the photograph to open the album at this picture' : 'The family album has no Live Photos for today'}</span>
-          <span className="wall-front-mid">The Daily Déise · Page one</span>
+          <span className="wall-front-mid">The Déise Times · Page One</span>
           <span>Touch anywhere else for the board</span>
         </div>
       </div>

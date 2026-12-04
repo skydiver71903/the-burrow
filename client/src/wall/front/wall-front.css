@@ -191,3 +191,31 @@
 /* the foot: a quiet hint, not a button */
 .wall-front-foot { flex: none; height: 40px; margin-top: 8px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; font-size: 22px; font-style: italic; color: var(--news-ink-2); white-space: nowrap; border-top: 1.5px solid var(--news-rule); padding-top: 6px; }
 .wall-front-mid { font-style: normal; letter-spacing: .24em; text-transform: uppercase; font-size: 20px; }
+
+/* ================= THE DÉISE TIMES =================
+   An old Irish broadsheet over the same layout: blackletter masthead between
+   two trinity knots, IM Fell for the body and its small capitals for every
+   label, all in black newsprint ink (no theme colour on the paper), and no
+   chore report. */
+.wall-front-paper { font-family: var(--news-fell); }
+.wall-front-title { display: flex; align-items: center; justify-content: center; gap: 28px; font-size: inherit; font-weight: 400; letter-spacing: 0; }
+.wall-front-knot { flex: none; color: var(--news-ink); --knot-fill: var(--news-paper); }
+.wall-front-titleblock { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.wall-front-name { font-family: var(--news-blackletter); font-weight: 400; font-size: 128px; line-height: 1; white-space: nowrap; }
+.wall-front-motto { font-size: 22px; font-style: italic; color: var(--news-ink-2); margin-top: 4px; white-space: nowrap; }
+.wall-front-k, .wall-front-kick, .wall-front-dline, .wall-front-mid, .wall-front-soon {
+  font-family: var(--news-fell-sc); text-transform: none; font-weight: 400; color: var(--news-ink);
+}
+.wall-front-k { letter-spacing: .04em; font-size: 20px; line-height: 1.1; }
+.wall-front-kick { letter-spacing: .1em; font-size: 26px; justify-content: center; border-bottom: 1px solid var(--news-rule); padding-bottom: 4px; }
+.wall-front-dline { letter-spacing: .1em; font-size: 24px; }
+.wall-front-dc { font-weight: 400; letter-spacing: .12em; }
+.wall-front-dr[data-front-held] { color: var(--news-ink); font-weight: 400; text-decoration: underline; }
+.wall-front-h2, .wall-front-who, .wall-front-count > b, .wall-front-wxrow b, .wall-front-tm, .wall-front-e[data-front-event="next"] .wall-front-et, .wall-front-count-name { font-weight: 400; }
+.wall-front-h2 { text-align: center; }
+.wall-front-e time { color: var(--news-ink); font-family: var(--news-fell-sc); font-weight: 400; }
+.wall-front-count > b { font-family: var(--news-blackletter); }
+.wall-front-sp { background: var(--news-ink); color: var(--news-paper); font-family: var(--news-fell-sc); font-weight: 400; }
+/* the chore report is gone: the two news columns take the whole height */
+.wall-front-news { grid-template-rows: minmax(0, 1fr); }
+.wall-front-news::before { bottom: 0; }

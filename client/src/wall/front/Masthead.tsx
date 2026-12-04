@@ -8,15 +8,25 @@
  * the title is set in the wall's own serif instead, never an empty box.
  */
 import type { KitLists } from '../kit/kit.ts';
+import { TrinityKnot } from '../../ui.tsx';
 
 /** The masthead's size on the page, in CSS px: the kit's 1800 by 250 at 1400 wide. */
 export const MASTHEAD_PX = { width: 1400, height: 194 } as const;
 
 /**
- * THE DÉISE: the kit's painted masthead reads "The Daily Burrow", so the
- * title is always set in the wall's own serif. Restore the picture once the
- * kit carries a Déise masthead.
+ * THE DÉISE TIMES: the masthead is set in type, not the kit's painted picture
+ * (which reads "The Daily Burrow"): blackletter between two trinity knots,
+ * with the paper's motto under it.
  */
 export function Masthead(_props: { kit?: KitLists }) {
-  return <h1 className="wall-front-title">The Daily Déise</h1>;
+  return (
+    <div className="wall-front-title">
+      <TrinityKnot className="wall-front-knot" size={96} />
+      <div className="wall-front-titleblock">
+        <h1 className="wall-front-name">The Déise Times</h1>
+        <p className="wall-front-motto">Nuacht an Tí · The News of the House, Faithfully Reported</p>
+      </div>
+      <TrinityKnot className="wall-front-knot" size={96} />
+    </div>
+  );
 }
