@@ -308,7 +308,7 @@ export function exportDinners(db: DB): ExportFile[] {
   const inline = (value: string) => value.replace(/\s+/g, ' ').trim();
   const body = rows.map((row) =>
     `## ${row.day}\n\n${inline(row.dish)}\n\n` +
-    `- Set by: ${inline(row.set_by)}, ${row.via === 'voice' ? 'said to Pat' : 'typed on a phone'}\n` +
+    `- Set by: ${inline(row.set_by)}, ${row.via === 'voice' ? 'said to Garvan' : 'typed on a phone'}\n` +
     `- Set: ${row.set_at}\n\n` +
     `<!-- grocery-dinner:${encodeMarker(row)} -->`,
   ).join('\n\n');

@@ -20,7 +20,7 @@
  * - the caller is the agent token with exactly that id, bound to an enabled
  *   guest account with exactly that username;
  * - that token's STORED scopes are exactly `PAT_HOUSE_SCOPES`, no more and no
- *   fewer, so a token minted wider than her doors need opens none of them.
+ *   fewer, so a token minted wider than his doors need opens none of them.
  *
  * A parent's own agent reaches the same controls through the parents' routes
  * (the Dinner page's `PUT /dinner/:day`, `POST /countdowns`), so these doors
@@ -61,15 +61,15 @@ export function patDoor(ctx: Ctx): string {
   if (ctx.req.headers.has('cf-connecting-ip') || hasUntrustedProxyHeader(ctx.req)) throw notFound();
   const tokenId = process.env.BURROW_PAT_TOKEN_ID?.trim();
   const username = process.env.BURROW_PAT_USERNAME?.trim();
-  if (!tokenId || !username) throw forbidden("Pat's voice doors are not switched on");
-  if (!inNets(ctx.ip, process.env.BURROW_WALL_NETS)) throw forbidden("Pat's voice doors answer only the house's own network");
-  if (ctx.actor.kind !== 'agent' || ctx.actor.id !== tokenId || !ctx.actor.user_id) throw forbidden("this is Pat's door");
+  if (!tokenId || !username) throw forbidden("Garvan's voice doors are not switched on");
+  if (!inNets(ctx.ip, process.env.BURROW_WALL_NETS)) throw forbidden("Garvan's voice doors answer only the house's own network");
+  if (ctx.actor.kind !== 'agent' || ctx.actor.id !== tokenId || !ctx.actor.user_id) throw forbidden("this is Garvan's door");
   const pat = getUser(ctx.db, ctx.actor.user_id);
-  if (!pat || pat.disabled_at || pat.role !== 'guest' || pat.username !== username) throw forbidden("this is Pat's door");
+  if (!pat || pat.disabled_at || pat.role !== 'guest' || pat.username !== username) throw forbidden("this is Garvan's door");
   const row = ctx.db
     .query<{ scopes: string }, [string]>('SELECT scopes FROM agent_tokens WHERE id = ? AND revoked_at IS NULL')
     .get(ctx.actor.id);
-  if (!row || !sameScopes(row.scopes.split(/\s+/).filter(Boolean))) throw forbidden("Pat's token holds other scopes than her doors need");
+  if (!row || !sameScopes(row.scopes.split(/\s+/).filter(Boolean))) throw forbidden("Garvan's token holds other scopes than his doors need");
   return pat.id;
 }
 
@@ -81,13 +81,13 @@ export function refusePatHouseToken(ctx: Ctx): void {
   if (ctx.actor.kind !== 'agent') return;
   const tokenId = process.env.BURROW_PAT_TOKEN_ID?.trim();
   if (tokenId && ctx.actor.id === tokenId) {
-    throw forbidden("Pat's token opens only her voice doors");
+    throw forbidden("Garvan's token opens only his voice doors");
   }
   const username = process.env.BURROW_PAT_USERNAME?.trim();
   if (username && ctx.actor.user_id) {
     const user = getUser(ctx.db, ctx.actor.user_id);
     if (user && user.role === 'guest' && user.username === username) {
-      throw forbidden("Pat's token opens only her voice doors");
+      throw forbidden("Garvan's token opens only his voice doors");
     }
   }
 }

@@ -75,7 +75,7 @@ export const NOT_IN_THE_EXPORT: Record<string, string> = {
   calendar_events:
     "a read-only copy of Google's calendars, re-synced within one tick of a restart — and private work titles must never land in a durable export that gets committed and kept",
   calendar_wall_writes:
-    "transient bookkeeping for the last two hours of wall writes (the hourly cap, Pat's Undo window, the sync's reconcile rule); it holds no person and no event detail, and a dated record of when the wall was used must not be committed nightly",
+    "transient bookkeeping for the last two hours of wall writes (the hourly cap, Garvan's Undo window, the sync's reconcile rule); it holds no person and no event detail, and a dated record of when the wall was used must not be committed nightly",
 };
 
 /** Rows deliberately withheld from the export, and why. Applied to BOTH sides. */

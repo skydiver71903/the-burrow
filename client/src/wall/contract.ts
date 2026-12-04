@@ -28,7 +28,7 @@ export type WallPanel = Awaited<ReturnType<typeof api.panel>>;
 export const WALL_DOCK = [
   { id: 'day', label: 'THE DAY', sub: 'calendar · photos' },
   { id: 'family', label: 'FAMILY', sub: 'to do · notes' },
-  { id: 'pat', label: 'PAT', sub: 'say "Hey Pat" or tap' },
+  { id: 'pat', label: 'GARVAN', sub: 'say "Hey Garvan" or tap' },
   { id: 'house', label: 'THE HOUSE', sub: 'lights · music · scenes' },
 ] as const;
 

@@ -133,7 +133,7 @@ export function NightHoursView({ page, problem, busy, onStep, onBack }: NightHou
           <div className="night-card">
             <ul className="night-rules">
               <li data-rule="no"><span aria-hidden="true">No</span>The newspaper never opens at night.</li>
-              <li data-rule="yes"><span aria-hidden="true">Yes</span>Timers, Pat and the board still work.</li>
+              <li data-rule="yes"><span aria-hidden="true">Yes</span>Timers, Garvan and the board still work.</li>
             </ul>
           </div>
           <p className="night-note">{page.set ? 'Each tap is 15 minutes, and it saves as you tap.' : 'Nobody has set these yet: 9 PM to 6 AM. Each tap is 15 minutes, and it saves as you tap.'}</p>
