@@ -29,8 +29,8 @@ import { HOUSE_TZ, houseDay } from '../home/header.ts';
 import { todayCard, type TodayRow } from '../home/today.ts';
 import { clipMayTry, clipWanted, refusedClips } from './clip.ts';
 
-/** Five quiet minutes bring the front page up (ISC-40). */
-export const FRONT_IDLE_MS = 5 * 60_000;
+/** THE DÉISE: ten quiet minutes on the home board bring the front page up (upstream: five). */
+export const FRONT_IDLE_MS = 10 * 60_000;
 /** How often the page asks whether it is time: a clock read each time, so a late timer never makes it late. */
 export const FRONT_CHECK_MS = 1_000;
 /** A touch that never became a tap (a drag, a cancelled touch) still lets the board back this soon after the finger lifts. */

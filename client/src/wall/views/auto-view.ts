@@ -22,8 +22,9 @@ import { createAnswerOrder } from '../../answer-order.ts';
 import { zoneSkew, zoneWallScreen } from '../../zone-mode.ts';
 import type { WallView } from '../contract.ts';
 
-/** A door untouched this long goes home (ISC-31). */
-export const WALL_IDLE_MS = 90_000;
+/** THE DÉISE: a door untouched this long goes home: five minutes (upstream: 90 s), so a
+ *  calendar, list or recipe someone is reading from across the kitchen stays put. */
+export const WALL_IDLE_MS = 5 * 60_000;
 /**
  * How often the wall reads Zone Mode. Reads start on this clock whatever their
  * answers do, so a session is seen within this gap plus one answer: 2.5 s
