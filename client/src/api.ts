@@ -24,6 +24,20 @@ export type NewsSectionView = {
 };
 export type NewsPanelBlock = { sections: NewsSectionView[]; checkedAt: string | null };
 
+/** THE DÉISE: the wall's weather block (server/modules/weather/index.ts, WeatherPanelBlock). Times are local to home. */
+export type WeatherPanelBlock = {
+  place: string;
+  unit: '°F';
+  fetchedAt: string | null;
+  now: { temp: number | null; feels: number | null; humidity: number | null; windMph: number | null; windFrom: string; condition: string; word: string; at: string } | null;
+  today: { high: number | null; low: number | null; precip: number | null; sunrise: string | null; sunset: string | null } | null;
+  hours: { time: string; temp: number | null; precip: number | null; condition: string }[];
+  days: { day: string; high: number | null; low: number | null; precip: number | null; snow: number | null; condition: string; word: string }[];
+  away: { place: string; timeZone: string; temp: number | null; condition: string; word: string } | null;
+  problem: string | null;
+  credit: string;
+};
+
 export type { TasksKeeperPayload, TasksFamilyPayload, TasksRecordPayload, SavedTask } from '../../server/modules/tasks/index.ts';
 import type { ZoneModeView, ZoneSettings, ZoneControlResponse } from '../../server/modules/tasks/index.ts';
 export type { ZoneModeView, ZoneSettings, ZoneControlResponse } from '../../server/modules/tasks/index.ts';
@@ -3738,6 +3752,8 @@ export const api = {
         pensieve?: PensievePanelBlock;
         /** THE DÉISE: the wall's NEWS door (server/modules/news). */
         news?: NewsPanelBlock;
+        /** THE DÉISE: Open-Meteo's weather for home and Dungarvan (server/modules/weather). */
+        weather?: WeatherPanelBlock;
       };
     }>('/api/panel'),
   copyworkAssignments: (user?: string) =>

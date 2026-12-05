@@ -1,4 +1,4 @@
-import type { MapWeather } from '../../api.ts';
+import type { MapWeather, WeatherPanelBlock } from '../../api.ts';
 import { houseClock } from './header.ts';
 import { houseShortDate } from '../timers/model.ts';
 import { TimerPills } from '../timers/Timers.tsx';
@@ -13,6 +13,10 @@ export type WallHeaderProps = {
   lost: string | null;
   /** The Map block's weather, for the weather place. */
   weather?: MapWeather;
+  /** THE DÉISE: Open-Meteo's fuller reading (feels-like, high and low, chance of rain or snow). */
+  details?: WeatherPanelBlock;
+  /** THE DÉISE: a tap on the weather opens THE DAY on its Weather page. */
+  onWeather?: () => void;
   /** The board's places that are on. */
   places?: readonly WallPlaceId[];
 };
@@ -51,7 +55,7 @@ export function WallHeader(props: WallHeaderProps) {
   return <HeaderRoomGate><WallHeaderRow {...props} /></HeaderRoomGate>;
 }
 
-function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
+function WallHeaderRow({ now, lost, weather, details, onWeather, places = [] }: WallHeaderProps) {
   const clock = houseClock(now);
   const room = useHeaderRoom();
   const timers = room.timers;
@@ -70,7 +74,7 @@ function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
       </div>
       {timers ? <TimerPills /> : null}
       {places.includes('timer') ? <div className="wall-place" data-place="timer"><TimerControl /></div> : null}
-      {weatherOn ? <div className="wall-place" data-place="weather"><HeaderWeather weather={weather} now={now} /></div> : null}
+      {weatherOn ? <div className="wall-place" data-place="weather"><HeaderWeather weather={weather} now={now} details={details} onOpen={onWeather} /></div> : null}
       <div className="wall-when">
         {dateUnder ? null : <div className="wall-date">{timers ? houseShortDate(now) : clock.date}</div>}
         <div className="wall-clock">{clock.time}<span>{clock.half}</span></div>

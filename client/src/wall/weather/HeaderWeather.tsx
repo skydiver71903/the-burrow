@@ -15,7 +15,7 @@
  * the panel the wall already read and the Déise's own kit files; the
  * component asks nothing of anyone.
  */
-import type { MapWeather } from '../../api.ts';
+import type { MapWeather, WeatherPanelBlock } from '../../api.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
 import type { KitLists } from '../kit/kit.ts';
 import { currentWeather } from './sky.ts';
@@ -24,22 +24,44 @@ import './wall-weather.css';
 export const READY: boolean = true;
 
 /** `kit` is the kit's lists: the wall's own, or a test's. */
-export type HeaderWeatherProps = { weather: MapWeather | undefined; now: Date; kit?: KitLists };
+export type HeaderWeatherProps = {
+  weather: MapWeather | undefined;
+  now: Date;
+  kit?: KitLists;
+  /** THE DÉISE: the fuller reading for the two small lines under the word. */
+  details?: WeatherPanelBlock;
+  /** THE DÉISE: when given, the whole reading is a button that opens the Weather page. */
+  onOpen?: () => void;
+};
 
-export function HeaderWeather({ weather, now, kit }: HeaderWeatherProps) {
+export function HeaderWeather({ weather, now, kit, details, onOpen }: HeaderWeatherProps) {
   const sky = currentWeather(weather, now);
   if (!sky) return null;
   const said = sky.kind === 'current'
     ? `${sky.word}${sky.temperature ? `, ${sky.temperature.slice(0, -1)} degrees` : ''}`
     : `Weather ${sky.age}: ${sky.word}${sky.temperature ? `, ${sky.temperature.slice(0, -1)} degrees` : ''}`;
-  return (
-    <div className="wall-wx" data-wx={sky.kind} role="img" aria-label={said}>
+  const feels = details?.now?.feels ?? null;
+  const today = details?.today ?? null;
+  const lineFeels = feels === null ? null : `Feels ${feels}°`;
+  const lineDay = today && today.high !== null && today.low !== null
+    ? `${today.high}° / ${today.low}°${today.precip !== null && today.precip > 0 ? ` · ${today.precip}%` : ''}`
+    : null;
+  const body = (
+    <>
       <span className="wall-wx-mark" data-mark={sky.mark} aria-hidden="true"><KitPicture place="wx" name={sky.mark} on="ground" size={64} kit={kit} /></span>
       {sky.temperature ? <b className="wall-wx-temp" aria-hidden="true">{sky.temperature}</b> : null}
       <span className="wall-wx-words" aria-hidden="true">
         <span>{sky.word}</span>
         {sky.kind === 'old' ? <span className="wall-wx-age">{sky.age}</span> : null}
+        {sky.kind === 'current' && lineFeels ? <span className="wall-wx-more">{lineFeels}</span> : null}
+        {sky.kind === 'current' && lineDay ? <span className="wall-wx-more">{lineDay}</span> : null}
       </span>
-    </div>
+    </>
+  );
+  const fuller = [said, lineFeels, lineDay].filter(Boolean).join('. ');
+  return onOpen ? (
+    <button type="button" className="wall-wx wall-wx-open" data-wx={sky.kind} aria-label={`${fuller}. Open the weather`} onClick={onOpen}>{body}</button>
+  ) : (
+    <div className="wall-wx" data-wx={sky.kind} role="img" aria-label={fuller}>{body}</div>
   );
 }

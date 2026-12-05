@@ -10,6 +10,7 @@ import { pensieve } from './pensieve/index.ts';
 import { tasks } from './tasks/index.ts';
 import { map } from './map/index.ts';
 import { news } from './news/index.ts';
+import { weather } from './weather/index.ts';
 
 /**
  * THE REGISTRY.
@@ -19,7 +20,7 @@ import { news } from './news/index.ts';
  * navigation, the home screen, the wall panel and the export — with no other
  * edit anywhere in the codebase. (ISC-42)
  */
-export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, calendar, music, pensieve, tasks, map, news];
+export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, calendar, music, pensieve, tasks, map, news, weather];
 
 // Tasks asks the registered modules for the daily habits they keep (the contract's `dailyHabits`).
 habitsFrom(() => MODULES);
@@ -34,7 +35,7 @@ habitsFrom(() => MODULES);
 export const HIDDEN_MODULES: ReadonlySet<string> = new Set(['scriptorium']);
 
 /** THE DÉISE: modules shown on the kitchen wall only: their wall block is served, but no nav entry or home widget on phones. */
-export const WALL_ONLY_MODULES: ReadonlySet<string> = new Set(['news']);
+export const WALL_ONLY_MODULES: ReadonlySet<string> = new Set(['news', 'weather']);
 
 export function moduleById(id: string): BurrowModule | undefined {
   return MODULES.find((m) => m.id === id);

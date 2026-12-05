@@ -419,3 +419,6 @@
    the heading and eight faces still make one page of the pane at its floor. */
 .wall-view .wall-pane .bread-panel .bread-face,
 .wall-view .wall-pane .bread-panel .bread-hidden { font-size: 24px; line-height: 1.2; }
+
+/* THE DÉISE: THE DAY carries four pages (Today, Week, Month, Weather), so its buttons are narrower. */
+.wall-view-pages[aria-label="THE DAY pages"] .wall-page-btn { min-width: 180px; }

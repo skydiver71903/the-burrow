@@ -25,6 +25,7 @@
  * read again within minutes of a restart.
  */
 
+import { mapShapedWeather } from '../weather/index.ts';
 import type { DB } from '../../db.ts';
 import {
   HA_WEATHER_ENTITY,
@@ -192,6 +193,11 @@ export function weatherFrom(client: HomeAssistantClient | undefined, entity: str
  * with what is held, and the next one carries the new days.
  */
 export function panelWeather(_db: DB, client: HomeAssistantClient | undefined, at: Date): WeatherView | undefined {
+  // THE DÉISE: with no Home Assistant weather entity named, the wall's weather is Open-Meteo's (modules/weather).
+  if (!process.env.BURROW_WEATHER_ENTITY?.trim()) {
+    const openMeteo = mapShapedWeather(at.getTime());
+    if (openMeteo) return { ...openMeteo, forecast: openMeteo.forecast.slice(0, FORECAST_DAYS) };
+  }
   const entity = weatherEntity();
   if (!client || !entity) return undefined;
   if (isMapDemo() && !process.env.BURROW_WEATHER_ENTITY?.trim()) {

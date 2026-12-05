@@ -115,6 +115,10 @@
   /* THE DÉISE: the News QR code, black on white in every look so any phone reads it. */
   --qr-light: #ffffff;
   --qr-dark:  #000000;
+  /* THE DÉISE: the weather icons, drawn on white cards. */
+  --wx-sun:   #b5770f;
+  --wx-cloud: #4a5566;
+  --wx-wet:   #1d4f91;
   --kit-note-black: #1f2422;
   --kit-note-red:   #a8232e;
   --kit-note-blue:  #1d4f91;

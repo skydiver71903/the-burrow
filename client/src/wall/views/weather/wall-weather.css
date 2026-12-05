@@ -1,0 +1,56 @@
+/* THE DÉISE: THE DAY's Weather page (WallWeather.tsx) and its sky icons.
+   White cards on the blue ground; 20 px is the smallest word. */
+
+.wx-icon { flex: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.wx-icon .wx-sun { stroke: var(--wx-sun); }
+.wx-icon .wx-cloud { stroke: var(--wx-cloud); }
+.wx-icon .wx-wet { stroke: var(--wx-wet); }
+.wx-icon .wx-dots { stroke-width: 2.8; }
+
+.wall-wxp {
+  height: 100%; display: grid; gap: 24px;
+  grid-template-columns: 640px minmax(0, 1fr);
+  grid-template-rows: 410px minmax(0, 1fr);
+}
+.wall-wxp-card {
+  min-height: 0; overflow: clip; box-sizing: border-box; border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); border: var(--border) solid var(--line-soft);
+}
+.wall-wxp-k { margin: 0; font-size: 21px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--accent-ink); }
+.wall-wxp-card header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.wall-wxp-card header small { font-size: 20px; color: var(--ink-2); }
+
+.wall-wxp-now { padding: 24px 32px; display: flex; flex-direction: column; gap: 14px; }
+.wall-wxp-big { display: flex; align-items: center; gap: 22px; }
+.wall-wxp-big div { display: flex; flex-direction: column; }
+.wall-wxp-big b { font-size: 108px; line-height: .9; font-weight: 500; }
+.wall-wxp-big span { font-size: 30px; }
+.wall-wxp-facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; }
+.wall-wxp-facts div { display: flex; gap: 10px; align-items: baseline; font-size: 24px; }
+.wall-wxp-facts dt { color: var(--ink-2); }
+.wall-wxp-facts dd { margin: 0; font-weight: 600; }
+.wall-wxp-away { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--surface-3); display: flex; align-items: center; gap: 10px; font-size: 22px; color: var(--ink-2); white-space: nowrap; overflow: clip; }
+.wall-wxp-away b { color: var(--ink); }
+
+.wall-wxp-hours { padding: 24px 32px; display: flex; flex-direction: column; gap: 18px; }
+.wall-wxp-hours ol { flex: 1; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: center; }
+.wall-wxp-hours li { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.wall-wxp-when { font-size: 22px; color: var(--ink-2); }
+.wall-wxp-hours li b { font-size: 34px; font-weight: 600; }
+.wall-wxp-pct { font-size: 20px; color: var(--ink-2); text-align: center; }
+
+.wall-wxp-days { grid-column: 1 / -1; padding: 20px 26px; display: flex; flex-direction: column; gap: 14px; }
+.wall-wxp-days ol { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 12px; }
+.wall-wxp-days li {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border: var(--border) solid var(--surface-3); border-radius: var(--radius); padding: 12px 6px;
+}
+.wall-wxp-days li.is-today { background: var(--surface-2); border-color: var(--accent); }
+.wall-wxp-dname { font-size: 26px; font-weight: 600; }
+.wall-wxp-date { font-size: 20px; color: var(--ink-2); }
+.wall-wxp-hi { font-size: 36px; font-weight: 600; }
+.wall-wxp-lo { font-size: 26px; color: var(--ink-2); }
+.wall-wxp-days li.is-wet .wall-wxp-pct { color: var(--accent-ink); font-weight: 600; }
+
+.wall-wxp-empty { height: 100%; display: grid; place-items: center; }
+.wall-wxp-empty p { font-size: 30px; font-style: italic; color: var(--on-bg-2); }

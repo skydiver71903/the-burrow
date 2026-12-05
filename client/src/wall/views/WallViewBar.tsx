@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import type { WallDoor } from '../contract.ts';
 
 export const WALL_VIEW_TITLE: Record<WallDoor, { title: string; sub: string }> = {
-  day: { title: 'THE DAY', sub: 'calendar · photos · the house list' },
+  day: { title: 'THE DAY', sub: 'calendar · weather · photos' },
   family: { title: 'FAMILY', sub: 'to do · notes' },
   house: { title: 'THE HOUSE', sub: 'lights · music · scenes' },
   news: { title: 'NEWS', sub: 'headlines, every half hour' },

@@ -1204,7 +1204,7 @@ describe('read: the page reads again on the wall\'s cadence and survives a faile
 
 describe('door: THE DAY opens on Month with Today one tap away (Alex, 2026-11-21)', () => {
   test('door: Month shows first, Today is a page button saying "tap to show", and Today\'s panes are still on the door', () => {
-    expect(WALL_DAY_PAGES.map((p) => p.id)).toEqual(['today', 'month']);
+    expect(WALL_DAY_PAGES.map((p) => p.id)).toEqual(['today', 'month', 'weather']);
     const html = dayDoor();
     expect(html).toMatch(/aria-pressed="true"[^>]*data-wall-page="month"[^>]*><span>Month<\/span><small>showing<\/small>/);
     expect(html).toMatch(/aria-pressed="false"[^>]*data-wall-page="today"[^>]*><span>Today<\/span><small>tap to show<\/small>/);

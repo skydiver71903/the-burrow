@@ -16,23 +16,33 @@ import { useWallMonth, WallMonth, WallMonthNav } from './WallMonth.tsx';
 import { WallViewBar } from './WallViewBar.tsx';
 import { READY as WEEK_READY, WallWeek, WallWeekNav } from './week/WallWeek.tsx';
 import { AddEventButton, READY as ADD_READY, WallAddEvent } from './add-event/WallAddEvent.tsx';
+import { WallWeather } from './weather/WallWeather.tsx';
 import '../wall-month.css';
 
 export const WALL_DAY_PAGES = [
   { id: 'today', label: 'Today' },
   { id: 'month', label: 'Month' },
+  { id: 'weather', label: 'Weather' },
 ] as const;
+
+/**
+ * THE DÉISE: the page THE DAY opens on next time, when something asks for one
+ * (a tap on the header's weather asks for Weather). Read once, then forgotten.
+ */
+let askedPage: 'weather' | null = null;
+export function openDayOn(page: 'weather'): void { askedPage = page; }
+function takeAskedPage(): WallDayPage | null { const page = askedPage; askedPage = null; return page; }
 /** The Week page (run ISA wall-kit F2, lane C), between Today and Month once its lane is on. */
 export const WALL_WEEK_PAGE = { id: 'week', label: 'Week' } as const;
 /** THE DAY's page buttons: Today and Month, with Week between them once lane C is on. */
 export function wallDayPages(week: boolean = WEEK_READY) {
-  return week ? [WALL_DAY_PAGES[0], WALL_WEEK_PAGE, WALL_DAY_PAGES[1]] as const : WALL_DAY_PAGES;
+  return week ? [WALL_DAY_PAGES[0], WALL_WEEK_PAGE, WALL_DAY_PAGES[1], WALL_DAY_PAGES[2]] as const : WALL_DAY_PAGES;
 }
 /** `add` is the Add event page (F7, lane H): no page button, opened from the bar's Add event control. */
 export type WallDayPage = (typeof WALL_DAY_PAGES)[number]['id'] | 'week' | 'add';
 /** The page a bar button opens: Week only while it exists. */
 export function wallDayPageFor(id: string, week: boolean = WEEK_READY): WallDayPage {
-  return id === 'today' ? 'today' : id === 'week' && week ? 'week' : 'month';
+  return id === 'today' ? 'today' : id === 'weather' ? 'weather' : id === 'week' && week ? 'week' : 'month';
 }
 
 /**
@@ -45,7 +55,7 @@ export function wallDayMonth(paged: MonthCursor | null, now: number): MonthCurso
 }
 
 export function WallDayDoor({ panel, onHome, onMemories }: { panel: WallPanel; onHome: () => void; onMemories?: (src: string) => void }) {
-  const [page, setPage] = useState<WallDayPage>('month');
+  const [page, setPage] = useState<WallDayPage>(() => takeAskedPage() ?? 'month');
   const [now, setNow] = useState(() => Date.now());
   // What is over today, and the turn of the house day the moment it comes (month.ts).
   useEffect(() => startMonthClock({
@@ -82,6 +92,9 @@ export function WallDayDoor({ panel, onHome, onMemories }: { panel: WallPanel; o
       </div>
       <div className="wall-view-body" hidden={page !== 'today'}>
         <WallDay panel={panel} onMemories={onMemories} />
+      </div>
+      <div className="wall-view-body" hidden={page !== 'weather'}>
+        <WallWeather panel={panel} />
       </div>
       {WEEK_READY ? (
         <div className="wall-view-body" hidden={page !== 'week'}>
