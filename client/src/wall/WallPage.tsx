@@ -165,6 +165,8 @@ function WallStage() {
   const [memories, setMemories] = useState<WallMemoriesOpen | null>(null);
   const shown: WallView = memories ? 'memories' : view;
   const [focusPerson, setFocusPerson] = useState<string | null>(null);
+  // THE DÉISE: how far this screen's clock is from the true time (the server's NIST check), in ms.
+  const clockFix = useRef(0);
   const [now, setNow] = useState(() => new Date());
   // What the home board and the doors are handed: none of another house day's blocks as today's (ISC-178).
   const panel = todaysPanel(board?.panel ?? null, now);
@@ -192,6 +194,8 @@ function WallStage() {
     // closes its request instead of holding a connection open (the same path and answer as api.panel).
     load: (signal) => call<WallPanel>('/api/panel', { signal }),
     apply: (next, asked) => {
+      const truth = next.blocks?.clock?.now;
+      if (typeof truth === 'number' && Number.isFinite(truth)) clockFix.current = truth - Date.now();
       setBoard({ panel: next, asked });
       setSeason(next.season ?? BASE_SEASON);
     },
@@ -217,7 +221,7 @@ function WallStage() {
   }, [pat.active, reader]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), CLOCK_TICK_MS);
+    const timer = window.setInterval(() => setNow(new Date(Date.now() + clockFix.current)), CLOCK_TICK_MS);
     return () => window.clearInterval(timer);
   }, []);
 

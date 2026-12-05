@@ -63,6 +63,7 @@ export const KEEPER_SCOPES: readonly string[] = [
   'pensieve:keeper', // Pensieve — who is who in the photos, set by a parent.
   'news:keeper', // News — wall-only and read-only today; parity.
   'weather:keeper', // Weather — wall-only and read-only today; parity.
+  'clock:keeper', // Clock — wall-only and read-only; parity.
 ];
 
 export const PARENTS_ONLY_MODULES: ReadonlySet<string> = new Set();

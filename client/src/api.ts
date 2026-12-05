@@ -3755,6 +3755,8 @@ export const api = {
         news?: NewsPanelBlock;
         /** THE DÉISE: Open-Meteo's weather for home and Dungarvan (server/modules/weather). */
         weather?: WeatherPanelBlock;
+        /** THE DÉISE: the true time from an internet time server (server/modules/clock). */
+        clock?: { now: number; offsetMs: number; source: string | null; checkedAt: string | null };
       };
     }>('/api/panel'),
   copyworkAssignments: (user?: string) =>
