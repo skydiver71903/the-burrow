@@ -1737,6 +1737,29 @@ export type CopyworkPanelAssignment = {
 export type CopyworkPanelBlock = {
   assignments: CopyworkPanelAssignment[];
 };
+/** THE DÉISE: the family recipe book (server/modules/recipes). */
+export type RecipeKind = 'dinners' | 'baking' | 'quick' | 'sides' | 'desserts' | 'breakfast';
+export type RecipeIngredient = { qty: string; item: string };
+export type Recipe = {
+  id: string;
+  title: string;
+  source: string | null;
+  kinds: RecipeKind[];
+  time_note: string | null;
+  serves: string | null;
+  ingredients: RecipeIngredient[];
+  steps: string[];
+  notes: string | null;
+  photo: string | null;
+  added_by: string | null;
+  added_by_name: string | null;
+  created_at: string;
+  updated_at: string;
+};
+export type RecipeSummary = Pick<Recipe, 'id' | 'title' | 'source' | 'kinds' | 'time_note' | 'serves' | 'photo'> & { steps: number };
+export type RecipeBook = { recipes: RecipeSummary[]; kinds: RecipeKind[]; sources: string[]; reader: boolean };
+export type RecipeInput = Pick<Recipe, 'title' | 'source' | 'kinds' | 'time_note' | 'serves' | 'ingredients' | 'steps' | 'notes' | 'photo'>;
+export type RecipeDraft = Omit<RecipeInput, 'kinds' | 'photo'> & { unsure: string | null };
 export type GroceryPanelItem = {
   id: string;
   name: string;
@@ -3672,6 +3695,18 @@ export const api = {
   panelPensieveMemories: () => call<PensieveWallDay>('/api/panel/m/pensieve/memories'),
   /** One year's whole day for the wall's memories viewer. The wall's own networks only, as the read above. */
   panelPensieveMemoriesYear: (year: number) => call<PensieveWallYearDay>(`/api/panel/m/pensieve/memories/${year}`),
+  // THE DÉISE: the recipe book.
+  recipeBook: () => call<RecipeBook>('/api/m/recipes/book'),
+  recipe: (id: string) => call<Recipe>(`/api/m/recipes/recipe/${encodeURIComponent(id)}`),
+  addRecipe: (input: RecipeInput) => call<Recipe>('/api/m/recipes/recipe', { method: 'POST', body: JSON.stringify(input) }),
+  changeRecipe: (id: string, input: RecipeInput) => call<Recipe>(`/api/m/recipes/recipe/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(input) }),
+  removeRecipe: (id: string) => call<{ removed: string }>(`/api/m/recipes/recipe/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  recipeToGroceries: (id: string, only?: number[]) => call<{ added: number }>(`/api/m/recipes/recipe/${encodeURIComponent(id)}/groceries`, { method: 'POST', body: JSON.stringify(only ? { only } : {}) }),
+  readRecipeCard: (photo: Blob) => call<RecipeDraft>('/api/m/recipes/read', { method: 'POST', body: photo, headers: { 'content-type': photo.type || 'image/jpeg' } }),
+  panelRecipeBook: () => call<RecipeBook>('/api/panel/m/recipes/book'),
+  panelRecipe: (id: string) => call<Recipe>(`/api/panel/m/recipes/recipe/${encodeURIComponent(id)}`),
+  panelRecipeGroceries: (id: string) => call<{ added: number }>(`/api/panel/m/recipes/recipe/${encodeURIComponent(id)}/groceries`, { method: 'POST', body: '{}' }),
+  panelRecipeDinner: (id: string) => call<{ day: string; dish: string }>(`/api/panel/m/recipes/recipe/${encodeURIComponent(id)}/dinner`, { method: 'POST', body: '{}' }),
   panelGroceryState: () =>
     call<GroceryPanelState>('/api/panel/m/grocery/state'),
   panelTasksToday: () => call<TasksBoard>('/api/panel/m/tasks/today'),
@@ -4195,4 +4230,9 @@ export async function readMapCameraStream(
   } finally {
     reader.releaseLock();
   }
+}
+
+/** THE DÉISE: a recipe card's photo, at the wall (login-free) or on a phone (signed in). */
+export function recipePhotoUrl(id: string, wall: boolean): string {
+  return wall ? `/api/panel/m/recipes/photo/${encodeURIComponent(id)}` : `/api/media/${encodeURIComponent(id)}`;
 }

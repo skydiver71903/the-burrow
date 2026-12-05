@@ -7,6 +7,9 @@ import { HeaderWeather } from '../weather/HeaderWeather.tsx';
 import { HeaderRoomGate, useHeaderRoom } from '../weather/HeaderRoom.tsx';
 import { TimerControl } from '../timer-start/TimerControl.tsx';
 import { TrinityKnot } from '../../ui.tsx';
+import { KitchenTimerPills } from '../views/kitchen/KitchenTimerPills.tsx';
+import { useSyncExternalStore } from 'react';
+import { kitchenTimers, subscribeKitchenTimers } from '../views/kitchen/timers.ts';
 
 export type WallHeaderProps = {
   now: Date;
@@ -58,6 +61,8 @@ export function WallHeader(props: WallHeaderProps) {
 function WallHeaderRow({ now, lost, weather, details, onWeather, places = [] }: WallHeaderProps) {
   const clock = houseClock(now);
   const room = useHeaderRoom();
+  // THE DÉISE: a cooking timer from a recipe takes room in the row too, so the date shortens as for the house's timers.
+  const cookingTimers = useSyncExternalStore(subscribeKitchenTimers, kitchenTimers, kitchenTimers).length > 0;
   const timers = room.timers;
   const weatherOn = places.includes('weather') && room.weather && !(lost && timers);
   const dateUnder = weatherOn && timers && !lost;
@@ -75,8 +80,10 @@ function WallHeaderRow({ now, lost, weather, details, onWeather, places = [] }: 
       {timers ? <TimerPills /> : null}
       {places.includes('timer') ? <div className="wall-place" data-place="timer"><TimerControl /></div> : null}
       {weatherOn ? <div className="wall-place" data-place="weather"><HeaderWeather weather={weather} now={now} details={details} onOpen={onWeather} /></div> : null}
+      {/* THE DÉISE: cooking timers started from a recipe, beside the date while any runs. */}
+      <KitchenTimerPills />
       <div className="wall-when">
-        {dateUnder ? null : <div className="wall-date">{timers ? houseShortDate(now) : clock.date}</div>}
+        {dateUnder ? null : <div className="wall-date">{timers || cookingTimers ? houseShortDate(now) : clock.date}</div>}
         <div className="wall-clock">{clock.time}<span>{clock.half}</span></div>
       </div>
     </header>

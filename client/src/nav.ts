@@ -12,7 +12,7 @@ import type { IconName } from './icons.tsx';
  */
 export const NAV_GROUPS: readonly { id: string; title: string | null; hrefs: readonly string[] }[] = [
   { id: 'today', title: null, hrefs: ['/'] },
-  { id: 'house', title: 'The house', hrefs: ['/calendar', '/map', '/music', '/tasks', '/grocery', '/wall-settings'] },
+  { id: 'house', title: 'The house', hrefs: ['/calendar', '/map', '/music', '/tasks', '/recipes', '/grocery', '/wall-settings'] },
   { id: 'together', title: 'Together', hrefs: ['/owlery', '/pensieve', '/family'] },
 ];
 
@@ -50,6 +50,7 @@ const NAV_ICON: Record<string, IconName> = {
   '/music': 'music',
   '/tasks': 'broom',
   '/grocery': 'basket',
+  '/recipes': 'book',
   '/owlery': 'letter',
   '/pensieve': 'basin',
   '/family': 'people',
@@ -74,6 +75,7 @@ export const MOBILE_PINNED_HREFS = ['/', '/calendar', '/grocery', '/tasks'] as c
 export const BAR_LABELS: Record<(typeof MOBILE_PINNED_HREFS)[number], string> = {
   '/': 'Today',
   '/calendar': 'Calendar',
-  '/grocery': 'Groceries',
+  // THE DÉISE: the bar's third place is the Kitchen: Recipes and Groceries, side by side at the top of each.
+  '/grocery': 'Kitchen',
   '/tasks': 'To Do',
 };

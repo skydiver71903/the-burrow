@@ -1,3 +1,4 @@
+import { Recipes } from './screens/Recipes.tsx';
 import type { ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
@@ -88,6 +89,8 @@ export function navHrefIsActive(href: string, path: string): boolean {
   return (
     href === path ||
     (href === '/family' && path.startsWith('/family/')) ||
+    // THE DÉISE: the bar's Kitchen (/grocery) is lit on its Recipes page too.
+    (href === '/grocery' && path === '/recipes') ||
     (href === '/remembrall' &&
       (path.startsWith('/decks/') ||
         path.startsWith('/remembrall/') ||
@@ -440,7 +443,9 @@ export function App() {
     ) : path === '/tasks' && me.role !== 'guest' ? (
       <Tasks me={me} go={go} />
     ) : path === '/grocery' ? (
-      <Grocery me={me} />
+      <Grocery me={me} go={go} />
+    ) : path === '/recipes' && me.role !== 'guest' ? (
+      <Recipes go={go} />
     ) : path === '/calendar/keeper' && canOpenCalendarKeeper(me.role) ? (
       <CalendarKeeper />
     ) : path === '/calendar' ? (

@@ -420,6 +420,7 @@ function scopeOptions() {
   labels.set('scriptorium:keeper', "The Remembrall · keeper's desk (acts for a Keeper)");
   labels.set('owlery:keeper', "The Owlery · keeper's desk (acts for a Keeper)");
   labels.set('grocery:keeper', "Groceries · keeper's desk (acts for a Keeper)");
+  labels.set('recipes:keeper', "Recipes · the family recipe book (acts for a Keeper)");
   labels.set('calendar:keeper', "The Calendar · keeper's desk (acts for a Keeper)");
   labels.set('music:keeper', "Music · home speakers (acts for a Keeper)");
   labels.set('news:keeper', 'News · the wall\'s headlines (acts for a Keeper)');

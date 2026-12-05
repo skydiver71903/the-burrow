@@ -44,7 +44,7 @@ export const DISH_MAX = 60;
 /** How many dishes the phone offers as "had before". */
 export const RECENT_DISHES = 8;
 
-export type DinnerVia = 'phone' | 'voice';
+export type DinnerVia = 'phone' | 'voice' | 'wall';
 export type GroceryDinner = { day: string; dish: string };
 
 // ---------------------------------------------------------------- the house day
@@ -143,7 +143,7 @@ export function saidBack(day: string, today: string, dish: string): string {
 
 // ---------------------------------------------------------------- the store
 
-type DinnerRow = { day: string; dish: string; via: DinnerVia; set_by: string; set_at: string };
+type DinnerRow = { day: string; dish: string; via: DinnerVia; set_by: string | null; set_at: string };
 
 /** The dinners set for today and the next seven days, by day; a day with none is absent. */
 export function dinnersAhead(db: DB, today: string): GroceryDinner[] {
@@ -300,7 +300,7 @@ export function exportDinners(db: DB): ExportFile[] {
     // guests: export/restore/migration: household-readable durable content preserves authors
     .query<DinnerRow, []>(
       `SELECT d.day, d.dish, d.via, u.name AS set_by, d.set_at
-         FROM grocery_dinners d JOIN users u ON u.id = d.set_by
+         FROM grocery_dinners d LEFT JOIN users u ON u.id = d.set_by
         ORDER BY d.day`,
     )
     .all();
@@ -308,7 +308,7 @@ export function exportDinners(db: DB): ExportFile[] {
   const inline = (value: string) => value.replace(/\s+/g, ' ').trim();
   const body = rows.map((row) =>
     `## ${row.day}\n\n${inline(row.dish)}\n\n` +
-    `- Set by: ${inline(row.set_by)}, ${row.via === 'voice' ? 'said to Garvan' : 'typed on a phone'}\n` +
+    (row.via === 'wall' ? '- Set at the kitchen wall\n' : `- Set by: ${inline(row.set_by!)}, ${row.via === 'voice' ? 'said to Garvan' : 'typed on a phone'}\n`) +
     `- Set: ${row.set_at}\n\n` +
     `<!-- grocery-dinner:${encodeMarker(row)} -->`,
   ).join('\n\n');
@@ -322,7 +322,7 @@ export function readDinners(content: string, people: RestorePeople): DinnerRow[]
   return rows.map((row, index) => {
     const malformed = `grocery dinner marker ${index} is malformed`;
     if (!exactKeys(row, DINNER_KEYS) || !validDay(row.day) || typeof row.dish !== 'string'
-      || (row.via !== 'phone' && row.via !== 'voice') || !validIso(row.set_at)) {
+      || (row.via !== 'phone' && row.via !== 'voice' && row.via !== 'wall') || !validIso(row.set_at)) {
       throw new Error(malformed);
     }
     let dish: string;
@@ -333,6 +333,11 @@ export function readDinners(content: string, people: RestorePeople): DinnerRow[]
     }
     if (dish !== row.dish || days.has(row.day)) throw new Error(malformed);
     days.add(row.day);
+    // THE DÉISE: a line set at the kitchen wall has no person; every other line has one.
+    if (row.via === 'wall') {
+      if (row.set_by !== null) throw new Error(malformed);
+      return { day: row.day, dish, via: 'wall' as const, set_by: null, set_at: row.set_at as string };
+    }
     const setBy = remapUser(people, row.set_by, malformed);
     if (!setBy) throw new Error(malformed);
     return { day: row.day, dish, via: row.via, set_by: setBy, set_at: row.set_at as string };
@@ -345,4 +350,12 @@ export function insertDinners(db: DB, rows: readonly DinnerRow[]): void {
     db.query('INSERT INTO grocery_dinners (day, dish, via, set_by, set_at) VALUES (?, ?, ?, ?, ?)')
       .run(row.day, row.dish, row.via, row.set_by, row.set_at);
   }
+}
+
+/**
+ * THE DÉISE: sets a day's dinner at the kitchen wall (a recipe's "Make it tonight's dinner"): no person,
+ * `via` 'wall'. `record` is the caller's audit, in the same transaction.
+ */
+export function setWallDinner(db: DB, day: string, dish: string, record: () => void): void {
+  writeDinner(db, { day, dish: dishText(dish.slice(0, DISH_MAX).trim()), via: 'wall', set_by: null, set_at: new Date().toISOString() }, record);
 }

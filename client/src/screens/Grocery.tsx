@@ -16,6 +16,7 @@ import { kept } from '../kept.ts';
 import { TickGuard, tapPoint, type TapPoint } from '../tick.ts';
 import { placeNotice } from '../notice.ts';
 import { Masthead } from '../ui.tsx';
+import { KitchenSwitch } from './Recipes.tsx';
 
 type MaybeResult = boolean | void | Promise<boolean | void>;
 /** A read of the list: its place in the screen's order (`n`) and the save count when it was sent (`at`). */
@@ -31,6 +32,8 @@ type GroceryViewProps = {
   ticked?: ReadonlySet<string>;
   /** True while that item's check-off is saving: its box alone wears the in-flight cue (ISC-59). */
   saving?: (id: string) => boolean;
+  /** THE DÉISE: the Kitchen's Recipes | Groceries switch, when the screen can move. */
+  go?: (path: string) => void;
 };
 const NONE: ReadonlySet<string> = new Set();
 const NOT_SAVING = () => false;
@@ -212,10 +215,12 @@ export function GroceryView({
   onDoneItem,
   ticked = NONE,
   saving = NOT_SAVING,
+  go,
 }: GroceryViewProps) {
   return (
     <main className="grocery-page">
       <Masthead title="Groceries" sub="The family list" />
+      {go ? <KitchenSwitch on="grocery" go={go} /> : null}
       <div className="grocery-stack">
         {notice ? <p ref={(el) => placeNotice(el)} className="grocery-notice page-notice" role="status">{notice}</p> : null}
 
@@ -247,7 +252,7 @@ export function GroceryView({
   );
 }
 
-export function Grocery({ me: _me }: { me: Person }) {
+export function Grocery({ me: _me, go }: { me: Person; go?: (path: string) => void }) {
   const [state, setState] = useState<GroceryState | null>(() => kept(() => api.groceryState()) ?? null);
   const [loaded, setLoaded] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
@@ -398,6 +403,7 @@ export function Grocery({ me: _me }: { me: Person }) {
       saving={(id) => guard.saving(`grocery:done:${id}`)}
       onAddItem={(name, qtyNote) => run('add-item', () => api.addGroceryItem(name, qtyNote))}
       onDoneItem={(id, at) => checkOff(id, at)}
+      go={go}
     />
   );
 }

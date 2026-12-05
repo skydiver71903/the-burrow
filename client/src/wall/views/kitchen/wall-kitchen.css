@@ -57,3 +57,124 @@
 }
 .wall-kr-empty h2 { margin: 0; font-size: 48px; font-weight: 500; }
 .wall-kr-empty p { margin: 0; font-size: 28px; color: var(--on-bg-2); }
+
+/* ---------- Recipes: the book and the open recipe (approved mockup) ---------- */
+.wall-kr { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 640px; gap: 28px; }
+.wall-kr-book { min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+.wall-kr-chips { flex: none; display: flex; gap: 12px; flex-wrap: nowrap; overflow: hidden; }
+.wall-kr-chip {
+  flex: none; min-height: 64px; padding: 0 24px; border-radius: 32px; cursor: pointer; white-space: nowrap;
+  border: 2px solid var(--line); background: transparent; color: var(--on-bg); font: 400 23px/1 var(--wall-serif);
+}
+.wall-kr-chip.is-on { background: var(--on-accent); border-color: var(--on-accent); color: var(--bg); font-weight: 600; }
+.wall-kr-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 16px; }
+.wall-kr-tile {
+  min-height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 18px; text-align: left; cursor: pointer;
+  border: 2px solid var(--line-soft); border-radius: 6px; background: var(--surface); color: var(--ink); font-family: var(--wall-serif);
+}
+.wall-kr-tile.is-on { border: 4px solid var(--on-accent); padding: 12px 16px; }
+.wall-kr-tile b { font-size: 27px; font-weight: 600; line-height: 1.12; }
+.wall-kr-from { font-size: 21px; font-style: italic; color: var(--accent-ink); }
+.wall-kr-meta { font-size: 20px; color: var(--ink-2); }
+.wall-kr-add {
+  min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
+  border: 3px dashed var(--on-accent); border-radius: 6px; color: var(--on-bg);
+}
+.wall-kr-add b { font-size: 40px; line-height: 1; color: var(--on-accent); }
+.wall-kr-add span { font-size: 23px; }
+.wall-kr-add small { font-size: 20px; color: var(--on-bg-2); }
+.wall-kr-pager { flex: none; display: flex; justify-content: center; align-items: center; gap: 16px; font-size: 22px; color: var(--on-bg-2); }
+.wall-kr-pager button {
+  min-width: 72px; min-height: 72px; border-radius: 6px; border: 2px solid var(--line); background: transparent; color: var(--on-bg); font-size: 30px; cursor: pointer;
+}
+.wall-kr-pager button:disabled { opacity: .4; cursor: default; }
+.wall-kr-none { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; font-size: 28px; color: var(--on-bg-2); }
+.wall-kr-none b { font-size: 36px; font-weight: 500; color: var(--on-bg); }
+.wall-kr-open {
+  min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 24px 30px; border-radius: 6px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line);
+}
+.wall-kr-none-ink { font-size: 26px; color: var(--ink-2); }
+.wall-kr-head { display: flex; gap: 18px; align-items: flex-start; }
+.wall-kr-photo { flex: none; width: 140px; height: 100px; object-fit: cover; border-radius: 3px; transform: rotate(-3deg); box-shadow: 0 0 0 2px var(--line-soft); }
+.wall-kr-head h2 { margin: 2px 0; font-size: 38px; font-weight: 600; line-height: 1.08; }
+.wall-kr-head .wall-kr-from { font-size: 26px; }
+.wall-kr-head .wall-kr-meta { font-size: 22px; }
+.wall-kr-k { font-size: 20px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--gold-ink); }
+.wall-kr-ing { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 22px; line-height: 1.25; }
+.wall-kr-ing > div { display: contents; }
+.wall-kr-ing b { white-space: nowrap; font-weight: 600; }
+.wall-kr-steps { margin: 0; padding-left: 28px; font-size: 22px; line-height: 1.3; }
+.wall-kr-steps li { margin-bottom: 4px; }
+.wall-kr-more { font-size: 20px; color: var(--ink-2); }
+.wall-kr-acts { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.wall-kr-said { margin: 0; font-size: 22px; font-weight: 600; color: var(--accent-ink); }
+.wall-kr-cook {
+  min-height: 88px; border-radius: 6px; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: var(--accent); color: var(--on-bg); font: 600 30px/1 var(--wall-serif);
+}
+.wall-kr-cook small { font-size: 20px; font-weight: 400; color: var(--on-bg-2); }
+.wall-kr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wall-kr-act {
+  min-height: 76px; border-radius: 6px; cursor: pointer; border: 2px solid var(--accent); background: transparent; color: var(--accent-ink);
+  font: 600 22px/1.15 var(--wall-serif);
+}
+.wall-kr-cook:disabled, .wall-kr-act:disabled { opacity: .45; cursor: default; }
+
+/* ---------- Cooking mode: the whole stage below nothing, one step at a time ---------- */
+.wall-cook { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: var(--bg); }
+.wall-cook-bar { flex: none; display: flex; align-items: center; gap: 26px; height: 96px; margin: 22px 44px 0; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+.wall-cook-done {
+  flex: none; min-width: 220px; min-height: 80px; border-radius: 6px; border: 2px solid var(--line); background: transparent; color: var(--on-bg);
+  font: 600 25px/1 var(--wall-serif); cursor: pointer;
+}
+.wall-cook-name { min-width: 0; }
+.wall-cook-name h1 { margin: 0; font-size: 40px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--on-bg); }
+.wall-cook-name p { margin: 2px 0 0; font-size: 21px; color: var(--on-bg-2); }
+.wall-cook-timers { margin-left: auto; display: flex; gap: 12px; }
+.wall-cook-timer {
+  min-width: 150px; min-height: 80px; display: flex; flex-direction: column; justify-content: center; padding: 0 18px; cursor: pointer;
+  border: 3px solid var(--on-accent); border-radius: 6px; background: var(--bg-2); color: var(--on-bg); text-align: left; font-family: var(--wall-serif);
+}
+.wall-cook-timer b { font-size: 36px; line-height: 1; font-variant-numeric: tabular-nums; }
+.wall-cook-timer small { font-size: 20px; color: var(--on-bg-2); }
+.wall-cook-timer.is-done { border-color: var(--gold); }
+.wall-cook-main { flex: 1; min-height: 0; margin: 26px 44px 34px; display: grid; grid-template-columns: 520px minmax(0, 1fr); gap: 30px; }
+.wall-cook-ing {
+  min-height: 0; display: flex; flex-direction: column; padding: 22px 28px; border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line);
+}
+.wall-cook-k { display: flex; justify-content: space-between; align-items: baseline; }
+.wall-cook-k span { font-size: 22px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--gold-ink); }
+.wall-cook-k em { font-size: 20px; color: var(--ink-2); }
+.wall-cook-list { flex: 1; min-height: 0; overflow: hidden; }
+.wall-cook-li {
+  width: 100%; min-height: 64px; display: flex; align-items: center; gap: 16px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--surface-3);
+  background: transparent; color: var(--ink); font: 400 24px/1.2 var(--wall-serif); text-align: left; cursor: pointer;
+}
+.wall-cook-box { flex: none; width: 36px; height: 36px; border: 3px solid var(--accent); border-radius: 5px; display: grid; place-items: center; font-size: 24px; color: var(--accent); }
+.wall-cook-li.is-added > span:last-child { color: var(--ink-2); text-decoration: line-through; }
+.wall-cook-foot { padding-top: 12px; border-top: 1px solid var(--surface-3); font-size: 21px; color: var(--ink-2); }
+.wall-cook-step { min-height: 0; display: flex; flex-direction: column; gap: 22px; }
+.wall-cook-count { display: flex; align-items: center; gap: 24px; }
+.wall-cook-count > span { font-size: 28px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; color: var(--on-accent); }
+.wall-cook-dots { display: flex; align-items: center; gap: 14px; }
+.wall-cook-dots i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--on-accent); box-sizing: border-box; }
+.wall-cook-dots i.is-done { background: var(--on-accent); }
+.wall-cook-dots i.is-on { width: 30px; height: 30px; background: var(--on-bg); border-color: var(--on-bg); }
+.wall-cook-card {
+  flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 40px 56px;
+  border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line);
+}
+.wall-cook-card p { margin: 0; font-size: 60px; line-height: 1.18; font-weight: 500; }
+.wall-cook-note { font-size: 26px; color: var(--accent-ink); font-style: italic; }
+.wall-cook-nav { flex: none; display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 18px; height: 120px; }
+.wall-cook-back, .wall-cook-next, .wall-cook-time {
+  border-radius: 6px; border: 2px solid var(--line); background: transparent; color: var(--on-bg); cursor: pointer; font-family: var(--wall-serif);
+}
+.wall-cook-back { font-size: 34px; font-weight: 600; }
+.wall-cook-back:disabled { opacity: .4; cursor: default; }
+.wall-cook-next { font-size: 38px; font-weight: 600; background: var(--accent); border: 3px solid var(--on-accent); }
+.wall-cook-time { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-style: dashed; font-size: 28px; }
+.wall-cook-time small { font-size: 20px; color: var(--on-bg-2); }
+.wall-cook-time.is-running { border-style: solid; border-color: var(--on-accent); }
+.wall-cook-time.is-none { border: 0; cursor: default; }

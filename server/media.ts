@@ -181,6 +181,10 @@ export function referencedMedia(db: DB, mods?: readonly { id: string }[]): strin
       .map(({ name }) => name),
   );
   const ids = new Set<string>();
+  // THE DÉISE: a recipe's card photo (server/modules/recipes).
+  if ((!active || active.has('recipes')) && tables.has('recipes')) {
+    for (const r of db.query<{ photo: string }, []>('SELECT photo FROM recipes WHERE photo IS NOT NULL').all()) ids.add(r.photo);
+  }
   if ((!active || active.has('scriptorium')) && tables.has('notes')) {
     const rows = db
       .query<{ media: string | null }, []>('SELECT media FROM notes WHERE media IS NOT NULL')

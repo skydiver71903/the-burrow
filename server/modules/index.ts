@@ -12,6 +12,7 @@ import { map } from './map/index.ts';
 import { news } from './news/index.ts';
 import { weather } from './weather/index.ts';
 import { clock } from './clock/index.ts';
+import { recipes } from './recipes/index.ts';
 
 /**
  * THE REGISTRY.
@@ -21,7 +22,7 @@ import { clock } from './clock/index.ts';
  * navigation, the home screen, the wall panel and the export — with no other
  * edit anywhere in the codebase. (ISC-42)
  */
-export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, calendar, music, pensieve, tasks, map, news, weather, clock];
+export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, recipes, calendar, music, pensieve, tasks, map, news, weather, clock];
 
 // Tasks asks the registered modules for the daily habits they keep (the contract's `dailyHabits`).
 habitsFrom(() => MODULES);

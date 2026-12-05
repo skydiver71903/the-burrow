@@ -12,6 +12,8 @@ import { Keyboard } from '../kit/Keyboard.tsx';
 import { WallViewBar } from './WallViewBar.tsx';
 import { createWallGroceryList } from './WallDay.tsx';
 import { WallRecipes } from './kitchen/WallRecipes.tsx';
+import { CookingMode } from './kitchen/CookingMode.tsx';
+import type { Recipe } from '../../api.ts';
 import './kitchen/wall-kitchen.css';
 
 export const KITCHEN_PAGES = [
@@ -27,11 +29,14 @@ export function openKitchenOn(page: KitchenPage): void { askedPage = page; }
 
 export function WallKitchen({ panel, onHome }: { panel: WallPanel; onHome: () => void }) {
   const [page, setPage] = useState<KitchenPage>(() => { const asked = askedPage; askedPage = null; return asked ?? 'recipes'; });
+  const [cooking, setCooking] = useState<Recipe | null>(null);
+  // Cooking mode takes the whole stage, the door's bar too; Done brings the book back as it was.
+  if (cooking) return <CookingMode recipe={cooking} onDone={() => setCooking(null)} />;
   return (
     <>
       <WallViewBar door="kitchen" onHome={onHome} pages={KITCHEN_PAGES} page={page} onPage={(id) => setPage(id as KitchenPage)} />
       <div className="wall-view-body wall-kitchen-body" hidden={page !== 'recipes'}>
-        <WallRecipes panel={panel} visible={page === 'recipes'} />
+        <WallRecipes panel={panel} visible={page === 'recipes'} onCook={setCooking} />
       </div>
       <div className="wall-view-body wall-kitchen-body" hidden={page !== 'groceries'}>
         {page === 'groceries' ? <KitchenGroceries /> : null}

@@ -18,6 +18,7 @@ import { shareWallZone, WallFamily } from './WallFamily.tsx';
 import { WallHouse } from './WallHouse.tsx';
 import { WallNews } from './WallNews.tsx';
 import { WallKitchen } from './WallKitchen.tsx';
+import { isCooking } from './kitchen/timers.ts';
 import { WallNote } from '../note/WallNote.tsx';
 import { wallNoteUse } from '../note/use.ts';
 import '../wall-views.css';
@@ -75,7 +76,8 @@ export function useWallAutoView({ view, setView, patActive }: WallAutoViewArgs):
       loadZone: api.panelZoneMode,
       go: (next) => go.current(next, null),
       // The note board stays while it is written on and for 90 s after its last line (ISC-116).
-      stay: (shown) => (shown === 'note' ? wallNoteUse().stayFor() : 0),
+      // THE DÉISE: cooking mode holds the wall until Done cooking (a recipe open never times out).
+      stay: (shown) => (shown === 'note' ? wallNoteUse().stayFor() : shown === 'kitchen' && isCooking() ? 60 * 60_000 : 0),
     });
     auto.current = controller;
     shareWallZone(controller);

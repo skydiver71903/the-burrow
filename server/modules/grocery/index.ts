@@ -426,6 +426,10 @@ export const grocery: BurrowModule = {
       name: 'grocery/003_dinner.sql',
       sql: readFileSync(join(import.meta.dir, '003_dinner.sql'), 'utf8'),
     },
+    {
+      name: 'grocery/004_dinner_wall.sql',
+      sql: readFileSync(join(import.meta.dir, '004_dinner_wall.sql'), 'utf8'),
+    },
   ],
   routes: [
     {

@@ -91,3 +91,17 @@
 .wall-home > .wall-dock .wall-door svg { width: 54px; height: 54px; }
 .wall-home > .wall-dock .wall-door-words b { font-size: 30px; letter-spacing: .08em; }
 .wall-home > .wall-dock .wall-door-words > span { font-size: 20px; }
+
+/* ---------- the header: cooking timers from a recipe, beside the date ---------- */
+.wall-ktimers { flex: none; display: flex; gap: 12px; margin-left: auto; }
+.wall-ktimers + .wall-when { margin-left: 22px; }
+.wall-header .wall-word { white-space: nowrap; }
+.wall-ktimer {
+  display: flex; align-items: center; gap: 10px; min-height: 80px; padding: 0 14px; cursor: pointer; text-align: left;
+  border: 3px solid var(--on-accent); border-radius: 8px; background: var(--bg-2); color: var(--on-bg); font-family: var(--wall-serif);
+}
+.wall-ktimer svg { width: 36px; height: 36px; fill: none; stroke: var(--on-accent); stroke-width: 2; stroke-linecap: round; }
+.wall-ktimer span { display: flex; flex-direction: column; }
+.wall-ktimer b { font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.wall-ktimer small { font-size: 20px; color: var(--on-bg-2); max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-ktimer.is-done { border-color: var(--gold); }
