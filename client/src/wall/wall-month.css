@@ -386,8 +386,11 @@
    Nothing in the row may be squeezed below its words: each control keeps its own width, and the room
    comes from a tighter HOME and THE DAY drawn without its icon. */
 .wall-view-bar.has-extra:not(:has(.wall-week-bar)) > * { flex-shrink: 0; }
-.wall-view-bar.has-extra .wall-home-btn { min-width: 96px; gap: 10px; padding: 0 24px 0 16px; letter-spacing: .08em; }
-.wall-view-bar.has-extra .wall-home-btn .wall-door-icon { width: 44px; height: 44px; }
+.wall-view-bar.has-extra .wall-home-btn { min-width: 96px; gap: 8px; padding: 0 18px 0 12px; font-size: 26px; letter-spacing: .08em; }
+.wall-view-bar.has-extra .wall-home-btn .wall-door-icon { width: 34px; height: 34px; }
 .wall-view-bar.has-extra .wall-view-name > .wall-door-icon { display: none; }
-.wall-view-bar.has-extra .wall-view-name h1 { letter-spacing: .14em; }
-.wall-view-bar.has-extra .wall-page-btn { min-width: 132px; }
+.wall-view-bar.has-extra .wall-view-name h1 { letter-spacing: .1em; }
+.wall-view-bar.has-extra .wall-page-btn { min-width: 124px; }
+.wall-view-bar.has-extra .wall-page-btn small { font-size: 17px; }
+.wall-view-bar.has-extra .wall-month-title { min-width: 290px; }
+.wall-view-bar.has-extra .wall-month-title b { font-size: 40px; }
