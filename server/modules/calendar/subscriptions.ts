@@ -42,7 +42,8 @@ export const VENUE_EVERY_MS = 6 * 60 * 60_000;
 const FETCH_TIMEOUT_MS = 30_000;
 const STALE_AFTER_MS = 2 * 60 * 60_000;
 const BACK_MS = 35 * 86_400_000;
-const AHEAD_MS = 400 * 86_400_000;
+/** About two years ahead (Erik, 2026-12-04: "a year in advance, but wouldn't mind more"). */
+const AHEAD_MS = 2 * 366 * 86_400_000;
 
 export type DeiseCalendarConfig = {
   calendars: Partial<Record<DeiseFeedId, string[]>>;
