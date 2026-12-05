@@ -14,7 +14,11 @@
 import { createSocket } from 'node:dgram';
 import type { BurrowModule } from '../../module.ts';
 
-export const TIME_SERVERS = ['time.nist.gov', 'time.cloudflare.com', 'pool.ntp.org'] as const;
+/**
+ * time.nist.gov hands out a different NIST server on each ask, and now and then
+ * one is busy, so NIST gets a second try before the backups.
+ */
+export const TIME_SERVERS = ['time.nist.gov', 'time.nist.gov', 'time.cloudflare.com', 'pool.ntp.org'] as const;
 export const CHECK_EVERY_MS = 30 * 60_000;
 const ASK_TIMEOUT_MS = 5_000;
 /** Seconds from 1900-01-01 (NTP's start) to 1970-01-01 (Unix's). */
@@ -32,6 +36,7 @@ export type ClockPanelBlock = {
 let offsetMs = 0;
 let source: string | null = null;
 let checkedAt: string | null = null;
+let lastSource: string | null = null;
 
 /** An NTP timestamp (8 bytes at `at`) as epoch ms. */
 export function ntpTime(buf: Uint8Array, at: number): number {
@@ -83,12 +88,14 @@ export async function checkClock(): Promise<void> {
       offsetMs = found;
       source = host;
       checkedAt = new Date().toISOString();
-      if (Math.abs(found) > 2_000) console.log(`[clock] this computer's clock is ${(found / 1000).toFixed(1)} s ${found > 0 ? 'behind' : 'ahead'}; the wall follows ${host}`);
+      if (host !== lastSource) console.log(`[clock] on time: following ${host} (this computer is off by ${(found / 1000).toFixed(2)} s)`);
+      lastSource = host;
       return;
     } catch (error) {
-      console.warn(`[clock] ${error instanceof Error ? error.message : error}`);
+      console.log(`[clock] ${error instanceof Error ? error.message : error}, trying the next time server`);
     }
   }
+  console.warn('[clock] no time server answered; the wall keeps its last correction');
 }
 
 /** The true time now, by the last good check. */
