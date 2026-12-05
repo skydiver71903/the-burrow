@@ -66,3 +66,6 @@ data/calendars.local.json
 
 # Claude Code harness scratch (agent worktrees live here) — never tracked
 .claude/
+
+# THE DÉISE: the family's own recipe batches and card photos (bun run import-recipes)
+data/recipes-import/

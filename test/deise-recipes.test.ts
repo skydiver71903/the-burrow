@@ -143,3 +143,19 @@ describe('reading a card and timing a step', () => {
     expect(ingredientLine('   ')).toBeNull();
   });
 });
+
+describe('the batch import (tools/import-recipes.ts)', () => {
+  test('a batch is checked whole, skips a title already in the book, and writes over it with --replace', async () => {
+    const { writeFileSync } = await import('node:fs');
+    const { importRecipes } = await import('../tools/import-recipes.ts');
+    const dbPath = join(tmp, `${rid('import')}.sqlite`);
+    createApp(dbPath).db.close();
+    const file = join(tmp, `${rid('batch')}.json`);
+    writeFileSync(file, JSON.stringify([{ ...SODA, photo: undefined }, { title: 'Colcannon', kinds: ['sides'], ingredients: [], steps: ['Mash.'] }]));
+    expect(await importRecipes(file, { dbPath })).toEqual({ added: [SODA.title, 'Colcannon'], replaced: [], skipped: [] });
+    expect(await importRecipes(file, { dbPath })).toEqual({ added: [], replaced: [], skipped: [SODA.title, 'Colcannon'] });
+    expect((await importRecipes(file, { dbPath, replace: true })).replaced).toEqual([SODA.title, 'Colcannon']);
+    writeFileSync(file, JSON.stringify([{ title: 'Fine' }, { title: 'Bad', kinds: ['soup'] }]));
+    await expect(importRecipes(file, { dbPath })).rejects.toThrow(/recipe 2 \(Bad\)/);
+  });
+});

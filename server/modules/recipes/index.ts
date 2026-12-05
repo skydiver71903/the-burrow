@@ -128,8 +128,8 @@ function photoOf(db: DB, value: unknown): string | null {
   return value;
 }
 
-/** Everything a write may carry, checked as one. */
-function fieldsOf(db: DB, body: Record<string, unknown>) {
+/** Everything a write may carry, checked as one. Exported for tools/import-recipes.ts. */
+export function fieldsOf(db: DB, body: Record<string, unknown>) {
   return {
     title: text(body.title, 'title', 120, true)!,
     source: text(body.source, 'source', 60),
