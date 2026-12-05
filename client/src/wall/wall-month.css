@@ -411,3 +411,19 @@
 .wall-month-list.is-past .wall-month-chip[data-feed="yankee"] { opacity: .6; color: var(--on-bg); }
 .wall-month-list.is-past .wall-month-chip[data-feed="yankee"] time { color: var(--on-cal-yankee); }
 .wall-month-list.is-other .wall-month-chip[data-feed="yankee"]::before { background-color: var(--on-bg); }
+
+/* THE DÉISE: a PPL Center event (Phantoms games and every other show there) is its own card too:
+   Phantoms orange with black words and a black rule (Erik, 2026-12-04). */
+.wall-month-chip[data-feed="ppl"] {
+  padding: 4px 8px 5px 6px;
+  border-radius: 7px;
+  background-color: var(--cal-ppl-card);
+  color: var(--cal-ppl-ink);
+}
+.wall-month-chip[data-feed="ppl"]::before,
+.wall-month-list.is-other .wall-month-chip[data-feed="ppl"]::before { background-color: var(--cal-ppl-ink); }
+.wall-month-chip[data-feed="ppl"] time,
+.wall-month-list.is-past .wall-month-chip[data-feed="ppl"] time,
+.wall-month-list.is-other .wall-month-chip[data-feed="ppl"] time { color: var(--cal-ppl-ink); }
+.wall-month-list.is-past .wall-month-chip[data-feed="ppl"] { opacity: .6; color: var(--cal-ppl-ink); }
+.wall-month-bar[data-feed="ppl"]:not(.is-past) { background-color: var(--cal-ppl-card); color: var(--cal-ppl-ink); }

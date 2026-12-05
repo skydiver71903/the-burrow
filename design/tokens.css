@@ -213,6 +213,9 @@
   --on-cal-yankee: #c9d2e0;
   --on-cal-ppl:    #f7a072;
   --pinstripe:     rgba(255,255,255,.36);
+  /* PPL Center's event card: Phantoms orange and black (Erik, 2026-12-04). */
+  --cal-ppl-card:  #f0762b;
+  --cal-ppl-ink:   #121212;
 
   --glow:       rgba(143,188,239,.22);
   --glow-2:     rgba(29,79,145,.18);

@@ -320,3 +320,6 @@
 .wall-week-abar.is-past:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]) { box-shadow: inset 6px 0 0 var(--feed); }
 .wall-week-blk:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]) { background-color: var(--feed); background-image: var(--feed-stripe, none); }
 .wall-week-blk.is-past:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]) .wall-week-real { background-color: var(--feed); }
+/* PPL Center: Phantoms orange with black words, as on the Month page. */
+.wall-week-blk[data-feed="ppl"]:not(.is-past), .wall-week-abar[data-feed="ppl"]:not(.is-past) { background-color: var(--cal-ppl-card); color: var(--cal-ppl-ink); }
+.wall-week-blk[data-feed="ppl"]:not(.is-past) time { color: var(--cal-ppl-ink); }
