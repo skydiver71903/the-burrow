@@ -178,3 +178,15 @@
 .wall-cook-time small { font-size: 20px; color: var(--on-bg-2); }
 .wall-cook-time.is-running { border-style: solid; border-color: var(--on-accent); }
 .wall-cook-time.is-none { border: 0; cursor: default; }
+
+/* ---------- the original card, large ---------- */
+.wall-kr-photo-btn {
+  flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 150px; min-height: 64px; padding: 4px;
+  border: 0; background: transparent; cursor: pointer; font: 600 20px/1 var(--wall-serif); color: var(--accent-ink);
+}
+.wall-kr-card { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+.wall-kr-card img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 0 0 3px var(--line); background: var(--surface); }
+.wall-kr-card-close {
+  position: absolute; right: 0; top: 0; min-width: 240px; min-height: 80px; border-radius: 6px; cursor: pointer;
+  border: 2px solid var(--on-accent); background: var(--bg-2); color: var(--on-bg); font: 600 26px/1 var(--wall-serif);
+}

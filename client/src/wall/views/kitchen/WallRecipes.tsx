@@ -23,6 +23,8 @@ export function WallRecipes({ visible, onCook }: { panel: WallPanel; visible: bo
   const [openId, setOpenId] = useState<string | null>(null);
   const [open, setOpen] = useState<Recipe | null>(null);
   const [said, setSaid] = useState('');
+  // The original card, shown as large as the stage allows (Erik, 2026-12-05: "keep the original photo so I could look at it").
+  const [cardOpen, setCardOpen] = useState(false);
 
   // The book is read when the page shows, and again every five minutes while it does.
   useEffect(() => {
@@ -45,7 +47,7 @@ export function WallRecipes({ visible, onCook }: { panel: WallPanel; visible: bo
     api.panelRecipe(chosen).then((one) => { if (live) setOpen(one); }).catch(() => { if (live) setOpen(null); });
     return () => { live = false; };
   }, [chosen, book]);
-  useEffect(() => { setSaid(''); }, [chosen]);
+  useEffect(() => { setSaid(''); setCardOpen(false); }, [chosen]);
 
   const kindsUsed = (book?.kinds ?? []).filter((kind) => book?.recipes.some((r) => r.kinds.includes(kind)));
   const sources = (book?.sources ?? []).filter((s) => (book?.recipes.filter((r) => r.source === s).length ?? 0) > 1).slice(0, 2);
@@ -70,6 +72,15 @@ export function WallRecipes({ visible, onCook }: { panel: WallPanel; visible: bo
       setSaid(error instanceof Error ? error.message : 'Dinner did not answer.');
     }
   };
+
+  if (cardOpen && open?.photo) {
+    return (
+      <div className="wall-kr-card" role="dialog" aria-label={`The original card for ${open.title}`}>
+        <img src={recipePhotoUrl(open.photo, true)} alt={`The original card for ${open.title}`} />
+        <button type="button" className="wall-kr-card-close" onClick={() => setCardOpen(false)}>✕ Close the card</button>
+      </div>
+    );
+  }
 
   return (
     <div className="wall-kr">
@@ -103,7 +114,12 @@ export function WallRecipes({ visible, onCook }: { panel: WallPanel; visible: bo
         {!open ? <p className="wall-kr-none-ink">Pick a recipe to see it here.</p> : (
           <>
             <div className="wall-kr-head">
-              {open.photo ? <img className="wall-kr-photo" src={recipePhotoUrl(open.photo, true)} alt={`${open.source ?? 'The'} card for ${open.title}`} /> : null}
+              {open.photo ? (
+                <button type="button" className="wall-kr-photo-btn" onClick={() => setCardOpen(true)} aria-label={`See the original card for ${open.title}`}>
+                  <img className="wall-kr-photo" src={recipePhotoUrl(open.photo, true)} alt="" />
+                  <span>See the card</span>
+                </button>
+              ) : null}
               <div>
                 {open.source ? <span className="wall-kr-from">from {open.source}</span> : null}
                 <h2>{open.title}</h2>

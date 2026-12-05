@@ -116,7 +116,12 @@ function OneRecipe({ id, onBack, onEdit, onGone }: { id: string; onBack: () => v
           {recipe.source ? <span className="recipes-from">from {recipe.source}</span> : null}
           <h2>{recipe.title}</h2>
           <p className="recipes-meta">{[recipe.time_note, recipe.serves ? `serves ${recipe.serves}` : null].filter(Boolean).join(' · ')}</p>
-          {recipe.photo ? <img className="recipes-photo" src={recipePhotoUrl(recipe.photo, false)} alt={`The card for ${recipe.title}`} /> : null}
+          {recipe.photo ? (
+            <a className="recipes-photo-link" href={recipePhotoUrl(recipe.photo, false)} target="_blank" rel="noreferrer">
+              <img className="recipes-photo" src={recipePhotoUrl(recipe.photo, false)} alt={`The original card for ${recipe.title}`} />
+              <span>Tap to see the card full size</span>
+            </a>
+          ) : null}
           {recipe.ingredients.length ? (
             <>
               <h3>Ingredients</h3>
