@@ -394,3 +394,4 @@
 .wall-view-bar.has-extra .wall-page-btn small { font-size: 17px; }
 .wall-view-bar.has-extra .wall-month-title { min-width: 290px; }
 .wall-view-bar.has-extra .wall-month-title b { font-size: 40px; }
+.wall-view-bar.has-extra .wall-view-name > div { text-align: center; }
