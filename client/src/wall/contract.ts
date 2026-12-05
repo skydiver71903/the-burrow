@@ -26,7 +26,7 @@ export type WallPanel = Awaited<ReturnType<typeof api.panel>>;
 
 /** The dock, left to right (ISC-28). pat is her button, not a view. */
 export const WALL_DOCK = [
-  { id: 'day', label: 'THE DAY', sub: 'calendar · photos' },
+  { id: 'day', label: 'THE DAY', sub: 'calendar · weather' },
   { id: 'family', label: 'FAMILY', sub: 'to do · notes' },
   { id: 'news', label: 'NEWS', sub: 'US · Lehigh Valley · Ireland' },
   { id: 'house', label: 'THE HOUSE', sub: 'lights · music · scenes' },
