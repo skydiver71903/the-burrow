@@ -380,3 +380,14 @@
 .wall-month-chip:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"])::before { background-color: var(--feed); background-image: none; }
 .wall-month-list.is-other .wall-month-chip:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"])::before { background-color: var(--on-feed); }
 .wall-month-row:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"])::before { background-color: var(--feed); background-image: none; }
+
+/* THE DÉISE: THE DAY's bar with four pages (Today, Week, Month, Weather) and the months, all on one line
+   inside the stage (Erik, 2026-12-04: HOME should sit in its box, Weather fully on the top row).
+   Nothing in the row may be squeezed below its words: each control keeps its own width, and the room
+   comes from a tighter HOME and THE DAY drawn without its icon. */
+.wall-view-bar.has-extra:not(:has(.wall-week-bar)) > * { flex-shrink: 0; }
+.wall-view-bar.has-extra .wall-home-btn { min-width: 96px; gap: 10px; padding: 0 24px 0 16px; letter-spacing: .08em; }
+.wall-view-bar.has-extra .wall-home-btn .wall-door-icon { width: 44px; height: 44px; }
+.wall-view-bar.has-extra .wall-view-name > .wall-door-icon { display: none; }
+.wall-view-bar.has-extra .wall-view-name h1 { letter-spacing: .14em; }
+.wall-view-bar.has-extra .wall-page-btn { min-width: 132px; }

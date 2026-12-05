@@ -19,6 +19,12 @@ import { AddEventButton, READY as ADD_READY, WallAddEvent } from './add-event/Wa
 import { WallWeather } from './weather/WallWeather.tsx';
 import '../wall-month.css';
 
+/**
+ * THE DÉISE: the bar's Add event control is put away for now (Erik, 2026-12-04: "get rid of add the
+ * event tab for right now, keep the code ... just in case"). Every piece of it stays; true brings it back.
+ */
+export const SHOW_ADD_EVENT = false;
+
 export const WALL_DAY_PAGES = [
   { id: 'today', label: 'Today' },
   { id: 'month', label: 'Month' },
@@ -72,7 +78,7 @@ export function WallDayDoor({ panel, onHome, onMemories }: { panel: WallPanel; o
   const monthNav = <WallMonthNav model={model} onMove={(delta) => setPaged((at) => moveMonth(at ?? cursor, delta))} onThisMonth={() => setPaged(null)} />;
   // The Add event control (lane H), in the bar on the Week and Month pages once its lane is on.
   // Once lane H's server answers (the wall's Google account is set up, so the panel carries `adds`); dormant without it.
-  const addEvent = ADD_READY && panel.blocks.calendar?.adds ? <AddEventButton onOpen={() => setPage('add')} /> : null;
+  const addEvent = SHOW_ADD_EVENT && ADD_READY && panel.blocks.calendar?.adds ? <AddEventButton onOpen={() => setPage('add')} /> : null;
   return (
     <>
       <WallViewBar
