@@ -51,8 +51,11 @@ export const TODAY_MORE_PX = 44;
 export const TODAY_NOTICE_PX = 34;
 /** The notices' own top padding, once. */
 export const TODAY_NOTICES_PAD_PX = 8;
-/** The card's height less its padding and its label: 400 - 2 x 26 - 26. */
-export const TODAY_BUDGET = 322;
+/**
+ * The card's height less its padding and its label. THE DÉISE: the Today card runs the board's full
+ * height, 688 px (Erik, 2026-12-04: "make the today section that big"), so 688 - 2 x 26 - 26.
+ */
+export const TODAY_BUDGET = 610;
 
 const CLOCK = new Intl.DateTimeFormat('en-US', { timeZone: HOUSE_TZ, hour: 'numeric', minute: '2-digit' });
 
@@ -176,4 +179,30 @@ export function todayCard(
     notices,
     usedPx: used + noticePx,
   };
+}
+
+/**
+ * THE DÉISE: tomorrow under today on the Today card, in whatever room today leaves (Erik, 2026-12-04).
+ * All-day events first, then by start; each a short line. Nothing is drawn when the room cannot hold
+ * the heading and one line.
+ */
+export const TOMORROW_HEAD_PX = 52;
+export const TOMORROW_ROW_PX = 54;
+export type TomorrowRow = { id: string; time: string; title: string };
+export type TomorrowView = { rows: TomorrowRow[]; more: string | null; count: string };
+
+export function tomorrowCard(events: readonly CalendarEvent[] | undefined, room: number): TomorrowView | null {
+  if (!events || room < TOMORROW_HEAD_PX + TOMORROW_ROW_PX) return null;
+  const sorted = [...events]
+    .map((event, order) => ({ event, order, start: event.all_day ? -1 : instant(event.start) ?? Number.MAX_SAFE_INTEGER }))
+    .sort((a, b) => a.start - b.start || a.order - b.order)
+    .map(({ event }) => event);
+  const count = sorted.length === 0 ? '' : sorted.length === 1 ? '1 thing' : `${sorted.length} things`;
+  if (sorted.length === 0) return { rows: [], more: null, count };
+  let fit = Math.floor((room - TOMORROW_HEAD_PX) / TOMORROW_ROW_PX);
+  if (fit < sorted.length) fit = Math.max(0, Math.floor((room - TOMORROW_HEAD_PX - TODAY_MORE_PX) / TOMORROW_ROW_PX));
+  const rows = sorted.slice(0, fit).map((event) => ({ id: event.id, time: event.all_day ? 'All day' : event.start_label ?? '', title: event.title }));
+  if (rows.length === 0) return null;
+  const left = sorted.length - rows.length;
+  return { rows, more: left > 0 ? `+${left} more tomorrow` : null, count };
 }

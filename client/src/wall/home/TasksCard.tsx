@@ -31,10 +31,11 @@ export function TasksCard({ board, onRing, countdowns, now, places = [] }: {
   const rings = board ? taskRings(board) : [];
   const rows = Math.max(1, Math.ceil(rings.length / 3));
   const koin = places.includes('koin') && rows <= TASKS_WITH_KOIN.rows && Boolean(board?.lists.some((list) => list.koin));
-  const countdown = places.includes('countdown');
+  // THE DÉISE: the countdown moved to the Today card's foot; this half-height card keeps no foot line.
+  const countdown = false;
   return (
-    <section className="wall-card wall-tasks" data-wall-card="tasks" data-rows={rows} data-koin={koin ? 'true' : undefined} aria-label="Tasks">
-      <h2 className="wall-label">Tasks {board ? <em>{tasksPartLine(board)}</em> : null}</h2>
+    <section className="wall-card wall-tasks" data-wall-card="tasks" data-rows={rows} data-koin={koin ? 'true' : undefined} aria-label="To Do">
+      <h2 className="wall-label">To Do {board ? <em>{tasksPartLine(board)}</em> : null}</h2>
       {/* No board is not an empty board: the wall does not have today's (ISC-178), in FAMILY's words. */}
       {!board ? <p className="wall-tasks-none">No task lists are on the wall today</p> : rings.length === 0 ? <p className="wall-tasks-none">No task lists today</p> : (
         <div className="wall-girls">
@@ -58,7 +59,7 @@ export function TasksCard({ board, onRing, countdowns, now, places = [] }: {
       )}
       {countdown
         ? <div className="wall-place" data-place="countdown"><CountdownLine countdowns={countdowns} now={now ?? new Date()} /></div>
-        : <p className="wall-tasks-foot">Tap your name to tick your tasks</p>}
+        : null}
     </section>
   );
 }

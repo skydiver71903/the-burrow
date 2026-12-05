@@ -173,9 +173,9 @@ describe('the wall\'s rules, and the place it fits (ISC-102)', () => {
     }
   });
 
-  test('its content fits the 496 by 62 place: the fixed parts leave the name room, and every part fits the height', () => {
+  test('its content fits the 696 by 62 place (THE DÉISE: the Today card\'s foot): the fixed parts leave the name room, and every part fits the height', () => {
     const place = WALL_PLACES.countdown;
-    expect(place).toMatchObject({ width: 496, height: 62 });
+    expect(place).toMatchObject({ width: 696, height: 62 });
     // The place's own rule and padding above (wall-places.css): 1.5 + 14.
     const inner = place.height - 15.5;
     expect(LINE_PX.mark).toBeLessThanOrEqual(inner);

@@ -45,7 +45,7 @@ import * as wallEvents from './wall-events.ts';
 import * as wallWrite from './write/index.ts';
 import { ensureFeeds, feedRow, viewFeed } from './feeds.ts';
 import { startCalendar, syncFeed } from './sync.ts';
-import { dayOf, daySpan, tz } from './time.ts';
+import { dayOf, daySpan, shiftDay, tz } from './time.ts';
 import { FEED_IDS, type CalendarFeed, type CalendarFeedId } from './types.ts';
 import {
   MAX_RANGE_DAYS,
@@ -182,11 +182,20 @@ function todayFor(ctx: ViewCtx) {
  * panel is `todayFor` to the byte.
  */
 function panelFor(ctx: ViewCtx) {
-  return withLaneFields(todayFor(ctx), [
+  const today = withLaneFields(todayFor(ctx), [
     ['countdowns', countdowns, () => countdowns.panelCountdowns(ctx)],
     ['adds', wallWrite, () => wallWrite.panelAdds(ctx)],
     ['voice_add', wallWrite, () => wallWrite.panelVoiceAdd(ctx)],
   ]);
+  // THE DÉISE: the home board's Today card also lists tomorrow (Erik, 2026-12-04).
+  return { ...today, tomorrow: tomorrowFor(ctx) };
+}
+
+/** The house's next day and its events, the same way the day itself is read. */
+function tomorrowFor(ctx: ViewCtx): { date: string; events: CalendarEvent[] } {
+  const at = ctx.today.getTime();
+  const next = shiftDay(dayOf(at, tz()), 1);
+  return { date: next, events: mergeDemoEvents(ctx.db, dayView(ctx.db, next, at, ctx.userId), next, next, at).events };
 }
 
 /**

@@ -115,7 +115,8 @@ describe('wall Today · overflow', () => {
     // 2:30 PM: Thing 7 (3 PM) is next, and it is always on the card.
     expect(card.rows.find((row) => row.kind === 'next')!.title).toBe('Thing 7');
     expect(card.hidden).toBe(12 - shown.length);
-    expect(card.more).toMatch(/^\+\d+ more/);
+    // THE DÉISE: the full-height card keeps every event still to come, so what is left out is the earliest.
+    expect(card.more).toMatch(/^\+\d+ (more|earlier)/);
     expect(card.usedPx).toBeLessThanOrEqual(TODAY_BUDGET);
     // Earlier events go before later ones do.
     const firstLaterShown = card.rows.findIndex((row) => row.kind === 'later');

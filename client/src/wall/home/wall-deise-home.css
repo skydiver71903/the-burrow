@@ -1,0 +1,93 @@
+/* ============================================================
+   THE DÉISE — the home board's own layout (approved mockup, Erik 2026-12-04)
+   Today runs the full height on the left; To Do (half its old height) and Music
+   under it in the middle; the photo and Groceries on the right; five doors.
+   The numbers are home/places.ts's WALL_CARDS. Loaded after wall.css and
+   wall-places.css, so these boxes win. Tokens only; nothing transitions a colour;
+   no text is under 20 px; every control is at least 64 px.
+   ============================================================ */
+
+/* ---------- Today: full height, with tomorrow under today ---------- */
+.wall-home > .wall-today { left: 44px; top: 152px; width: 760px; height: 688px; }
+.wall[data-places~="dinner"] .wall-home > .wall-today { padding-bottom: 92px; }
+.wall[data-places~="countdown"] .wall-home > .wall-today { padding-bottom: 88px; }
+.wall[data-places~="dinner"][data-places~="countdown"] .wall-home > .wall-today { padding-bottom: 154px; }
+.wall-home > .wall-place[data-place="dinner"] { left: 76px; top: 748px; width: 696px; }
+.wall[data-places~="countdown"] .wall-home > .wall-place[data-place="dinner"] { top: 686px; }
+.wall-home > .wall-place[data-place="countdown"] {
+  position: absolute; left: 76px; top: 752px; width: 696px; height: 62px; display: flex; align-items: center; padding-top: 10px;
+  border-top: 1.5px solid var(--surface-3);
+}
+
+.wall-tomorrow { flex: none; margin-top: 14px; padding-top: 12px; border-top: 3px double var(--surface-3); }
+.wall-tomorrow-head {
+  display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 4px;
+  font: 600 21px/1.25 var(--wall-serif); letter-spacing: .28em; text-transform: uppercase; color: var(--gold-ink);
+}
+.wall-tomorrow-head em { font-style: normal; font-weight: 400; font-size: 22px; letter-spacing: .06em; text-transform: none; color: var(--ink-2); }
+.wall-tomorrow-row {
+  display: flex; align-items: baseline; gap: 24px; height: 54px; box-sizing: border-box; padding: 8px 0;
+  border-bottom: 1.5px solid var(--surface-3);
+}
+.wall-tomorrow-row:last-of-type { border-bottom: 0; }
+.wall-tomorrow-row time { flex: none; width: 176px; white-space: nowrap; font-size: 28px; font-variant-numeric: tabular-nums; color: var(--gold-ink); }
+.wall-tomorrow-row span { flex: 1; min-width: 0; font-size: 30px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-tomorrow-more { margin: 6px 0 0; font-size: 24px; font-style: italic; color: var(--ink-2); }
+/* The venues' rows carry their colour as a mark before the title, as the Month page's cards do. */
+.wall-tomorrow-row:is([data-feed="yankee"], [data-feed="ppl"]) span::before {
+  content: ""; display: inline-block; width: 16px; height: 16px; margin-right: 12px; border-radius: 3px; vertical-align: 2px;
+  background-color: var(--feed); background-image: var(--feed-stripe, none);
+}
+.wall-tomorrow-row[data-feed="ppl"] span::before { background-color: var(--cal-ppl-card); }
+
+/* ---------- To Do: half height, one row of people ---------- */
+.wall-home > .wall-tasks { left: 832px; top: 152px; width: 500px; height: 330px; padding: 24px 28px; }
+.wall-home > .wall-tasks .wall-girls { margin-top: 12px; gap: 10px 4px; }
+.wall-home > .wall-tasks .wall-ring { width: 120px; height: 120px; margin-bottom: 6px; }
+.wall-home > .wall-tasks .wall-ring::before { inset: 11px; }
+.wall-home > .wall-tasks .wall-ring i { font-size: 54px; }
+.wall-home > .wall-tasks .wall-girl b { font-size: 30px; }
+.wall-home > .wall-tasks .wall-girl-count { font-size: 22px; line-height: 1.2; }
+/* More than three lists: four across in smaller rings, still one row of the card's height. */
+.wall-home > .wall-tasks:is([data-rows="2"], [data-rows="3"], [data-rows="4"]) .wall-girls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wall-home > .wall-tasks:is([data-rows="2"], [data-rows="3"], [data-rows="4"]) .wall-ring { width: 92px; height: 92px; }
+.wall-home > .wall-tasks:is([data-rows="2"], [data-rows="3"], [data-rows="4"]) .wall-ring i { font-size: 40px; }
+.wall-home > .wall-tasks:is([data-rows="2"], [data-rows="3"], [data-rows="4"]) .wall-girl b { font-size: 24px; }
+.wall-tasks-none { padding-top: 24px; font-size: 30px; }
+
+/* ---------- Music: under To Do, the controls on their own row ---------- */
+.wall-home > .wall-music { left: 832px; top: 510px; width: 500px; height: 330px; padding: 24px 28px; }
+.wall-home > .wall-music .wall-np { flex-wrap: wrap; align-content: center; row-gap: 16px; }
+.wall-home > .wall-music .wall-np > div:nth-child(2) { flex: 1; min-width: 0; }
+.wall-home > .wall-music .wall-ctl { margin-left: 0; width: 100%; justify-content: center; }
+.wall-home > .wall-music .wall-chips { flex-wrap: nowrap; }
+
+/* ---------- the right column: the photo (and note), then Groceries ---------- */
+.wall-home > .wall-photo { left: 1360px; width: 516px; }
+.wall-home > .wall-place[data-place="note"] { left: 1362px; width: 220px; }
+.wall[data-places~="note"] .wall-home > .wall-photo { left: 1596px; width: 280px; }
+
+.wall-home > .wall-groceries { left: 1360px; top: 560px; width: 516px; height: 280px; padding: 22px 28px; display: flex; flex-direction: column; }
+.wall-groceries-list {
+  list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px;
+}
+.wall-groceries-list li {
+  display: flex; align-items: baseline; gap: 8px; min-width: 0; height: 38px; box-sizing: border-box; padding-top: 4px;
+  border-bottom: 1.5px solid var(--surface-3); font-size: 25px; line-height: 1.2;
+}
+.wall-groceries-list li span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-groceries-list li small { flex: none; font-size: 20px; color: var(--ink-2); }
+.wall-groceries-none { margin: 16px 0 0; font-size: 28px; color: var(--ink-2); }
+.wall-groceries-foot { margin-top: auto; display: flex; align-items: center; gap: 18px; }
+.wall-groceries-more { font-size: 22px; font-style: italic; color: var(--ink-2); }
+.wall-groceries-add {
+  margin-left: auto; min-height: 64px; padding: 0 26px; border-radius: 999px; cursor: pointer;
+  border: 2px solid var(--line); background: var(--bg-2); color: var(--on-bg); font: 600 24px/1 var(--wall-serif);
+}
+
+/* ---------- the dock: five doors ---------- */
+.wall-home > .wall-dock { gap: 22px; }
+.wall-home > .wall-dock .wall-door { gap: 16px; padding: 0 14px; }
+.wall-home > .wall-dock .wall-door svg { width: 54px; height: 54px; }
+.wall-home > .wall-dock .wall-door-words b { font-size: 30px; letter-spacing: .08em; }
+.wall-home > .wall-dock .wall-door-words > span { font-size: 20px; }

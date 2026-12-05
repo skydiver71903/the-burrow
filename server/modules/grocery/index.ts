@@ -177,11 +177,17 @@ const DEMO_GROCERY_ITEMS: GroceryPanelItem[] = [
   { id: 'demo_gri_4', name: 'Crispy taco shells', qty_note: '2 boxes' },
 ];
 
+/** THE DÉISE: how many of the list's names the home board's Groceries card is handed. */
+export const PANEL_ITEM_NAMES = 12;
+
 function panel(ctx: ViewCtx) {
-  const needs = panelItems(ctx.db).length;
+  const all = panelItems(ctx.db);
+  const needs = all.length;
+  // THE DÉISE: the home board's Groceries card shows the list itself (Erik, 2026-12-04), first added first.
+  const items = all.slice(0, PANEL_ITEM_NAMES).map(({ id, name, qty_note }) => ({ id, name, qty_note }));
   // Tonight's and the next seven days' dinners (dinner.ts), only when one is set.
   const dinner = panelDinner(ctx);
-  return dinner ? { needs, dinner } : { needs };
+  return dinner ? { needs, items, dinner } : { needs, items };
 }
 
 function panelItems(db: DB): GroceryPanelItem[] {

@@ -200,6 +200,8 @@ describe('the calendar seams, while their lanes are off', () => {
       'date', 'events', 'pill', 'synced_at', 'stale', 'feeds',
       ...(countdowns.READY ? ['countdowns'] : []),
       ...(wallWrite.READY ? ['adds', 'voice_add'] : []),
+      // THE DÉISE: tomorrow's events, for the home board's Today card.
+      'tomorrow',
     ]);
     expect(Object.keys(blocks.calendar).length).toBeGreaterThanOrEqual(6);
     expect(Object.keys(blocks.calendar).filter((key) => !allowed.has(key))).toEqual([]);

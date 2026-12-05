@@ -20,7 +20,7 @@ import { musicCard } from '../client/src/wall/home/music.ts';
 import { MusicCard } from '../client/src/wall/home/MusicCard.tsx';
 import { WALL_BLOCK_PLACES, WALL_DOCK, type WallView } from '../client/src/wall/contract.ts';
 
-const VIEWS: readonly WallView[] = ['home', 'day', 'family', 'house'];
+const VIEWS: readonly WallView[] = ['home', 'day', 'family', 'kitchen', 'house', 'news'];
 const DOOR_IDS = WALL_DOCK.map((d) => d.id as string).filter((id) => id !== 'pat');
 
 /** Modules that put a block on the wall and have no place on it. */

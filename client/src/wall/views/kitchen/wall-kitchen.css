@@ -1,0 +1,59 @@
+/* THE DÉISE — KITCHEN's pages. Cream panels paint their own ground, so their words take --ink*;
+   words on the jewel ground take --on-*. Tokens only; nothing transitions a colour; no text under 20 px. */
+
+.wall-kitchen-body { display: flex; min-height: 0; }
+
+/* ---------- Groceries ---------- */
+.wall-kg { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 22px; }
+.wall-kg-list {
+  flex: 1; min-height: 0; overflow: hidden; padding: 24px 32px; border-radius: 8px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line);
+}
+.wall-kg-head {
+  display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 10px;
+  font: 600 22px/1.25 var(--wall-serif); letter-spacing: .26em; text-transform: uppercase; color: var(--gold-ink);
+}
+.wall-kg-head em { font-style: normal; font-weight: 400; font-size: 22px; letter-spacing: .06em; text-transform: none; color: var(--ink-2); }
+.wall-kg-list ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
+.wall-kg-list li {
+  display: flex; align-items: baseline; gap: 10px; min-width: 0; height: 58px; box-sizing: border-box; padding-top: 10px;
+  border-bottom: 1.5px solid var(--surface-3); font-size: 30px;
+}
+.wall-kg-list li span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-kg-list li small { flex: none; font-size: 22px; color: var(--ink-2); }
+.wall-kg-none, .wall-kg-problem { font-size: 28px; color: var(--ink-2); }
+.wall-kg.is-typing .wall-kg-list li:nth-child(n+7) { display: none; }
+.wall-kg-open {
+  flex: none; align-self: center; min-height: 88px; padding: 0 48px; border-radius: 999px; cursor: pointer;
+  border: 3px solid var(--on-accent); background: var(--bg-2); color: var(--on-bg); font: 600 32px/1 var(--wall-serif);
+}
+.wall-kg-add { flex: none; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.wall-kg-field { width: 1720px; display: flex; align-items: center; gap: 16px; }
+.wall-kg-typed {
+  flex: 1; min-width: 0; height: 80px; display: flex; align-items: center; padding: 0 24px; border-radius: 8px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line); font-size: 36px; white-space: nowrap; overflow: hidden;
+}
+.wall-kg-typed em { color: var(--ink-2); }
+.wall-kg-go, .wall-kg-close {
+  flex: none; min-width: 160px; min-height: 80px; border-radius: 8px; cursor: pointer; font: 600 30px/1 var(--wall-serif);
+  border: 2px solid var(--line); background: var(--bg-2); color: var(--on-bg);
+}
+.wall-kg-go { background: var(--accent); border-color: var(--on-accent); color: var(--on-bg); }
+.wall-kg-go:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Dinner ---------- */
+.wall-kd {
+  flex: 1; min-height: 0; padding: 28px 40px; border-radius: 8px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--line);
+}
+.wall-kd ul { list-style: none; margin: 0; padding: 0; }
+.wall-kd li { display: flex; align-items: baseline; gap: 32px; padding: 18px 0; border-bottom: 1.5px solid var(--surface-3); }
+.wall-kd-day { flex: none; width: 360px; font-size: 30px; color: var(--gold-ink); }
+.wall-kd li b { font-size: 38px; font-weight: 500; }
+.wall-kd li.is-tonight b { font-weight: 700; }
+
+/* ---------- Recipes, before the book has a card ---------- */
+.wall-kr-empty {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--on-bg);
+}
+.wall-kr-empty h2 { margin: 0; font-size: 48px; font-weight: 500; }
+.wall-kr-empty p { margin: 0; font-size: 28px; color: var(--on-bg-2); }

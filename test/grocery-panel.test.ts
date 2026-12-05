@@ -239,10 +239,9 @@ describe('grocery kitchen panel lane', () => {
     const panel = await body<{
       blocks: { grocery: { needs: number } };
     }>(response);
-    expect(panel.blocks.grocery).toEqual({
-      needs: 1,
-    });
-    expect(Object.keys(panel.blocks.grocery).sort()).toEqual(['needs']);
+    // THE DÉISE: the block also carries the list's names for the home board's Groceries card; still no person.
+    expect(panel.blocks.grocery).toMatchObject({ needs: 1 });
+    expect(Object.keys(panel.blocks.grocery).sort()).toEqual(['items', 'needs']);
     expect(JSON.stringify(panel.blocks.grocery)).not.toContain('Sam');
     expect(JSON.stringify(panel.blocks.grocery)).not.toContain('Nora');
     expect(JSON.stringify(panel.blocks.grocery)).not.toContain('ordered_by');

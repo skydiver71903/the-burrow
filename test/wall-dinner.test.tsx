@@ -13,7 +13,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { CalendarDayView, CalendarEvent, CalendarFeed, TasksBoard } from '../client/src/api.ts';
 import type { WallPanel } from '../client/src/wall/contract.ts';
 import { TodayCard } from '../client/src/wall/home/TodayCard.tsx';
-import { todayCard } from '../client/src/wall/home/today.ts';
+import { todayCard, TODAY_BUDGET } from '../client/src/wall/home/today.ts';
 import { HomeBoard } from '../client/src/wall/home/HomeBoard.tsx';
 import { todaysPanel } from '../client/src/wall/home/reader.ts';
 import { houseDay } from '../client/src/wall/home/header.ts';
@@ -197,9 +197,13 @@ describe('ISC-93 no carry over: a day with no dinner says nothing; yesterday\'s 
                 expect(built.includes('data-place="countdown"'), label).toBe(countdowns !== undefined);
                 expect(built.includes('data-place="note"'), label).toBe(true);
                 expect(built.includes('data-note="written"'), label).toBe(Boolean(owlery?.note));
-                expect(today(built), label).toBe(liveCard);
-                expect(rowsOf(today(built)), label).toEqual(live.rows.map((row) => row.kind));
-                expect(today(built).includes('data-today-more'), label).toBe(live.more !== null);
+                // THE DÉISE: the countdown sits at the Today card's foot now, so with one to come the card is the
+                // live card drawn with that place: the same rows, in the room the countdown leaves.
+                const wantCard = countdowns ? html(createElement(TodayCard, { calendar, now: AT, places: ['countdown'] })) : liveCard;
+                const wantRows = countdowns ? todayCard(calendar, AT, TODAY_BUDGET - WALL_PLACES.countdown.height) : live;
+                expect(today(built), label).toBe(wantCard);
+                expect(rowsOf(today(built)), label).toEqual(wantRows.rows.map((row) => row.kind));
+                expect(today(built).includes('data-today-more'), label).toBe(wantRows.more !== null);
                 expect(built.includes('Made-up adder'), label).toBe(false);
                 compared += 1;
               }

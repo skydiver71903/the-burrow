@@ -1195,6 +1195,8 @@ export type CalendarDayView = {
   adds?: CalendarWallAdds;
   /** The wall panel only: Pat's newest add while it can be undone, or null. */
   voice_add?: CalendarVoiceAdd | null;
+  /** THE DÉISE, the wall panel only: the house's next day and its events, for the Today card. */
+  tomorrow?: { date: string; events: CalendarEvent[] };
 };
 export type CalendarState = {
   feeds: CalendarFeed[];
@@ -1744,6 +1746,8 @@ export type GroceryPanelItem = {
 export type GroceryDinner = { day: string; dish: string };
 export type GroceryPanelBlock = {
   needs: number;
+  /** THE DÉISE: the list's first names, first added first, for the home board's Groceries card. */
+  items?: GroceryPanelItem[];
   /** Lane D10's: the dinners set for today and the next 7 days, by day; a day with none is absent. */
   dinner?: GroceryDinner[];
 };

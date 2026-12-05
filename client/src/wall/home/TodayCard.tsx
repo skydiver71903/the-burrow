@@ -1,7 +1,7 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
 import type { CalendarDayView } from '../../api.ts';
-import { todayCard, TODAY_BUDGET, TODAY_ROW_PX } from './today.ts';
-import { TODAY_BUDGET_WITH_DINNER, TODAY_ROW_PX_WITH_PEOPLE, WallPlacesShown, type WallPlaceId } from './places.ts';
+import { todayCard, tomorrowCard, TODAY_BUDGET, TODAY_ROW_PX } from './today.ts';
+import { TODAY_BUDGET_WITH_DINNER, TODAY_ROW_PX_WITH_PEOPLE, WALL_PLACES, WallPlacesShown, type WallPlaceId } from './places.ts';
 import { EventPeople } from '../people/EventPeople.tsx';
 import { workOf } from '../people/match.ts';
 
@@ -69,9 +69,13 @@ export function TodayCard({ calendar, now, places: named }: {
   const places = named ?? shown;
   const people = places.includes('people');
   const dinnerOn = places.includes('dinner');
+  // THE DÉISE: the nearest countdown sits at this card's foot too, under the dinner.
+  const budget = (dinnerOn ? TODAY_BUDGET_WITH_DINNER : TODAY_BUDGET) - (places.includes('countdown') ? WALL_PLACES.countdown.height : 0);
   const card = calendar
-    ? todayCard(calendar, now, dinnerOn ? TODAY_BUDGET_WITH_DINNER : TODAY_BUDGET, people ? TODAY_ROW_PX_WITH_PEOPLE : TODAY_ROW_PX)
+    ? todayCard(calendar, now, budget, people ? TODAY_ROW_PX_WITH_PEOPLE : TODAY_ROW_PX)
     : null;
+  // Tomorrow, in the room today leaves (none while today's own list is cut short).
+  const tomorrow = card && !card.hidden && !card.empty ? tomorrowCard(calendar?.tomorrow?.events, budget - card.usedPx) : null;
   useTitleFit(ref, card ? card.rows.map((row) => `${row.id}:${row.kind}:${row.flag ?? ''}:${row.title}`).join('|') : '');
   return (
     <section ref={ref} className="wall-card wall-today" data-wall-card="today" aria-label="Today">
@@ -92,6 +96,18 @@ export function TodayCard({ calendar, now, places: named }: {
           ))}
           {card.more ? <p className="wall-today-more" data-today-more="">{card.more}</p> : null}
           {card.empty ? <p className="wall-today-empty">{card.empty}</p> : null}
+          {tomorrow ? (
+            <div className="wall-tomorrow" data-today-tomorrow="">
+              <h3 className="wall-tomorrow-head">Tomorrow {tomorrow.count ? <em>{tomorrow.count}</em> : <em>nothing on yet</em>}</h3>
+              {tomorrow.rows.map((row) => (
+                <div key={row.id} className="wall-tomorrow-row" data-feed={row.id.split(':')[0]}>
+                  <time>{row.time}</time>
+                  <span>{row.title}</span>
+                </div>
+              ))}
+              {tomorrow.more ? <p className="wall-tomorrow-more">{tomorrow.more}</p> : null}
+            </div>
+          ) : null}
           {card.notices.length ? (
             <div className="wall-today-notices" role="status">
               {card.notices.map((line) => {

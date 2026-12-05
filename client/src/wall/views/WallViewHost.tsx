@@ -17,6 +17,7 @@ import { WallDayDoor } from './WallDayDoor.tsx';
 import { shareWallZone, WallFamily } from './WallFamily.tsx';
 import { WallHouse } from './WallHouse.tsx';
 import { WallNews } from './WallNews.tsx';
+import { WallKitchen } from './WallKitchen.tsx';
 import { WallNote } from '../note/WallNote.tsx';
 import { wallNoteUse } from '../note/use.ts';
 import '../wall-views.css';
@@ -45,6 +46,8 @@ export function WallViewHost({ view, panel: given, panelAsked = 0, houseAnswer, 
         <WallDayDoor panel={panel} onHome={onHome} onMemories={onMemories} />
       ) : view === 'news' ? (
         <WallNews panel={panel} onHome={onHome} />
+      ) : view === 'kitchen' ? (
+        <WallKitchen panel={panel} onHome={onHome} />
       ) : view === 'family' ? (
         <WallFamily panel={panel} panelAsked={panelAsked} reload={reload} onHome={onHome} focusPerson={focusPerson} />
       ) : (
