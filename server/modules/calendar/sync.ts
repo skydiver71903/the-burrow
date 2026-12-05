@@ -36,7 +36,8 @@ import { keepWindow, missingTracked, type Fetched, type KeepInput } from './writ
 import { settleDue } from './write/settle.ts';
 
 export const WINDOW_BACK_DAYS = 30;
-export const WINDOW_FORWARD_DAYS = 60;
+/** THE DÉISE: two years ahead, so the wall can page forward that far (Erik, 2026-12-04: "at least 6 months, if not a year"). */
+export const WINDOW_FORWARD_DAYS = 731;
 
 const BACKOFF_BASE_MS = 60_000;
 const BACKOFF_MAX_MS = 60 * 60 * 1000;
