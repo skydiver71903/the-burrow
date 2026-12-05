@@ -314,3 +314,9 @@
 .wall-week-sfoot .wall-day-dinner-mark { width: 48px; height: 48px; }
 .wall-week-sfoot .wall-day-dinner-mark > .wall-kit-picture { width: 48px; height: 48px; }
 .wall-week-sfoot .wall-day-dinner-word { font-size: 24px; }
+
+/* THE DÉISE: the subscribed calendars' colours (--feed from tokens.css, set by data-feed). */
+.wall-week-abar:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]):not(.is-past) { background-color: var(--feed); background-image: var(--feed-stripe, none); }
+.wall-week-abar.is-past:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]) { box-shadow: inset 6px 0 0 var(--feed); }
+.wall-week-blk:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]) { background-color: var(--feed); background-image: var(--feed-stripe, none); }
+.wall-week-blk.is-past:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]) .wall-week-real { background-color: var(--feed); }

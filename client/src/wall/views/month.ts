@@ -261,6 +261,8 @@ export type MonthChip = {
   /** A timed event a week or longer, on its first and last day: its dates beside its time. Otherwise null. */
   dates: string | null;
   work: boolean;
+  /** THE DÉISE: which calendar it comes from, for its colour (data-feed). */
+  feed?: string;
   /** Today, and already over: struck, listed last, folded first. */
   done: boolean;
 };
@@ -269,6 +271,8 @@ export type MonthBar = {
   id: string;
   title: string;
   work: boolean;
+  /** THE DÉISE: which calendar it comes from, for its colour (data-feed). */
+  feed?: string;
   /** 0 to 6: the columns this week the bar lies across. */
   from: number;
   to: number;
@@ -415,7 +419,7 @@ export function buildMonth({ cursor, data, kept, now, failed }: MonthInput): Mon
       bars.push({
         id: event.id,
         title: event.title,
-        work: event.feed === 'work',
+        work: event.feed === 'work', feed: event.feed,
         from,
         to,
         lane,
@@ -439,13 +443,13 @@ export function buildMonth({ cursor, data, kept, now, failed }: MonthInput): Mon
         id: event.id,
         title: event.title,
         ...chipTime(event, day),
-        work: event.feed === 'work',
+        work: event.feed === 'work', feed: event.feed,
         done: isToday && eventDone(event, now),
       }));
       // Today lists what is still to come first; what is over goes last, struck, and folds first.
       if (isToday) timed.sort((a, b) => Number(a.done) - Number(b.done));
       const spilled = (overflow.get(day) ?? []).map((event): MonthChip => ({
-        id: event.id, title: event.title, time: 'All day', dates: longDates(event), work: event.feed === 'work', done: false,
+        id: event.id, title: event.title, time: 'All day', dates: longDates(event), work: event.feed === 'work', feed: event.feed, done: false,
       }));
       const top = bars.reduce((lane, bar) => (bar.from <= column && bar.to >= column ? Math.max(lane, bar.lane) : lane), -1);
       return {
@@ -693,6 +697,8 @@ export type DayRow = {
   time: string;
   title: string;
   work: boolean;
+  /** THE DÉISE: which calendar it comes from, for its colour (data-feed). */
+  feed?: string;
   done: boolean;
   next: boolean;
   /** 'Day 2 of 3' on an event over several days; 'Next up' is shown in its place on the next one. */
@@ -772,7 +778,7 @@ export function dayCard(day: string, data: WallCalendarMonth | null, kept: KeptW
       ? (event.days.length > 1 && !longDates(event) ? rangeWords(event) : 'All day')
       : timedPart(event, day),
     title: event.title,
-    work: event.feed === 'work',
+    work: event.feed === 'work', feed: event.feed,
     done: isToday && eventDone(event, now),
     next: event === next,
     nth: event.days.length > 1 ? `Day ${event.days.indexOf(day) + 1} of ${event.days.length}` : null,

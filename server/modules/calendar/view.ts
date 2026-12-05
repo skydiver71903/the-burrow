@@ -133,12 +133,16 @@ export function eventsBetween(db: DB, from: string, to: string, zone = tz(), vie
   const toExclusiveDate = shiftDay(to, 1);
 
   let rows = db
-    .query<EventRecord, [number, number, string, string]>(
+    .query<EventRecord, [number, number, string, string, number, number, string, string]>(
       `SELECT ${EVENT_COLUMNS} FROM calendar_events
+        WHERE (all_day = 0 AND start_at < ? AND (end_at > ? OR end_at = start_at))
+           OR (all_day = 1 AND start_date < ? AND end_date > ?)
+       UNION ALL
+       SELECT ${EVENT_COLUMNS} FROM deise_cal_events
         WHERE (all_day = 0 AND start_at < ? AND (end_at > ? OR end_at = start_at))
            OR (all_day = 1 AND start_date < ? AND end_date > ?)`,
     )
-    .all(toMsExclusive, fromMs, toExclusiveDate, from);
+    .all(toMsExclusive, fromMs, toExclusiveDate, from, toMsExclusive, fromMs, toExclusiveDate, from);
 
   if (rows.length === 0 && isCalendarDemo(db)) {
     rows = demoCalendarEventRecords(Date.now(), zone) as EventRecord[];

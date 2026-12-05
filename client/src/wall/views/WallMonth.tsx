@@ -147,7 +147,7 @@ function MonthFaces({ title, work, model, size }: { title: string; work: boolean
 function Chip({ chip, work, model }: { chip: MonthChip; work: string; model: MonthModel }) {
   const owner = workOwner(work);
   return (
-    <div className={`wall-month-chip${chip.work ? ' is-work' : ''}${chip.done ? ' is-done' : ''}${chip.dates ? ' has-dates' : ''}`} data-month-chip="">
+    <div className={`wall-month-chip${chip.work ? ' is-work' : ''}${chip.done ? ' is-done' : ''}${chip.dates ? ' has-dates' : ''}`} data-month-chip="" data-feed={chip.feed}>
       <span>
         <time>{chip.time}</time>
         {/* Real spaces either side of the dates, so the line breaks between words, never inside the title. */}
@@ -164,7 +164,7 @@ function Bar({ bar, mark, model }: { bar: MonthBar; mark: string; model: MonthMo
   const cls = ['wall-month-bar', bar.past ? 'is-past' : bar.work ? 'is-work' : 'is-family', bar.startsHere ? '' : 'runs-in', bar.endsHere ? '' : 'runs-on']
     .filter(Boolean).join(' ');
   return (
-    <div className={cls} data-month-bar={bar.id} style={{ gridColumn: `${bar.from + 1} / ${bar.to + 2}`, gridRow: bar.lane + 2 }}>
+    <div data-feed={bar.feed} className={cls} data-month-bar={bar.id} style={{ gridColumn: `${bar.from + 1} / ${bar.to + 2}`, gridRow: bar.lane + 2 }}>
       {bar.startsHere ? null : <Arrow way="left" />}
       {bar.work ? <b className="wall-month-tag">{mark}</b> : null}
       <span className="wall-month-bar-title">
@@ -466,7 +466,7 @@ export function WallDaySheet({ card, mark, onClose, start = SHEET_START, extra =
           {card.rows.length === 0 ? <p className="wall-month-none">{card.none}</p> : drawn.map((row) => (
             <div
               key={row.id}
-              className={`wall-month-row${row.work ? ' is-work' : ''}${row.done ? ' is-done' : ''}${row.next ? ' is-next' : ''}${faces ? ' has-faces' : ''}`}
+              data-feed={row.feed} className={`wall-month-row${row.work ? ' is-work' : ''}${row.done ? ' is-done' : ''}${row.next ? ' is-next' : ''}${faces ? ' has-faces' : ''}`}
               data-month-row=""
               // A window into a row no page holds whole: moved up to this window's start; the box clips (no scroll).
               style={shown.shift > 0 ? { translate: `0px ${-shown.shift}px` } : undefined}

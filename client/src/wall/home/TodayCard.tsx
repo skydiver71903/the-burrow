@@ -79,7 +79,7 @@ export function TodayCard({ calendar, now, places: named }: {
       {!card ? <p className="wall-today-empty">The calendar is not on the wall</p> : (
         <>
           {card.rows.map((row) => (
-            <div key={row.id} className={`wall-ev wall-ev-${row.kind}${row.kind === 'later' && row.time === 'Now' ? ' wall-ev-now' : ''}`} data-today-row={row.kind}>
+            <div key={row.id} className={`wall-ev wall-ev-${row.kind}${row.kind === 'later' && row.time === 'Now' ? ' wall-ev-now' : ''}`} data-today-row={row.kind} data-feed={row.id.split(':')[0]}>
               <time>{row.time}</time>
               {people ? <span className="wall-place" data-place="people"><EventPeople title={row.title} past={row.kind === 'past'} work={workOf(calendar, row.id)} /></span> : null}
               <b>

@@ -783,3 +783,10 @@
     text-underline-offset: .2em;
   }
 }
+
+/* THE DÉISE: the subscribed calendars' colours (--feed from tokens.css, set by data-feed). */
+.cal-legend-row:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]) .cal-legend-swatch { background-color: var(--on-feed); background-image: var(--feed-stripe, none); }
+.cal-legend-row:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]) .cal-legend-label { color: var(--on-feed); }
+.cal-chip:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]), .cal-wk-chip:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]) { color: var(--feed); }
+.cal-detail-item:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]) { border-left-color: var(--feed); }
+.cal-detail-item:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"]) .cal-detail-feed { color: var(--feed); }

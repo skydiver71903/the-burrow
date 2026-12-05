@@ -230,3 +230,7 @@
   }
 }
 
+
+/* THE DÉISE: the subscribed calendars' colours (--feed from tokens.css, set by data-feed). */
+.cal-event-card:is([data-cal-feed="erik"], [data-cal-feed="fionna"], [data-cal-feed="max"], [data-cal-feed="yankee"], [data-cal-feed="ppl"]) .cal-title { color: var(--feed); }
+.cal-event-ground:is([data-cal-feed="erik"], [data-cal-feed="fionna"], [data-cal-feed="max"], [data-cal-feed="yankee"], [data-cal-feed="ppl"]) .cal-title { color: var(--on-feed); }

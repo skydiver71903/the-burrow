@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { hasDeiseCalendars } from '../modules/calendar/subscriptions.ts';
 import { join } from 'node:path';
 import type { DB } from '../db.ts';
 import {
@@ -46,6 +47,8 @@ const hasEnv = (...names: string[]): boolean =>
 /** Calendar demo mode is active when demo mode is on and no `BURROW_CAL_*` credentials or connected feeds exist. */
 export function isCalendarDemo(db?: DB): boolean {
   if (!isDemoMode()) return false;
+  // THE DÉISE: the family's own calendars are set up (data/calendars.local.json), so no sample week.
+  if (hasDeiseCalendars()) return false;
   if (
     hasEnv(
       'BURROW_CAL_CLIENT_ID',

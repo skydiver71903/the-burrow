@@ -30,6 +30,7 @@
  * only calendar files an export may ever hold are the ones those lanes name.
  */
 
+import { startDeiseCalendars } from './subscriptions.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { audit } from '../../audit.ts';
@@ -226,6 +227,8 @@ export const calendar: BurrowModule = {
     },
     ...laneList(wallEvents, wallEvents.MIGRATIONS),
     ...laneList(countdowns, countdowns.MIGRATIONS),
+    // THE DÉISE: the subscribed calendars (iCloud links and the two venues).
+    { name: 'calendar/090_deise_subscriptions.sql', sql: readFileSync(join(import.meta.dir, 'deise-subscriptions.sql'), 'utf8') },
   ],
   routes: [
     { method: 'GET', path: '/state', scope: 'calendar:read', handler: (ctx) => stateView(ctx.db, nowMs(), { viewerId: actorPerson(ctx.actor) }) },
@@ -254,5 +257,9 @@ export const calendar: BurrowModule = {
   panelApi: calendarPanelApi,
   exportContent: exportCalendar,
   restore: restoreCalendar,
-  start: (db: DB) => startCalendar(db),
+  start: (db: DB) => {
+    // THE DÉISE: with calendars.local.json in place the family's own calendars are read; the Google mirror stays dormant unless it, too, is set up.
+    startDeiseCalendars(db);
+    startCalendar(db);
+  },
 };

@@ -209,7 +209,7 @@ function Bar({ bar, geo, onOpen }: { bar: WeekBar; geo: WeekGeometry; onOpen: (i
   return (
     <button
       type="button"
-      className={cls}
+      data-feed={bar.feed} className={cls}
       data-week-bar-event={bar.id}
       style={{ left, top: geo.bandTop + bar.lane * LANE_H, width: right - left }}
       aria-label={`${bar.title}${bar.range ? `, ${bar.range}` : ', all day'}`}
@@ -435,7 +435,7 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
           <button
             key={block.id}
             type="button"
-            className={cls}
+            data-feed={part.event.feed} className={cls}
             data-week-event={part.id}
             style={{ left, top: block.top, width, height: block.height }}
             aria-label={`${rangeClock(part.start, part.end)}: ${part.event.title}`}
@@ -471,8 +471,8 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
         <div className="wall-week-probe" ref={probe} aria-hidden="true">
           {parts.map((part) => (
             <div key={key(part)}>
-              <div className={`wall-week-blk${part.work ? ' is-work' : ''}`} data-probe-full={key(part)} style={{ width: blockW }}><BlockWords part={part} half={false} mark={mark} /></div>
-              <div className={`wall-week-blk is-half${part.work ? ' is-work' : ''}`} data-probe-half={key(part)} style={{ width: halfW }}><BlockWords part={part} half mark={mark} /></div>
+              <div data-feed={part.event.feed} className={`wall-week-blk${part.work ? ' is-work' : ''}`} data-probe-full={key(part)} style={{ width: blockW }}><BlockWords part={part} half={false} mark={mark} /></div>
+              <div data-feed={part.event.feed} className={`wall-week-blk is-half${part.work ? ' is-work' : ''}`} data-probe-half={key(part)} style={{ width: halfW }}><BlockWords part={part} half mark={mark} /></div>
             </div>
           ))}
           <div className="wall-week-blk is-more is-half" data-probe-more="" style={{ width: halfW }}><MoreWords start={600} count={9} faces={{ kind: 'family' }} /></div>

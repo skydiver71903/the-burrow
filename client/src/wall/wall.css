@@ -424,3 +424,6 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 }
 @keyframes wall-turn { to { transform: rotate(360deg); } }
 @keyframes wall-shine { 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--line) 12%, transparent); } }
+
+/* THE DÉISE: the subscribed calendars' colours (--feed from tokens.css, set by data-feed). */
+.wall-ev:is([data-feed="erik"], [data-feed="fionna"], [data-feed="max"], [data-feed="yankee"], [data-feed="ppl"], [data-feed="family"]) { box-shadow: inset 8px 0 0 var(--feed); padding-left: 18px; }

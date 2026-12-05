@@ -1,0 +1,12 @@
+{
+  "_how": "Copy this file to data/calendars.local.json (git ignores that one) and paste each link between the quotes. On an iPhone: Calendar app > Calendars > the (i) beside a calendar > turn on Public Calendar > Share Link. A person can list more than one link. Leave a line as it is to skip it.",
+  "calendars": {
+    "erik": ["PASTE ERIK'S ICLOUD LINK HERE"],
+    "fionna": ["PASTE FIONNA'S ICLOUD LINK HERE"],
+    "max": ["PASTE MAX'S ICLOUD LINK HERE"],
+    "family": ["PASTE THE FAMILY CALENDAR LINK HERE (optional)"],
+    "ppl": ["PASTE THE PHANTOMS SCHEDULE LINK HERE (phantomshockey.com/schedule > Subscribe > Google Calendar 'Copy URL')"]
+  },
+  "yankees": true,
+  "ticketmasterKey": ""
+}

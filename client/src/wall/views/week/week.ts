@@ -162,12 +162,16 @@ export type WeekPart = {
   event: CalendarEvent;
   faces: EventFaces;
   work: boolean;
+  /** THE DÉISE: which calendar it comes from, for its colour (data-feed). */
+  feed?: string;
 };
 
 export type WeekBar = {
   id: string;
   title: string;
   work: boolean;
+  /** THE DÉISE: which calendar it comes from, for its colour (data-feed). */
+  feed?: string;
   from: number;
   to: number;
   lane: number;
@@ -353,7 +357,7 @@ export function buildWeek({ from, data, now, failed, person, people }: WeekInput
     bars.push({
       id: event.id,
       title: event.title,
-      work: event.feed === 'work',
+      work: event.feed === 'work', feed: event.feed,
       from: a,
       to: b,
       lane,
@@ -625,7 +629,7 @@ export function weekDayCard(day: string, model: WeekModel, data: WallCalendarWee
         id: event.id,
         time,
         title: event.title,
-        work: event.feed === 'work',
+        work: event.feed === 'work', feed: event.feed,
         done: false,
         next: false,
         nth: event.days.length > 1 ? `Day ${event.days.indexOf(day) + 1} of ${event.days.length}` : null,
@@ -636,7 +640,7 @@ export function weekDayCard(day: string, model: WeekModel, data: WallCalendarWee
       id: part.id,
       time: clockWords(part.start),
       title: part.event.title,
-      work: part.event.feed === 'work',
+      work: part.event.feed === 'work', feed: part.event.feed,
       done: isToday && part.event.end !== null && Date.parse(part.event.end) <= now,
       next: false,
       nth: null,

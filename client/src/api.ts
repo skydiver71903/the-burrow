@@ -1100,7 +1100,8 @@ export type GroceryWidget = { needs: number };
 
 // ── The Calendar (module `calendar`) — THE SHARED CONTRACT. The server module and both client
 // lanes build against exactly these shapes; change them here first, never in a lane. ──
-export type CalendarFeedId = 'family' | 'work';
+/** THE DÉISE: the Google pair, or one of the subscribed calendars: erik, fionna, max, family, yankee, ppl. */
+export type CalendarFeedId = 'family' | 'work' | 'erik' | 'fionna' | 'max' | 'yankee' | 'ppl';
 export type CalendarFeedState = 'not_connected' | 'connected' | 'disconnected' | 'paused';
 export type CalendarFeed = {
   id: CalendarFeedId;

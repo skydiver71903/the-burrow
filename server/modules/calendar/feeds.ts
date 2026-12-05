@@ -12,6 +12,7 @@
  * surface, no retries, no crash.
  */
 
+import { feedStatuses, hasDeiseCalendars } from './subscriptions.ts';
 import type { DB } from '../../db.ts';
 import { guestVisible, maskGuest, nameFor } from '../../lib/guests.ts';
 import { getUser } from '../../actor.ts';
@@ -318,6 +319,14 @@ export function viewFeed(db: DB, row: FeedRow, at: number): CalendarFeed {
  * which reads as "there is no calendar here".
  */
 export function viewFeeds(db: DB, at: number): CalendarFeed[] {
+  // THE DÉISE: with the family's own calendars set up, they are the feeds; a Google feed shows only if it is connected too.
+  if (hasDeiseCalendars()) {
+    return [...googleFeeds(db, at).filter((feed) => feed.state !== 'not_connected'), ...feedStatuses(db, at)];
+  }
+  return googleFeeds(db, at);
+}
+
+function googleFeeds(db: DB, at: number): CalendarFeed[] {
   const rows = new Map(feedRows(db).map((row) => [row.id, row]));
   return FEED_IDS.map((id) => {
     const row = rows.get(id);

@@ -10,7 +10,8 @@
  * A field added here and not there is a compile error, not a runtime surprise.
  */
 
-export type CalendarFeedId = 'family' | 'work';
+/** THE DÉISE: the Google pair, or one of the subscribed calendars (subscriptions.ts): erik, fionna, max, family, yankee, ppl. */
+export type CalendarFeedId = 'family' | 'work' | 'erik' | 'fionna' | 'max' | 'yankee' | 'ppl';
 export type CalendarFeedState =
   | 'not_connected'
   | 'connected'

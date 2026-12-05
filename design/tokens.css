@@ -200,6 +200,19 @@
   --on-cal-family: #8fbcef;
   --on-cal-work:   #f0b36a;
   --on-cal-today:  #8fbcef;
+  /* THE DÉISE: one colour per subscribed calendar (server/modules/calendar/subscriptions.ts),
+     on a card and on the ground. Yankee Stadium is navy with a pinstripe; PPL Center is Phantoms orange. */
+  --cal-erik:      #2a7d4f;
+  --cal-fionna:    #8c3b5e;
+  --cal-max:       #a5581a;
+  --cal-yankee:    #0c2340;
+  --cal-ppl:       #c2471a;
+  --on-cal-erik:   #8fd0a8;
+  --on-cal-fionna: #e3a6c2;
+  --on-cal-max:    #f0b36a;
+  --on-cal-yankee: #c9d2e0;
+  --on-cal-ppl:    #f7a072;
+  --pinstripe:     rgba(255,255,255,.28);
 
   --glow:       rgba(143,188,239,.22);
   --glow-2:     rgba(29,79,145,.18);
@@ -510,3 +523,14 @@
       touches nothing else. If a theme needs a layout change, the design
       is wrong, not the theme.
    ============================================================ */
+
+/* ---------------- THE DÉISE: each calendar's colour, by data-feed ----------------
+   Every event drawn on the wall or the phone carries data-feed (its calendar);
+   these set --feed (ink on a card) and --on-feed (ink on the ground) for it. */
+[data-feed="family"], [data-cal-feed="family"] { --feed: var(--cal-family); --on-feed: var(--on-cal-family); }
+[data-feed="work"], [data-cal-feed="work"]     { --feed: var(--cal-work);   --on-feed: var(--on-cal-work); }
+[data-feed="erik"], [data-cal-feed="erik"]     { --feed: var(--cal-erik);   --on-feed: var(--on-cal-erik); }
+[data-feed="fionna"], [data-cal-feed="fionna"] { --feed: var(--cal-fionna); --on-feed: var(--on-cal-fionna); }
+[data-feed="max"], [data-cal-feed="max"]       { --feed: var(--cal-max);    --on-feed: var(--on-cal-max); }
+[data-feed="yankee"], [data-cal-feed="yankee"] { --feed: var(--cal-yankee); --on-feed: var(--on-cal-yankee); --feed-stripe: repeating-linear-gradient(90deg, transparent 0 12px, var(--pinstripe) 12px 14px); }
+[data-feed="ppl"], [data-cal-feed="ppl"]       { --feed: var(--cal-ppl);    --on-feed: var(--on-cal-ppl); }
