@@ -129,7 +129,7 @@ async function getText(url: string): Promise<string> {
 const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 type MlbGame = {
-  gamePk?: number; gameDate?: string; venue?: { id?: number; name?: string };
+  gamePk?: number; gameDate?: string; officialDate?: string; venue?: { id?: number; name?: string };
   status?: { detailedState?: string; startTimeTBD?: boolean };
   teams?: { away?: { team?: { name?: string; teamName?: string } }; home?: { team?: { id?: number } } };
 };
@@ -145,9 +145,17 @@ export function yankeesFrom(json: unknown, from: number, to: number): IcsInstanc
       const start = Date.parse(g.gameDate ?? '');
       if (!Number.isFinite(start) || start < from || start > to) continue;
       const away = g.teams?.away?.team;
+      const title = `Yankees vs. ${away?.teamName ?? away?.name ?? 'TBA'}`;
+      // MLB parks a game whose time is not set yet at 3:33 AM Eastern; show it on its day, time to come.
+      if (g.status?.startTimeTBD) {
+        const d = /^\d{4}-\d{2}-\d{2}$/.test(g.officialDate ?? '') ? g.officialDate! : new Date(start).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        const next = new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+        out.push({ key: `mlb-${g.gamePk ?? start}`, title: `${title} (TBA)`, location: 'Yankee Stadium', allDay: true, startAt: null, endAt: null, startDate: d, endDate: next });
+        continue;
+      }
       out.push({
         key: `mlb-${g.gamePk ?? start}`,
-        title: `Yankees vs. ${away?.teamName ?? away?.name ?? 'TBA'}`,
+        title,
         location: 'Yankee Stadium',
         allDay: false,
         startAt: start,

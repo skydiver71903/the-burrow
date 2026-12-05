@@ -212,7 +212,7 @@
   --on-cal-max:    #f0b36a;
   --on-cal-yankee: #c9d2e0;
   --on-cal-ppl:    #f7a072;
-  --pinstripe:     rgba(255,255,255,.28);
+  --pinstripe:     rgba(255,255,255,.36);
 
   --glow:       rgba(143,188,239,.22);
   --glow-2:     rgba(29,79,145,.18);
@@ -532,5 +532,5 @@
 [data-feed="erik"], [data-cal-feed="erik"]     { --feed: var(--cal-erik);   --on-feed: var(--on-cal-erik); }
 [data-feed="fionna"], [data-cal-feed="fionna"] { --feed: var(--cal-fionna); --on-feed: var(--on-cal-fionna); }
 [data-feed="max"], [data-cal-feed="max"]       { --feed: var(--cal-max);    --on-feed: var(--on-cal-max); }
-[data-feed="yankee"], [data-cal-feed="yankee"] { --feed: var(--cal-yankee); --on-feed: var(--on-cal-yankee); --feed-stripe: repeating-linear-gradient(90deg, transparent 0 12px, var(--pinstripe) 12px 14px); }
+[data-feed="yankee"], [data-cal-feed="yankee"] { --feed: var(--cal-yankee); --on-feed: var(--on-cal-yankee); --feed-stripe: repeating-linear-gradient(90deg, transparent 0 10px, var(--pinstripe) 10px 11.5px); }
 [data-feed="ppl"], [data-cal-feed="ppl"]       { --feed: var(--cal-ppl);    --on-feed: var(--on-cal-ppl); }

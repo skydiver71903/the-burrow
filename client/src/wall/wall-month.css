@@ -395,3 +395,19 @@
 .wall-view-bar.has-extra .wall-month-title { min-width: 290px; }
 .wall-view-bar.has-extra .wall-month-title b { font-size: 40px; }
 .wall-view-bar.has-extra .wall-view-name > div { text-align: center; }
+
+/* THE DÉISE: a Yankee Stadium event is its own navy pinstripe card in the day, not a thin bar
+   (Erik, 2026-12-04: "really make it different and noticeable"). The card paints navy, so its words
+   take the light --on-cal-yankee / --on-bg scale. */
+.wall-month-chip[data-feed="yankee"] {
+  padding: 4px 8px 5px 6px;
+  border-radius: 7px;
+  background-color: var(--cal-yankee);
+  background-image: var(--feed-stripe);
+  color: var(--on-bg);
+}
+.wall-month-chip[data-feed="yankee"]::before { background-color: var(--on-bg); }
+.wall-month-chip[data-feed="yankee"] time { color: var(--on-cal-yankee); }
+.wall-month-list.is-past .wall-month-chip[data-feed="yankee"] { opacity: .6; color: var(--on-bg); }
+.wall-month-list.is-past .wall-month-chip[data-feed="yankee"] time { color: var(--on-cal-yankee); }
+.wall-month-list.is-other .wall-month-chip[data-feed="yankee"]::before { background-color: var(--on-bg); }
