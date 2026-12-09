@@ -5,12 +5,15 @@
  * Six calendars, each with its own colour on every surface:
  *   erik, fionna, max, family  iCloud calendars shared as Public Calendar links
  *   yankee                     every Yankees home game (MLB's free schedule
- *                              data), and with a Ticketmaster key every other
- *                              event at Yankee Stadium
+ *                              data), and with a SeatGeek client ID every
+ *                              other event at Yankee Stadium
  *   ppl                        calendar links whose events are at PPL Center
  *                              (the Phantoms' schedule feed keeps only home
- *                              games), and with a Ticketmaster key PPL Center's
- *                              ticketed events
+ *                              games), and with a SeatGeek client ID PPL
+ *                              Center's ticketed events
+ *
+ * Venue events came from Ticketmaster first; Ticketmaster stopped approving
+ * personal developer accounts (Erik, 2026-12-09), so SeatGeek reads them now.
  *
  * The links are private (anyone holding one can read that calendar), so they
  * live in data/calendars.local.json, which git ignores; see
@@ -47,8 +50,8 @@ const AHEAD_MS = 2 * 366 * 86_400_000;
 
 export type DeiseCalendarConfig = {
   calendars: Partial<Record<DeiseFeedId, string[]>>;
-  /** Free from developer.ticketmaster.com; with it, Yankee Stadium and PPL Center show every ticketed event. */
-  ticketmasterKey?: string;
+  /** Free from seatgeek.com/build; with it, Yankee Stadium and PPL Center show every ticketed event. */
+  seatgeekClientId?: string;
   /** Yankees home games from MLB's schedule (default on). */
   yankees?: boolean;
 };
@@ -67,7 +70,8 @@ export function readConfig(path = CONFIG_PATH): DeiseCalendarConfig | null {
         .map((u) => u.trim().replace(/^webcals?:\/\//i, 'https://'));
       if (urls.length) calendars[id] = urls;
     }
-    return { calendars, ticketmasterKey: typeof raw.ticketmasterKey === 'string' ? raw.ticketmasterKey.trim() : '', yankees: raw.yankees !== false };
+    const key = typeof raw.seatgeekClientId === 'string' ? raw.seatgeekClientId.trim() : '';
+    return { calendars, seatgeekClientId: key.includes('PASTE') ? '' : key, yankees: raw.yankees !== false };
   } catch (error) {
     console.warn(`[calendars] data/calendars.local.json could not be read: ${error instanceof Error ? error.message : error}`);
     return null;
@@ -84,8 +88,8 @@ export function activeFeeds(config: DeiseCalendarConfig | null): DeiseFeedId[] {
   if (!config) return [];
   return DEISE_FEED_IDS.filter((id) =>
     (config.calendars[id]?.length ?? 0) > 0
-    || (id === 'yankee' && (config.yankees !== false || !!config.ticketmasterKey))
-    || (id === 'ppl' && !!config.ticketmasterKey));
+    || (id === 'yankee' && (config.yankees !== false || !!config.seatgeekClientId))
+    || (id === 'ppl' && !!config.seatgeekClientId));
 }
 
 // ---------------------------------------------------------------- state
@@ -173,35 +177,52 @@ async function readYankees(from: number, to: number): Promise<IcsInstance[]> {
   return yankeesFrom(JSON.parse(await getText(url)), from, to);
 }
 
-type TmEvent = { id?: string; name?: string; dates?: { start?: { dateTime?: string; localDate?: string }; status?: { code?: string } } };
-const TM_SKIP = /parking|suite|premium|tour|membership|gift card|upgrade/i;
+type SgEvent = {
+  id?: number; title?: string; datetime_utc?: string; datetime_local?: string;
+  date_tbd?: boolean; time_tbd?: boolean; datetime_tbd?: boolean; status?: string;
+};
+const VENUE_SKIP = /parking|suite|premium|tour|membership|gift card|upgrade/i;
 
-async function readTicketmaster(key: string, keyword: string, stateCode: string, from: number, skip?: RegExp): Promise<IcsInstance[]> {
-  const base = 'https://app.ticketmaster.com/discovery/v2';
-  const venues = JSON.parse(await getText(`${base}/venues.json?apikey=${encodeURIComponent(key)}&keyword=${encodeURIComponent(keyword)}&stateCode=${stateCode}&countryCode=US`)) as {
-    _embedded?: { venues?: { id?: string; name?: string }[] };
-  };
-  const venue = venues._embedded?.venues?.find((v) => new RegExp(keyword, 'i').test(v.name ?? ''));
-  if (!venue?.id) throw new Error(`Ticketmaster has no venue named ${keyword}`);
+/** One page of SeatGeek's events at a venue, as calendar instances. Exported for the test. */
+export function seatGeekFrom(json: unknown, venue: string, skip?: RegExp): IcsInstance[] {
   const out: IcsInstance[] = [];
-  for (let page = 0; page < 3; page++) {
-    const json = JSON.parse(await getText(`${base}/events.json?apikey=${encodeURIComponent(key)}&venueId=${venue.id}&size=200&page=${page}&sort=date,asc&startDateTime=${new Date(from).toISOString().slice(0, 19)}Z`)) as {
-      _embedded?: { events?: TmEvent[] }; page?: { totalPages?: number };
-    };
-    for (const e of json._embedded?.events ?? []) {
-      const name = (e.name ?? '').trim();
-      if (!name || TM_SKIP.test(name) || (skip && skip.test(name))) continue;
-      if (/cancel|postpone/i.test(e.dates?.status?.code ?? '')) continue;
-      const at = e.dates?.start?.dateTime ? Date.parse(e.dates.start.dateTime) : NaN;
-      if (Number.isFinite(at)) {
-        out.push({ key: `tm-${e.id}`, title: name, location: keyword, allDay: false, startAt: at, endAt: at + 3 * 3_600_000, startDate: null, endDate: null });
-      } else if (e.dates?.start?.localDate) {
-        const d = e.dates.start.localDate;
-        const next = new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-        out.push({ key: `tm-${e.id}`, title: name, location: keyword, allDay: true, startAt: null, endAt: null, startDate: d, endDate: next });
-      }
+  for (const e of (json as { events?: SgEvent[] }).events ?? []) {
+    const name = (e.title ?? '').trim();
+    if (!name || VENUE_SKIP.test(name) || (skip && skip.test(name))) continue;
+    if (/cancel|postpone/i.test(e.status ?? '') || e.date_tbd) continue;
+    const key = `sg-${e.id ?? name}`;
+    const localDay = /^\d{4}-\d{2}-\d{2}/.test(e.datetime_local ?? '') ? e.datetime_local!.slice(0, 10) : null;
+    // No time yet: show it on its day, time to come.
+    if ((e.time_tbd || e.datetime_tbd) && localDay) {
+      const next = new Date(Date.parse(`${localDay}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+      out.push({ key, title: `${name} (TBA)`, location: venue, allDay: true, startAt: null, endAt: null, startDate: localDay, endDate: next });
+      continue;
     }
-    if ((json.page?.totalPages ?? 1) <= page + 1) break;
+    const utc = e.datetime_utc ?? '';
+    const at = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(utc) ? utc : `${utc}Z`);
+    if (!Number.isFinite(at)) continue;
+    out.push({ key, title: name, location: venue, allDay: false, startAt: at, endAt: at + 3 * 3_600_000, startDate: null, endDate: null });
+  }
+  return out;
+}
+
+async function readSeatGeek(clientId: string, venue: string, state: string, from: number, skip?: RegExp): Promise<IcsInstance[]> {
+  const base = 'https://api.seatgeek.com/2';
+  const id = encodeURIComponent(clientId);
+  const venues = JSON.parse(await getText(`${base}/venues?client_id=${id}&q=${encodeURIComponent(venue)}&state=${state}&per_page=10`)) as {
+    venues?: { id?: number; name?: string }[];
+  };
+  const found = venues.venues?.find((v) => new RegExp(venue, 'i').test(v.name ?? ''));
+  if (!found?.id) throw new Error(`SeatGeek has no venue named ${venue}`);
+  const out: IcsInstance[] = [];
+  const since = new Date(from).toISOString().slice(0, 19);
+  for (let page = 1; page <= 3; page++) {
+    const json = JSON.parse(await getText(`${base}/events?client_id=${id}&venue.id=${found.id}&per_page=100&page=${page}&sort=datetime_utc.asc&datetime_utc.gte=${since}`)) as {
+      events?: SgEvent[]; meta?: { total?: number; per_page?: number };
+    };
+    out.push(...seatGeekFrom(json, venue, skip));
+    const total = json.meta?.total ?? 0;
+    if (page * (json.meta?.per_page ?? 100) >= total || !(json.events?.length)) break;
     await new Promise((r) => setTimeout(r, 300));
   }
   return out;
@@ -248,17 +269,18 @@ async function readFeed(db: DB, config: DeiseCalendarConfig, feed: DeiseFeedId, 
   if (feed === 'yankee' && config.yankees !== false) {
     try { all.push(...(await readYankees(from, to))); } catch (error) { problems.push(`MLB's schedule ${error instanceof Error ? error.message : 'did not answer'}`); }
   }
-  if (config.ticketmasterKey && (feed === 'yankee' || feed === 'ppl')) {
+  if (config.seatgeekClientId && (feed === 'yankee' || feed === 'ppl')) {
     try {
+      // The Yankees and the Phantoms already come from their own schedules; skip SeatGeek's copies.
       all.push(...(feed === 'yankee'
-        ? await readTicketmaster(config.ticketmasterKey, 'Yankee Stadium', 'NY', at, config.yankees !== false ? /yankees/i : undefined)
-        : await readTicketmaster(config.ticketmasterKey, 'PPL Center', 'PA', at, (config.calendars.ppl?.length ?? 0) > 0 ? /phantoms/i : undefined)));
+        ? await readSeatGeek(config.seatgeekClientId, 'Yankee Stadium', 'NY', at, config.yankees !== false ? /yankees/i : undefined)
+        : await readSeatGeek(config.seatgeekClientId, 'PPL Center', 'PA', at, (config.calendars.ppl?.length ?? 0) > 0 ? /phantoms/i : undefined)));
     } catch (error) {
-      problems.push(`Ticketmaster ${error instanceof Error ? error.message : 'did not answer'}`);
+      problems.push(`SeatGeek ${error instanceof Error ? error.message : 'did not answer'}`);
     }
   }
 
-  const tried = (config.calendars[feed]?.length ?? 0) + (feed === 'yankee' && config.yankees !== false ? 1 : 0) + (config.ticketmasterKey && (feed === 'yankee' || feed === 'ppl') ? 1 : 0);
+  const tried = (config.calendars[feed]?.length ?? 0) + (feed === 'yankee' && config.yankees !== false ? 1 : 0) + (config.seatgeekClientId && (feed === 'yankee' || feed === 'ppl') ? 1 : 0);
   if (problems.length < tried || (tried === 0)) {
     // At least one source answered: keep what came, even if another failed.
     store(db, feed, all, at);

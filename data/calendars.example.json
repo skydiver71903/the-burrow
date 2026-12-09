@@ -8,5 +8,5 @@
     "ppl": ["PASTE THE PHANTOMS SCHEDULE LINK HERE (phantomshockey.com/schedule > Subscribe > Google Calendar 'Copy URL')"]
   },
   "yankees": true,
-  "ticketmasterKey": ""
+  "seatgeekClientId": ""
 }
