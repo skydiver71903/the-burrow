@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   api,
-  formatStudiedToday,
   type ActivityPerson,
   type FamilyPerson,
   type Letter,
@@ -149,7 +148,7 @@ export function Profile({
     );
   }
 
-  const { person, people, progress, owl, letters, activity } = data;
+  const { person, people, owl, letters, activity } = data;
 
   return (
     <main className="touch fc-profile" aria-label={`${person.name}'s family card`}>
@@ -170,18 +169,6 @@ export function Profile({
             <div><dt>Joined</dt><dd>{formatJoined(person.created_at)}</dd></div>
           </dl>
           {owl ? <p className="fc-owl-line">Their owl is {owl.name}</p> : null}
-        </section>
-
-        <section className="card fc-profile-card" aria-labelledby="fc-memory">
-          <h2 id="fc-memory">Memorisation</h2>
-          <dl className="fc-facts">
-            <div><dt>Verses known</dt><dd>{progress?.mastered ?? '—'}</dd></div>
-            <div><dt>Due today</dt><dd>{progress?.due ?? '—'}</dd></div>
-            <div>
-              <dt>Studied today</dt>
-              <dd>{progress ? formatStudiedToday(progress.studied_today).replace(' · ', ' reviews · ') : '—'}</dd>
-            </div>
-          </dl>
         </section>
 
         {activity ? <ProfileActivity activity={activity} /> : null}
