@@ -17,7 +17,7 @@ export const WALL_H = 1080;
  * opened from the note on the home board, so the wall never reloads under a
  * hand that is writing.
  */
-export type WallView = 'home' | 'day' | 'family' | 'kitchen' | 'house' | 'news' | 'memories' | 'note';
+export type WallView = 'home' | 'day' | 'family' | 'kitchen' | 'house' | 'news' | 'memories' | 'note' | 'music';
 /** The three doors the dock opens, named, so a new view is never a door by accident. */
 export type WallDoor = 'day' | 'family' | 'kitchen' | 'house' | 'news';
 
@@ -76,7 +76,7 @@ export function patFeedWanted(search: string): boolean {
 
 /** What the shell hands the view behind a door, or the note board. */
 export interface WallViewHostProps {
-  view: WallDoor | 'note';
+  view: WallDoor | 'note' | 'music';
   panel: WallPanel | null;
   /**
    * When the read that brought `panel` was asked, on the page's answer-order

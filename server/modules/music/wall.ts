@@ -8,6 +8,7 @@ import type { Ctx, PanelApiCtx } from '../../module.ts';
 import { controlMusic, groupMusic, playMusic } from './commands.ts';
 import { pairedMusicPlayers, roomState } from './state.ts';
 import { ROOM_NAMES, roomId, type MusicItem } from './store.ts';
+import { deiseMusicPanel } from './deise.ts';
 
 /**
  * MUSIC ON THE KITCHEN WALL (run ISA burrow-wall-command-center F5, pass 2).
@@ -122,6 +123,10 @@ function chosenRooms(raw: unknown): string[] {
 }
 
 export async function musicPanelApi(ctx: PanelApiCtx): Promise<Response | null> {
+  // THE DÉISE: Erik's Spotify on the Echos (deise.ts).
+  const deise = await deiseMusicPanel(ctx);
+  if (deise) return deise;
+
   if (ctx.method === 'GET' && ctx.subPath === '/state') {
     return json({ ...await wallRooms(), lists: wallLists(ctx.db), home: wallHomeRoom() });
   }

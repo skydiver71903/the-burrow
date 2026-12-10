@@ -4,7 +4,7 @@ import { usePensieveTurn, wallSlides } from '../../screens/PensieveWall.tsx';
 import { openDayOn } from '../views/WallDayDoor.tsx';
 import { WallHeader } from './WallHeader.tsx';
 import { TodayCard } from './TodayCard.tsx';
-import { MusicCard } from './MusicCard.tsx';
+import { DeiseMusicCard } from '../music/DeiseMusicCard.tsx';
 import { TasksCard } from './TasksCard.tsx';
 import { PhotoCard } from './PhotoCard.tsx';
 import { GroceriesCard } from './GroceriesCard.tsx';
@@ -42,6 +42,7 @@ export function HomeBoard({
   onRing,
   onMemories,
   onNote,
+  onMusic,
   under = false,
   pat,
   places = wallPlacesOn(),
@@ -56,6 +57,8 @@ export function HomeBoard({
   onMemories?: (src: string) => void;
   /** Open the family's note board full screen (the note place). */
   onNote?: () => void;
+  /** THE DÉISE: open the music page (the music card). */
+  onMusic?: () => void;
   /** True while the memories viewer covers the board: it stays mounted, hidden and inert. */
   under?: boolean;
   pat: ReactNode;
@@ -74,7 +77,8 @@ export function HomeBoard({
       {shown.includes('dinner') ? <div className="wall-place" data-place="dinner"><DinnerLine dinner={blocks?.grocery?.dinner} day={day} /></div> : null}
       {/* THE DÉISE: the nearest countdown at the Today card's foot, under the dinner. */}
       {shown.includes('countdown') ? <div className="wall-place" data-place="countdown"><CountdownLine countdowns={blocks?.calendar?.countdowns} now={now} /></div> : null}
-      <MusicCard map={blocks?.map} busy={music.busy} problem={music.problem} onMedia={music.onMedia} />
+      {/* THE DÉISE: Erik's Spotify on the Echos (the Burrow's Sonos card, MusicCard.tsx, is kept but not shown). */}
+      <DeiseMusicCard onOpen={() => onMusic?.()} />
       <TasksCard board={blocks?.tasks} onRing={onRing} countdowns={blocks?.calendar?.countdowns} now={now} places={shown} />
       {shown.includes('note') ? <div className="wall-place" data-place="note"><NoteSlip note={blocks?.owlery?.note} onOpen={() => onNote?.()} /></div> : null}
       <PhotoCard block={blocks?.pensieve} index={turn} onOpen={onMemories} />

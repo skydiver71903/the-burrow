@@ -20,6 +20,7 @@ import { WallNews } from './WallNews.tsx';
 import { WallKitchen } from './WallKitchen.tsx';
 import { isCooking } from './kitchen/timers.ts';
 import { WallNote } from '../note/WallNote.tsx';
+import { WallMusic } from '../music/WallMusic.tsx';
 import { wallNoteUse } from '../note/use.ts';
 import '../wall-views.css';
 
@@ -39,8 +40,11 @@ const NO_PANEL: WallPanel = { today: '', blocks: {} };
 export function WallViewHost({ view, panel: given, panelAsked = 0, houseAnswer, reload, onHome, focusPerson, onMemories, under = false }: WallViewHostProps) {
   const panel = given ?? NO_PANEL;
   return (
-    <div className={`wall-view wall-view-${view}`} data-wall-view-root={view} data-wall-blocks={view === 'note' ? '' : wallDoorBlocks(view).join(' ')} inert={under}>
-      {view === 'note' ? (
+    <div className={`wall-view wall-view-${view}`} data-wall-view-root={view} data-wall-blocks={view === 'note' || view === 'music' ? '' : wallDoorBlocks(view).join(' ')} inert={under}>
+      {view === 'music' ? (
+        // THE DÉISE: Erik's Spotify on the Echos, opened from the home board's music card.
+        <WallMusic onHome={onHome} />
+      ) : view === 'note' ? (
         // The family's note board (lane E): a view with no door, opened from the note on the home board.
         <WallNote panel={panel} reload={reload} onHome={onHome} />
       ) : view === 'day' ? (

@@ -347,6 +347,7 @@ function WallStage() {
               onRing={(id) => setView('family', id)}
               onMemories={openMemories}
               onNote={() => setView('note')}
+              onMusic={() => setView('music')}
               under={memories !== null}
               pat={<PatButton />}
               places={placesOn}

@@ -154,6 +154,12 @@ const ALLOWED_SERVICES = new Map<string, ReadonlySet<string>>([
   ['remote', new Set(['send_command'])],
 ]);
 
+/** THE DÉISE: what the wall's music card may ask of the Spotify player. */
+const DEISE_SPOTIFY_SERVICES: ReadonlySet<string> = new Set([
+  'media_play_pause', 'media_play', 'media_pause', 'media_next_track', 'media_previous_track',
+  'volume_set', 'shuffle_set', 'repeat_set', 'select_source', 'play_media',
+]);
+
 function validServiceData(
   domain: string,
   service: string,
@@ -593,15 +599,60 @@ export class HomeAssistantClient {
   }
 
   private async registryRequest(type: 'config/entity_registry/list_for_display' | 'config/device_registry/list'): Promise<unknown> {
+    return this.socketRequest({ type }, 3000);
+  }
+
+  /** One request over the house socket, answered by its `result` (registry reads, and THE DÉISE's Spotify browse). */
+  private async socketRequest(payload: Record<string, unknown>, timeoutMs: number): Promise<unknown> {
     // Bootstrap may have returned just before the socket's subscription acknowledgement.
     for (let n = 0; n < 50 && this.activeSubscriptionId === undefined && !this.stopped; n++) await new Promise(resolve => setTimeout(resolve, 20));
     if (!this.socket || this.activeSubscriptionId === undefined || this.stopped) throw new Error('House registries need the connected house socket.');
     const id = ++this.subscriptionId;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.registryRequests.delete(id); reject(new Error('House registry read timed out.')); }, 3000);
+      const timer = setTimeout(() => { this.registryRequests.delete(id); reject(new Error('House registry read timed out.')); }, timeoutMs);
       this.registryRequests.set(id, { resolve, reject, timer });
-      this.socket!.send(JSON.stringify({ id, type }));
+      this.socket!.send(JSON.stringify({ ...payload, id }));
     });
+  }
+
+  /**
+   * THE DÉISE: one command to Home Assistant's own Spotify player. The server names the
+   * player (DEISE_SPOTIFY_ENTITY); a caller picks only a service from DEISE_SPOTIFY_SERVICES,
+   * and the music module shapes the data.
+   */
+  async deiseSpotify(entityId: string, service: string, data: Record<string, unknown> = {}): Promise<void> {
+    if (!/^media_player\.[a-z0-9_]+$/.test(entityId) || !DEISE_SPOTIFY_SERVICES.has(service)) throw new Error('That music command is not available.');
+    const response = await this.request(`/api/services/media_player/${service}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...data, entity_id: entityId }), signal: AbortSignal.timeout(12_000),
+    });
+    if (!response.ok) throw new Error(`Home Assistant music call failed (${response.status})`);
+    const fresh = await this.readEntityState(entityId).catch(() => undefined);
+    if (fresh) this.cacheState(fresh);
+  }
+
+  /** THE DÉISE: Home Assistant's media browser for a player (the Spotify player's playlists). */
+  async deiseBrowse(entityId: string, contentType?: string, contentId?: string): Promise<unknown> {
+    if (!/^media_player\.[a-z0-9_]+$/.test(entityId)) throw new Error('Invalid music entity');
+    return this.socketRequest({
+      type: 'media_player/browse_media', entity_id: entityId,
+      ...(contentType && contentId ? { media_content_type: contentType, media_content_id: contentId } : {}),
+    }, 8000);
+  }
+
+  /** THE DÉISE: say something to an Echo as if spoken (Alexa Devices' send_text_command), to wake it for Spotify. */
+  async deiseAlexaText(entityId: string, text: string): Promise<void> {
+    if (!/^media_player\.[a-z0-9_]+$/.test(entityId) || !/^[a-z ]{1,40}$/i.test(text)) throw new Error('That Alexa command is not available.');
+    const raw = await this.registryRequest('config/entity_registry/list_for_display');
+    const entries = Array.isArray(raw) ? raw : (raw as { entities?: unknown })?.entities;
+    const entry = Array.isArray(entries) ? entries.find((e: { ei?: string; entity_id?: string }) => (e?.ei ?? e?.entity_id) === entityId) : undefined;
+    const deviceId = entry ? (entry.di ?? entry.device_id) : undefined;
+    if (typeof deviceId !== 'string') throw new Error('That Echo is not in the house list.');
+    const response = await this.request('/api/services/alexa_devices/send_text_command', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ device_id: deviceId, text_command: text }), signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error(`Alexa command failed (${response.status})`);
   }
 
   /** Music operations reserve once on all affected Sonos entities before dispatch.
