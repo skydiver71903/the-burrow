@@ -96,6 +96,12 @@ export const DEISE_PLACEMENTS: Readonly<Record<string, Placement>> = Object.from
   ['switch.outside_channel_2_socket', 'yard', 1, 708, 345],
   ['switch.outside_channel_3_socket', 'yard', 1, 708, 390],
   ['switch.bedroom_room_tree_socket', 'master', 2, 662, 82],
+  // the Echos (Alexa Devices): kitchen counter left of the window candle, the living room's corner
+  // beside the corner candle, the left nightstand in the master, the desk on the office's east wall
+  ['media_player.kitchen_kitchen', 'kitchen', 1, 490, 82],
+  ['media_player.living_room_living_room', 'living', 1, 584, 612],
+  ['media_player.bedroom_bedroom', 'master', 2, 534, 69],
+  ['media_player.office_studio', 'office', 2, 665, 584],
 ] as const).map(([id, room, floor, sx, sy]) => [id, {
   room, floor,
   // the sketch's units to canvas percent, as tools/map/deise-house.ts draws the plan
