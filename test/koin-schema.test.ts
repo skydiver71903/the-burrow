@@ -1,4 +1,4 @@
-// Burrow Koin's own tables refuse what the plan check reproduced, and the rest of
+// Déise Koin's own tables refuse what the plan check reproduced, and the rest of
 // the ledger's rules, in the database itself (run ISA wall-kit
 // F9: ISC-78, ISC-86, ISC-88, ISC-89, ISC-148). Every row below is written by
 // hand SQL, past every route, so what refuses it is the table and nothing else,

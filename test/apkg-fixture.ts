@@ -299,6 +299,6 @@ export function makeApkg(deck: FixtureDeck): Uint8Array {
   return zip(entries);
 }
 
-/** The smallest files the Burrow accepts as a picture (PNG) and a recording (MP3, ID3). */
+/** The smallest files the Déise accepts as a picture (PNG) and a recording (MP3, ID3). */
 export const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52, 1, 2, 3]);
 export const MP3 = new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 0, 9, 8, 7]);

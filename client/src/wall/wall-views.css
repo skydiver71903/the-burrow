@@ -2,7 +2,7 @@
    Run ISA burrow-wall-command-center, pass 1, views lane: what THE DAY,
    FAMILY and THE HOUSE open. Each view fills the 1920x1080 stage and never
    scrolls (ISC-2): a fixed bar, then a body whose panes are sized by the grid
-   and fit what they host (WallFit). The hosted sections are the Burrow's own
+   and fit what they host (WallFit). The hosted sections are the Déise's own
    wall sections, drawn for the jewel ground, so every pane paints the deeper
    ground (--bg-2) and its text takes the --on-* scale, never the --ink scale.
    Colours are tokens only; no colour here is transitioned. */

@@ -254,7 +254,7 @@ export type ApkgProgress = { collectionStart: number; cards: ApkgCardSchedule[];
 
 /**
  * The scheduling and review history of a deck file, read for one purpose only: bringing one
- * person's own Anki progress into the Burrow (its one caller is the progress-file read in `study/import.ts`; run ISA
+ * person's own Anki progress into the Déise (its one caller is the progress-file read in `study/import.ts`; run ISA
  * remembrall-study F12, Alex 2026-11-15). The switch never calls this: `readApkg`
  * above stays the switch's reader and reads no history. The ISC-78 and ISC-30 successors in
  * `test/burrow.test.ts` hold Anki's history column names to this one function.

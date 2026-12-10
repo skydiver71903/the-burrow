@@ -1,5 +1,5 @@
 /**
- * The Daily Burrow on the server (run ISA wall-kit F5, lane F,
+ * The Daily Déise on the server (run ISA wall-kit F5, lane F,
  * release Fa): server/modules/pensieve/front.ts. A parent sets the night hours
  * on a signed-in phone (9 PM to 6 AM until one does, ISC-49); the wall's panel
  * carries them in the Pensieve block's `front`, with no moving photograph while

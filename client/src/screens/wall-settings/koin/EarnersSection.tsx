@@ -1,5 +1,5 @@
 /**
- * The parents' wall settings, Burrow Koin: which kids earn (run ISA wall-kit, ISC-139):
+ * The parents' wall settings, Déise Koin: which kids earn (run ISA wall-kit, ISC-139):
  * lane G's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *

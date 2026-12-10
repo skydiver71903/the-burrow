@@ -1,5 +1,5 @@
 /**
- * Burrow Koin's shop (run ISA wall-kit F9, release G4: ISC-81,
+ * Déise Koin's shop (run ISA wall-kit F9, release G4: ISC-81,
  * ISC-82, ISC-83, ISC-84, ISC-122, ISC-126, ISC-140).
  *
  * - The price list: items a parent keeps on a phone, a name, a picture key and a

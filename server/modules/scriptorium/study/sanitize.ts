@@ -1,7 +1,7 @@
 /**
  * Card HTML from a deck file, turned into a small tree of nodes (* ISC-126).
  *
- * A deck file's fields are HTML written by whoever made the deck. The Burrow
+ * A deck file's fields are HTML written by whoever made the deck. The Déise
  * never shows that HTML: it keeps only text and a handful of shapes, and the
  * client renders those nodes as React elements, never through `innerHTML`.
  * Everything else is dropped here, at import, so nothing executable is ever

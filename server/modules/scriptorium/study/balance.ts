@@ -12,7 +12,7 @@ import { fuzzBounds, withReviewFuzz } from './fuzz.ts';
  * decision 17:45), so their modifier is 1 and is not computed here.
  *
  * Anki's draw is one random number in [0, 1) times the total weight, taken from the same seed as the
- * review fuzz (its first random number, so the same number as the fuzz draw). The Burrow does the
+ * review fuzz (its first random number, so the same number as the fuzz draw). The Déise does the
  * same with its own seeded number (`fuzzFactor` in fuzz.ts): Anki's random generator is not copied,
  * so the day differs from Anki's for the same card only through that number, never through the
  * weights or the candidate days. The golden check puts Anki's own number in and gets Anki's day.

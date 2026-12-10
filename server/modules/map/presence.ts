@@ -53,7 +53,7 @@ function cameraSeesSomeone(state: HAState | undefined): boolean {
 
 /**
  * The rooms with someone in them now. `motion` is the Map's visible motion rows.
- * A house the Burrow is not in fresh touch with answers no rooms: its cached
+ * A house the Déise is not in fresh touch with answers no rooms: its cached
  * states may be minutes old and would draw footprints nobody made.
  */
 export function roomsWithSomeone(

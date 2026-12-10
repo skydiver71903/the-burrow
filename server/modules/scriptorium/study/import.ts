@@ -222,13 +222,13 @@ export type DeckMedia = Map<string, { id: string; type: MediaType; bytes: number
  * Writes every picture and recording the deck file carries into the media
  * folder as `<sha256>.<ext>` (never under its own name, so a name is only ever
  * a label) and returns them by the name the cards use. The bytes decide the
- * type; a file the Burrow does not accept as a picture or a sound aborts.
+ * type; a file the Déise does not accept as a picture or a sound aborts.
  */
 export function writeDeckMedia(apkg: Apkg, mediaDir: string): DeckMedia {
   const out: DeckMedia = new Map();
   for (const [name, bytes] of apkg.media) {
     const type = classifyMedia(bytes);
-    if (!type) throw new DeckFileError(`the deck file's ${name} is not a picture or a sound the Burrow accepts`);
+    if (!type) throw new DeckFileError(`the deck file's ${name} is not a picture or a sound the Déise accepts`);
     const id = new Bun.CryptoHasher('sha256').update(bytes).digest('hex');
     mkdirSync(mediaDir, { recursive: true });
     const path = join(mediaDir, `${id}.${type.ext}`);
@@ -254,7 +254,7 @@ function insertMediaRows(db: DB, media: DeckMedia, used: Set<string>, at: string
 const flat = (s: string) => s.replace(/\s+/g, '');
 
 /**
- * The Burrow renders a stored note by its kind, not by the deck file's
+ * The Déise renders a stored note by its kind, not by the deck file's
  * templates, so only Anki's stock templates are accepted: a file whose note
  * type does something else is refused, never imported looking different.
  */

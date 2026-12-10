@@ -48,7 +48,7 @@ export const FILES: readonly string[] = [FILE];
 /** The night hours nobody has set yet: 9 PM to 6 AM (ISC-49). */
 export const REST_DEFAULT = { from: '21:00', to: '06:00' } as const;
 
-/** Demo weather summary on The Daily Burrow front page. */
+/** Demo weather summary on The Daily Déise front page. */
 export type FrontWeather = { temp: number; summary: string; high: number; low: number };
 
 /** The front page's settings as the wall reads them: shaped like `PensieveFront` in `client/src/api.ts`. */

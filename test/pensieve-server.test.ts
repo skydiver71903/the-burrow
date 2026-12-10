@@ -1210,7 +1210,7 @@ describe('wall memories · the login-free read (ISC-20 to ISC-24, ISC-30, ISC-37
       expect(answer.status, size).toBe(200);
       return answer.headers.get('cache-control');
     };
-    // A fresh answer from Immich: five minutes, from Immich and from the Burrow's own cache, both sizes.
+    // A fresh answer from Immich: five minutes, from Immich and from the Déise's own cache, both sizes.
     clock.mockImplementation(() => start);
     expect(await kept('preview')).toBe('private, max-age=300');
     expect(await kept('preview')).toBe('private, max-age=300');

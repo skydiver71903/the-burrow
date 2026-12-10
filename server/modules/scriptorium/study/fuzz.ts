@@ -7,7 +7,7 @@
  * and 5% of the part beyond 20. The one random number per answer picks a day inside the band.
  *
  * Anki seeds that number from the card's id plus its review count. Its Rust random generator cannot
- * be matched byte for byte, so the Burrow seeds its own deterministic hash from the same two parts
+ * be matched byte for byte, so the Déise seeds its own deterministic hash from the same two parts
  * (`fuzzFactor`). The same card at the same review count always gets the same number, which is what
  * lets the button times shown before an answer equal the schedule the answer then writes.
  *

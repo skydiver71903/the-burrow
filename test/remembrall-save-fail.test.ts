@@ -1,6 +1,6 @@
 // An answer that does not save on the new Remembrall (P8a, ISC-34): the screen says it
 // was not saved, keeps the same card on its back, and offers Try again. Try again sends the same
-// answer id (ISC-125), so an answer that did reach the Burrow, and only lost its reply, is still one
+// answer id (ISC-125), so an answer that did reach the Déise, and only lost its reply, is still one
 // answer. The real screen in the hook harness against the real app; card text is invented.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { MAYA } from './fixtures/remembrall-routes.ts';
@@ -38,7 +38,7 @@ describe('ISC-34 · a failed save keeps the card and offers to try again', () =>
       const html = s.html();
       expect(s.view().props.view.card.id).toBe(card);
       expect(s.view().props.side).toBe('back');
-      expect(textOf(html)).toContain('Not saved: your answer did not reach the Burrow. Try again');
+      expect(textOf(html)).toContain('Not saved: your answer did not reach the Déise. Try again');
       expect(textOf(html)).toContain('Front 1 Back 1');
       expect(controlsOf(html)).toContain('button:Try again');
       expect(html).toContain('role="alert"');

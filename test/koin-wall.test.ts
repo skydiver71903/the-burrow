@@ -1,4 +1,4 @@
-// Burrow Koin on the kitchen wall, the server's half (run ISA wall-kit
+// Déise Koin on the kitchen wall, the server's half (run ISA wall-kit
 // F9, release G3: ISC-79, ISC-87, ISC-88, ISC-136, ISC-137, ISC-152). Every task, item
 // and reason here is made up.
 import { afterEach, describe, expect, test } from 'bun:test';

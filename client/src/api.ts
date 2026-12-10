@@ -1542,14 +1542,14 @@ export type TaskItem = {
   done: boolean; state: 'done' | 'sent_back' | 'to_do';
   steps: { id: string; name: string; done: boolean }[]; note: string | null;
   habit: boolean; streak: number | null; your_turn: boolean; repeat: string;
-  /** What a tick pays her now in whole Burrow Koin (wall beats F9, ISC-121); null when it pays nothing or she does not earn. Her own list only, never the board. */
+  /** What a tick pays her now in whole Déise Koin (wall beats F9, ISC-121); null when it pays nothing or she does not earn. Her own list only, never the board. */
   pays?: number | null;
   /** A habit another module keeps (the Remembrall task): it ticks itself, and tapping it opens this page. */
   href?: string;
 };
 export type TasksToday = { day: string; current_part: TaskPart; user_id: string; read_aloud: boolean; items: TaskItem[] };
 /**
- * A child's Burrow Koin on the wall's board (run ISA wall-kit F9, ISC-79, ISC-80, ISC-88, ISC-152):
+ * A child's Déise Koin on the wall's board (run ISA wall-kit F9, ISC-79, ISC-80, ISC-88, ISC-152):
  * her balance (below zero when she owes), what her open requests hold, and her newest row only when it is an earn.
  */
 export type TasksKoinBoard = { balance: number; waiting: number; newest: { seq: number; kind: 'earn'; amount: number } | null };
@@ -2193,7 +2193,7 @@ export type PensieveSlide = { year: number; ago: string; people: string[]; place
  */
 export type WallPerson = { id: string; name: string; names: string[]; face: string | null };
 /**
- * The Daily Burrow's settings (F5, ISC-49, ISC-113, ISC-154): the night hours as HH:MM in the house's zone,
+ * The Daily Déise's settings (F5, ISC-49, ISC-113, ISC-154): the night hours as HH:MM in the house's zone,
  * and which of today's slides move, each with its wall-only motion route.
  */
 export type PensieveFront = { rest: { from: string; to: string }; live: { src: string; motion: string; slide?: PensieveSlide }[] };
@@ -3022,7 +3022,7 @@ export const api = {
     call<PensieveDay>(`/api/m/pensieve/today/${encodeURIComponent(String(year))}`, { signal }),
   pensievePerson: (id: string, signal?: AbortSignal) =>
     call<PensievePersonPhotos>(`/api/m/pensieve/person/${encodeURIComponent(id)}`, { signal }),
-  /** The Keeper's side: which Burrow person each named face is. Admin only on the server. */
+  /** The Keeper's side: which Déise person each named face is. Admin only on the server. */
   pensieveMapping: () => call<PensieveMapping>('/api/m/pensieve/mapping'),
   pensieveSetMapping: (personId: string, userId: string | null) =>
     call<{ ok: true }>(`/api/m/pensieve/mapping/${encodeURIComponent(personId)}`, {

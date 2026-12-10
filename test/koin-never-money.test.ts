@@ -1,7 +1,7 @@
-// Burrow Koin never touches a wallet, a key, a token or money (run ISA
+// Déise Koin never touches a wallet, a key, a token or money (run ISA
 // wall-kit F9: ISC-90, and the lane's outcome): no Koin file
 // reaches the network, names a chain or a payment service, or imports anything
-// but the Burrow's own code.
+// but the Déise's own code.
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';

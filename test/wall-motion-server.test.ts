@@ -2,8 +2,8 @@
  * The moving half of a Live Photo on the server (run ISA
  * wall-kit F5, lane F, release Fb): server/modules/pensieve/motion.ts.
  *
- * ISC-162: for a slide in today's set that is a Live Photo, the Burrow makes one
- * silent H.264 MP4 in the background, once, and keeps it; the Daily Burrow's
+ * ISC-162: for a slide in today's set that is a Live Photo, the Déise makes one
+ * silent H.264 MP4 in the background, once, and keeps it; the Daily Déise's
  * `front.live` names exactly the slides whose clip is ready. ISC-113 / ISC-51:
  * the clip is a GET under the panel, only to the wall's own networks, only for
  * today's slides, never through the public door; everything else is the 404 it
@@ -594,7 +594,7 @@ describe('ISC-113 and ISC-51: the motion read', () => {
   });
 });
 
-describe('Daily Burrow Live-Photo pool and pre-warm (ISC-1, ISC-2, ISC-3, ISC-4, ISC-8)', () => {
+describe('Daily Déise Live-Photo pool and pre-warm (ISC-1, ISC-2, ISC-3, ISC-4, ISC-8)', () => {
   async function customHouse(assets: FakeAsset[], opts: { autoSync?: boolean } = {}) {
     const fake = fakeImmich({ key: KEY, assets });
     cleanups.push(fake.stop);

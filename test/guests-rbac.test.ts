@@ -34,9 +34,9 @@ const MEMBER_NAV = [
 
 const EVERYDAY_SEASON = { name: 'base', theme: 'base' };
 const BRANDING = {
-  houseName: 'The Burrow',
-  dailyTitle: 'The Daily Burrow',
-  coinName: 'Burrow Koin',
+  houseName: 'The Déise',
+  dailyTitle: 'The Daily Déise',
+  coinName: 'Déise Koin',
 };
 
 const MEMBER_WIDGETS = {

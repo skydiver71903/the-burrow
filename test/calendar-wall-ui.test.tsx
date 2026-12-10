@@ -148,7 +148,7 @@ describe('the screens', () => {
     expect(html).toContain('Change or remove one added here');
     // Restated for H3 (2026-11-22): the new event's card wears the faces its title names, and an empty title
     // the whole family's mark, as the approved mockup's event card does (`evFaces`). That mark is the kit's own
-    // file, served by the Burrow; with no face chosen there is still no photo, and nothing from anywhere else.
+    // file, served by the Déise; with no face chosen there is still no photo, and nothing from anywhere else.
     expect([...html.matchAll(/<img\b[^>]*\bsrc="([^"]*)"/g)].map((m) => m[1])).toEqual(['/wall/kit/family.svg']);
   });
 
@@ -311,9 +311,9 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     }
   });
 
-  test('a refusal with no answer (a 4xx) still says nothing changed: the Burrow said no before writing', () => {
-    expect(failureOf({ status: 404, message: 'no such panel route' })).toEqual({ words: 'The wall could not reach the Burrow. Nothing changed.' });
-    expect(failureOf({ status: 400, message: 'pick a day' })).toEqual({ words: 'The wall could not reach the Burrow. Nothing changed.' });
+  test('a refusal with no answer (a 4xx) still says nothing changed: the Déise said no before writing', () => {
+    expect(failureOf({ status: 404, message: 'no such panel route' })).toEqual({ words: 'The wall could not reach the Déise. Nothing changed.' });
+    expect(failureOf({ status: 400, message: 'pick a day' })).toEqual({ words: 'The wall could not reach the Déise. Nothing changed.' });
     expect(failureOf(new TypeError('offline'))).toEqual({ lost: true });
     expect(failureOf({ status: 500, message: 'x' })).toEqual({ lost: true });
   });

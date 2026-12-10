@@ -11,7 +11,7 @@ const TASK_KEYS = ['id', 'name', 'picture', 'parts', 'rule', 'anchor', 'mode', '
 const FILES = ['tasks/tasks.json', 'tasks/versions.json', 'tasks/ledger.json', 'tasks/pardons.json', 'tasks/people.json', 'tasks/state.json', 'tasks/list.md'];
 /**
  * Every Tasks file is read inside one read transaction, so the nightly export (a separate
- * process) never writes a Burrow Koin row that names a tick its own history file lacks.
+ * process) never writes a Déise Koin row that names a tick its own history file lacks.
  */
 export function exportTasks(db: DB, text = new TextNormalization()): ExportFile[] {
   return db.transaction(() => exportTasksAtOnce(db, text))();
@@ -56,7 +56,7 @@ function exportTasksAtOnce(db: DB, text: TextNormalization): ExportFile[] {
   // Zone Mode's sessions, roll calls, moments and settings (Phase 48): present once used.
   const zone = exportZone(db, name);
   if (zone) files.push(zone);
-  // Burrow Koin (wall beats F9): present once anything Koin exists. No balance is written in list.md.
+  // Déise Koin (wall beats F9): present once anything Koin exists. No balance is written in list.md.
   const koin = exportKoin(db, name);
   if (koin) files.push(koin);
   files.push({ path: 'tasks/list.md', content: '# Tasks\n\nThe JSON files hold the complete dated record, including corrections. PINs and wall logins are deliberately absent.\n\n' + rows.map(t => `- ${text.line(t.name, `tasks:${t.id}:name`)} · ${ruleWords(t.rule)} · ${t.who.map(id=>people.get(id)??`Former family member (${id})`).join(', ') || 'unassigned'}${t.archived_at ? ' · archived' : ''}\n`).join('') });
@@ -71,15 +71,15 @@ export function restoreTasks(db: DB, files: readonly ExportFile[], people: Resto
   const zoneFile = files.find(f => f.path === ZONE_EXPORT_PATH);
   if (zoneFile && typeof zoneFile.content !== 'string')
     throw new Error(`${ZONE_EXPORT_PATH}: not a plain file`);
-  // Burrow Koin's file is optional too: exports from before it, or from a house that never used it, have none.
+  // Déise Koin's file is optional too: exports from before it, or from a house that never used it, have none.
   const koinFile = files.find(f => f.path === KOIN_EXPORT_PATH);
   if (koinFile && typeof koinFile.content !== 'string')
     throw new Error(`${KOIN_EXPORT_PATH}: not a plain file`);
   if (files.length !== FILES.length + (zoneFile ? 1 : 0) + (koinFile ? 1 : 0) || FILES.some(p => !files.some(f => f.path === p && typeof f.content === 'string')) || new Set(files.map(f => f.path)).size !== files.length)
     throw new Error('tasks/: incomplete or unknown export files');
-  // A Burrow Koin row is never deleted, so a restore starts from a Burrow that holds none.
+  // A Déise Koin row is never deleted, so a restore starts from a Burrow that holds none.
   if (anyKoin(db))
-    throw new Error('tasks/: this Burrow already holds Burrow Koin rows, which are kept forever; restore into an empty Burrow');
+    throw new Error('tasks/: this Déise already holds Déise Koin rows, which are kept forever; restore into an empty Déise');
   const read = (path: string) => jsonRows(files.find(f => f.path === `tasks/${path}.json`)!.content!, `tasks/${path}.json must hold rows`);
   const fail = (path: string): never => { throw new Error(`tasks/${path}.json: malformed row`); };
   const user = (value: unknown, path: string): string => { const id = people.byName(value); if (!id)

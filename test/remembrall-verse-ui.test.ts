@@ -273,7 +273,7 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
         overflow: 0,
         rung: 'read',
         answerTargets: [
-          { label: 'Back to the Burrow', width: 44, height: 44 },
+          { label: 'Back to the Déise', width: 44, height: 44 },
           { label: 'Ready', width: 300, height: 45 },
         ],
         otherTargets: [{ label: '⋯ More', width: 80, height: 36 }],
@@ -334,7 +334,7 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
         smallText: [...read.smallText, { where: 'grades>span', px: 9 }],
         smallestFontPx: 9,
         answerTargets: [
-          { label: 'Back to the Burrow', width: 44, height: 44 },
+          { label: 'Back to the Déise', width: 44, height: 44 },
           ...['Again', 'Hard', 'Good', 'Easy'].map((label) => ({
             label,
             width: 70,
@@ -353,7 +353,7 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
       overflow: 0,
       rung: 'read',
       answerTargets: [
-        { label: 'Back to the Burrow', width: 44, height: 44 },
+        { label: 'Back to the Déise', width: 44, height: 44 },
         { label: 'Ready', width: 300, height: 45 },
       ],
       otherTargets: [],

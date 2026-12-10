@@ -589,7 +589,7 @@ describe('impersonation routes and payloads', () => {
     );
     expect(adminTarget.status).toBe(403);
     expect((await json<{ message: string }>(adminTarget)).message).toBe(
-      'you can only see the Burrow as a member or a guest',
+      'you can only see the Déise as a member or a guest',
     );
 
     app.db
@@ -794,7 +794,7 @@ describe('impersonation client', () => {
 
     expect(html.length, 'banner render corpus is non-empty').toBeGreaterThan(0);
     expect(html).toContain('role="status"');
-    expect(html).toContain('You&#x27;re seeing the Burrow as');
+    expect(html).toContain('You&#x27;re seeing the Déise as');
     expect(html).toContain('<b>Nora</b>');
     expect(html).toContain('Back to yourself');
     expect(html).toMatch(/<button[^>]*type="button"/);
@@ -869,7 +869,7 @@ describe('impersonation client', () => {
     );
     expect(enabledNonAdminButton.length, 'enabled non-admin button corpus is non-empty').toBeGreaterThan(0);
     expect(enabledNonAdminButton).toContain('onClick={() => void seeBurrowAs(editingPerson)}');
-    expect(enabledNonAdminButton).toContain('See the Burrow as {editingPerson.name}');
+    expect(enabledNonAdminButton).toContain('See the Déise as {editingPerson.name}');
     expect(enabledNonAdminButton).toContain('style={{ minHeight: 44 }}');
     expect(enabledNonAdminButton).toContain('disabled={pending}');
   });

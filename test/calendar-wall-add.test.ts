@@ -155,7 +155,7 @@ describe('nothing settled by a guess (ISC-68, ISC-117, ISC-141)', () => {
     const id = wallIdFor(keyOf(1));
     h.google.events.set(id, { id, summary: 'Pancake picnic', status: 'confirmed', updated: new Date().toISOString(),
       start: { dateTime: `${picnic().day}T09:00:00-06:00` }, end: { dateTime: `${picnic().day}T10:30:00-06:00` },
-      source: { title: 'The Burrow wall', url: `https://burrow.invalid/wall/${id}` }, creator: { email: WALL_ACCOUNT } });
+      source: { title: 'The Déise wall', url: `https://burrow.invalid/wall/${id}` }, creator: { email: WALL_ACCOUNT } });
     const again = await (await h.add(picnic(), { session: h.pin('Nora') })).json();
     expect(again).toMatchObject({ state: 'saved', event: { title: 'Pancake picnic' } });
     expect(h.google.inserts()).toHaveLength(1);
@@ -339,7 +339,7 @@ describe('settling a save whose answer was lost (ISC-141)', () => {
     h.google.events.set(id, { id, summary: 'Pancake picnic', status: 'confirmed', updated: new Date().toISOString(),
       // The next real day (an all-day end is exclusive), on every day of the year: never "-32" on the 31st.
       start: { date: picnic().day }, end: { date: new Date(Date.parse(`${picnic().day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10) },
-      source: { title: 'The Burrow wall', url: `https://burrow.invalid/wall/${id}` } });
+      source: { title: 'The Déise wall', url: `https://burrow.invalid/wall/${id}` } });
     await settleDue(h.app.db, Date.now());
     expect(rows(h)[0]!.state).toBe('saved');
     expect(audited(h)).toEqual(['{"via":"clock","outcome":"abandoned"}', '{"via":"clock","outcome":"recovered"}']);
@@ -369,7 +369,7 @@ describe('settling a save whose answer was lost (ISC-141)', () => {
     const h = ready();
     const id = await lostAdd(h);
     h.google.events.set(id, { id, summary: 'Pancake picnic', status: 'confirmed', start: { date: '2030-01-01' }, end: { date: '2030-01-02' },
-      source: { title: 'The Burrow wall', url: `https://burrow.invalid/wall/${id}` } });
+      source: { title: 'The Déise wall', url: `https://burrow.invalid/wall/${id}` } });
     await Promise.all([settleOne(h.app.db, id), settleOne(h.app.db, id), settleOne(h.app.db, id)]);
     expect(audited(h)).toEqual(['{"via":"clock","outcome":"saved"}']);
     expect(rows(h)[0]!.state).toBe('saved');
@@ -488,7 +488,7 @@ describe('the independent review of H1 (calendar-h1-review.md)', () => {
     h.google.events.set(id, {
       id, summary: 'Pancake picnic', status: 'confirmed', updated: new Date().toISOString(),
       start: { dateTime: '2026-11-25T23:00:00-06:00' }, end: { dateTime: '2026-11-25T23:30:00-06:00' },
-      source: { title: 'The Burrow wall', url: `https://burrow.invalid/wall/${id}` }, creator: { email: WALL_ACCOUNT },
+      source: { title: 'The Déise wall', url: `https://burrow.invalid/wall/${id}` }, creator: { email: WALL_ACCOUNT },
     });
     setSystemTime(new Date(beforeMidnight + 120_000)); // 00:01 on 2026-11-26
     const retry = await h.add(latePicnic, { session: h.pin('Nora') });
@@ -513,7 +513,7 @@ describe('the independent review of H1 (calendar-h1-review.md)', () => {
     h.google.events.set(eleventh, {
       id: eleventh, summary: 'Eleventh picnic', status: 'confirmed', updated: new Date().toISOString(),
       start: { dateTime: `${picnic().day}T09:00:00-06:00` }, end: { dateTime: `${picnic().day}T10:30:00-06:00` },
-      source: { title: 'The Burrow wall', url: `https://burrow.invalid/wall/${eleventh}` }, creator: { email: WALL_ACCOUNT },
+      source: { title: 'The Déise wall', url: `https://burrow.invalid/wall/${eleventh}` }, creator: { email: WALL_ACCOUNT },
     });
 
     await settleDue(h.app.db, Date.now());

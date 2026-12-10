@@ -1,6 +1,6 @@
 /**
  * Zone Mode (Phase 48): the house. A fake Home Assistant behind the real
- * client records every request; the Burrow must send one script call per
+ * client records every request; the Déise must send one script call per
  * moment and nothing else, name the right girls, and survive a dead house
  * without letting a byte of it reach anyone.
  */

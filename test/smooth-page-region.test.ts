@@ -220,7 +220,7 @@ describe('earlier copy line (ISC-36)', () => {
     expect(r.failed.role).toBe('status');
     expect(r.failed.className).toBe('earlier-copy');
     expect(r.failed.text).toMatch(/can't be reached right now\. This is an earlier copy from \d{1,2}:\d{2}/);
-    expect(r.slow.text).toMatch(/Still checking with the Burrow\. This is an earlier copy from \d{1,2}:\d{2}/);
+    expect(r.slow.text).toMatch(/Still checking with the Déise\. This is an earlier copy from \d{1,2}:\d{2}/);
     for (const text of [r.failed.text, r.slow.text]) {
       expect(text).not.toMatch(/…$|\.\.\.$|^Loading/);   // never read as a waiting line
     }

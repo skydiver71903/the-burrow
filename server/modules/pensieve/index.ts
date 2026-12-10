@@ -1,5 +1,5 @@
 /**
- * PENSIEVE — the family's photos, in the house, in the Burrow.
+ * PENSIEVE — the family's photos, in the house, in the Déise.
  *
  * Machine id `pensieve`. A read-only window onto the family photo library in
  * the house Immich: today's memories on the home row and
@@ -8,7 +8,7 @@
  *
  * THE SHAPE OF THIS MODULE, against the house rule that shared content
  * carries per-person interaction: the shared content is Immich's and stays
- * there. The Burrow owns one thing, who is who (`pensieve_people`), and that
+ * there. The Déise owns one thing, who is who (`pensieve_people`), and that
  * is the only thing it exports. Removing this module loses no photo.
  *
  * The key lives only in the server's environment (`deploy/pensieve-key.sh`);

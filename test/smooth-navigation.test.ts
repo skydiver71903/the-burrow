@@ -797,7 +797,7 @@ describe('no dead back', () => {
     expect(renders).toEqual(['/']);
   });
 
-  test('a tab opened straight onto a door: after a reload with an opened thing, Back leaves the Burrow', async () => {
+  test('a tab opened straight onto a door: after a reload with an opened thing, Back leaves the Déise', async () => {
     startAt('/owlery');
     const letter = mountOpened('owlery:letter');
     letter.open('letter-1');
@@ -822,7 +822,7 @@ describe('no dead back', () => {
     await tab.travel(-1);                          // to the forgotten letter: its door's list shows
     expect(tab.url.pathname).toBe('/owlery');
     expect(renders).toEqual(['/owlery']);
-    expect(tab.at).toBe(0);                        // walked onto the list entry: the next Back leaves the Burrow
+    expect(tab.at).toBe(0);                        // walked onto the list entry: the next Back leaves the Déise
     expect(state().opened).toBeUndefined();
   });
 
@@ -876,7 +876,7 @@ describe('no dead back', () => {
     expect(tab.writes.at(-1)).toMatchObject({ kind: 'replace', url: '/' });
   });
 
-  test('a skip toward an entry of another document is a Back that leaves the Burrow: nothing is replaced', async () => {
+  test('a skip toward an entry of another document is a Back that leaves the Déise: nothing is replaced', async () => {
     startAt('/owlery');
     go('/owlery?to=a'); replaceAddress('/owlery');
     renders = [];

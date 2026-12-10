@@ -146,7 +146,7 @@ function markTarget(ctx: Ctx, b: Record<string, unknown>, allowPast = false) {
   const occurrence=occurrenceVersion(ctx.db,current,user,day,allowPast),task=occurrence?.task,part=b.part??'anytime';
   if (!task)
     throw badRequest('that task is not on their list that day');
-  // A send-back also reaches a part that was paid Burrow Koin under an earlier shape of
+  // A send-back also reaches a part that was paid Déise Koin under an earlier shape of
   // the task, so that earn can always be taken back (ISC-149).
   const paidPart = allowPast && typeof part === 'string' && paidNet(ctx.db, task.id, user, day, part as Part) > 0;
   if (!(taskParts(task).includes(part as Part) || paidPart) || !dueFor(ctx.db, task, user, day))
@@ -167,7 +167,7 @@ function mark(ctx: Ctx, b: Record<string, unknown>, kind: 'mark' | 'step' | 'sen
   if (b.note !== undefined && (typeof b.note !== 'string' || b.note.length > 240))
     throw badRequest('keep the note under 240 characters');
   const event = Number(ctx.db.query('INSERT INTO tasks_events(task_id,version_seq,user_id,day,part,kind,step_id,done,note,by_person,actor,at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(task.id,version_seq, user, day, part, kind, typeof b.step_id === 'string' ? b.step_id : null, kind === 'send_back' ? 0 : Number(b.done), kind === 'send_back' && typeof b.note === 'string' ? b.note : null, by, actorRef(ctx.actor), now()).lastInsertRowid);
-  // Burrow Koin rides the tick, in the same transaction (ISC-77): earned once, taken back exactly.
+  // Déise Koin rides the tick, in the same transaction (ISC-77): earned once, taken back exactly.
   settleKoin(ctx.db, { task, user, day, part, eventSeq: event, by, actor: actorRef(ctx.actor), via: koinVia(ctx) });
   return { user, task_id: task.id, ...todayPayload(ctx.db, user) };
 }
@@ -206,7 +206,7 @@ async function zoneDoneAnswer(db: DB, result: ZoneGirlOpen): Promise<ZoneControl
 const routes: BurrowModule['routes'] = [
   { method: 'GET', path: '/today', scope: 'tasks:read', handler: ctx => todayPayload(ctx.db, viewer(ctx, ctx.url.searchParams.get('user'))) },
   { method: 'GET', path: '/keeper', scope: 'tasks:read', admin: true, handler: keeperPayload },
-  // Her own Burrow Koin page (ISC-87): herself, or a parent asking for her; behind her PIN at the wall the proxy pins it to her list.
+  // Her own Déise Koin page (ISC-87): herself, or a parent asking for her; behind her PIN at the wall the proxy pins it to her list.
   { method: 'GET', path: '/koin', scope: 'tasks:read', handler: ctx => {
       const before = ctx.url.searchParams.get('before');
       if (before !== null && !/^[1-9][0-9]{0,15}$/.test(before)) throw badRequest('before is a row number');
@@ -334,7 +334,7 @@ const routes: BurrowModule['routes'] = [
       return taskAudio(ctx.db, task.id,user);
     } },
 ];
-// Each list carries her Burrow Koin for the home board (koin-wall.ts): her balance and her newest row only when it is an earn.
+// Each list carries her Déise Koin for the home board (koin-wall.ts): her balance and her newest row only when it is an earn.
 function board(db: DB, at = Date.now()) { const day = dayOf(at); return { day, current_part: currentPart(at), lists: namePeople(db, family(db), null).filter(p => p.role === 'member').map(({ id, name, glyph }) => ({ id, name, glyph, items: listFor(db, id, day, at, true), koin: koinBoardOf(db, id) })) }; }
 async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (ctx.method === 'GET' && ctx.subPath === '/today')
@@ -383,7 +383,7 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     audit(ctx.db, wall.actor, 'tasks.zone.done', result.ok ? result.session_id : null, zoneDoneMeta(caller, girl, result));
     return json(await zoneDoneAnswer(ctx.db, result));
   }
-  // Burrow Koin's shop behind her PIN (release G4). Asking is the one wall write: it answers only the
+  // Déise Koin's shop behind her PIN (release G4). Asking is the one wall write: it answers only the
   // wall's own networks (BURROW_WALL_NETS, refused while unset; app.ts has already refused the public
   // door), and only her own PIN asks, never a parent's PIN opening her list.
   if (ctx.subPath === '/koin/requests' && ctx.method === 'POST') {
@@ -451,9 +451,9 @@ export const tasks: BurrowModule = { id: 'tasks', title: 'To Do', nav: { label: 
   db.query("DELETE FROM module_grants WHERE module_id='chores'").run();
   seedTasks(db);
 } }, { name: 'tasks/002_zone_mode.sql', sql: readFileSync(join(import.meta.dir, 'zone-schema.sql'), 'utf8') }, { name: 'tasks/003_zone_lock.sql', sql: readFileSync(join(import.meta.dir, 'zone-lock-schema.sql'), 'utf8') },
-  // Burrow Koin (wall beats F9): the name held for it in server/modules/reserved-migrations.ts.
+  // Déise Koin (wall beats F9): the name held for it in server/modules/reserved-migrations.ts.
   { name: 'tasks/005_koin.sql', sql: readFileSync(join(import.meta.dir, 'koin-schema.sql'), 'utf8') }],
-  // Burrow Koin's phone routes are served beside these but are not in `routes`, the list the wall's
+  // Déise Koin's phone routes are served beside these but are not in `routes`, the list the wall's
   // proxy above searches, so none of them answers through /api/panel (koin-routes.ts, lock 1).
   routes: [...routes, ...koinRoutes], widget: ({ db, userId, today }) => {
     const base = todayPayload(db, userId, today.getTime());

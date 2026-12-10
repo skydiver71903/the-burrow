@@ -50,7 +50,7 @@ const MADE_UP_NOTE = {
   updated_at: '2026-11-22T22:00:00.000Z',
   rev: 3,
 };
-/** Made-up task boards for Burrow Koin on the wall (lane G): none, nobody switched on to earn, and four kids earning, one owing. */
+/** Made-up task boards for Déise Koin on the wall (lane G): none, nobody switched on to earn, and four kids earning, one owing. */
 const KOIN_GIRLS = ['Cora', 'Dell', 'Etta', 'Faye', 'Gwen', 'Hope'];
 const koinBoard = (koin: (index: number) => TasksBoard['lists'][number]['koin']): TasksBoard => ({
   day: DAY, current_part: 'afternoon',
@@ -178,7 +178,7 @@ describe('ISC-93 no carry over: a day with no dinner says nothing; yesterday\'s 
               // the wall's key set, `adds` on the block and every other event one the wall added (`added_by`);
               // its place is THE DAY's bar, never the Today card, so the Today card is the live card's.
               for (const wall of [false, true]) {
-              // Burrow Koin on the wall is joined too: no Tasks block, a board where nobody is switched on to earn,
+              // Déise Koin on the wall is joined too: no Tasks block, a board where nobody is switched on to earn,
               // and one where every girl earns, one of them owing; its places are the Tasks card's, under each
               // girl's name, never the Today card's, so the Today card is the live card's.
               for (const tasks of KOIN_BOARDS) {
@@ -376,7 +376,7 @@ describe('ISC-91: the parents\' Dinner page on a signed-in phone', () => {
   test('set: a refusal reads in words; before the first answer the page says it is reading', () => {
     expect(view({ problem: 'that day has gone by' })).toContain('<p class="dinner-problem" role="alert">that day has gone by</p>');
     expect(view({ page: null })).toContain('Reading the days ahead…');
-    expect(view({ page: null, problem: 'The Burrow did not answer. Try again.' })).not.toContain('Reading');
+    expect(view({ page: null, problem: 'The Déise did not answer. Try again.' })).not.toContain('Reading');
   });
 
   test('set: the small rules the page reads days and lines by', () => {

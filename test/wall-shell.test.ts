@@ -167,7 +167,7 @@ describe('ISC-198 layers: nothing inside a door paints above Pat or a done card'
   });
 
   test('layers: the hosted screens really reach above Pat, so the host is what keeps them under her', () => {
-    // The Burrow's own screens a door hosts are styled in client/src/*.css; the highest stacking number there.
+    // The Déise's own screens a door hosts are styled in client/src/*.css; the highest stacking number there.
     const sheets = readdirSync(join(ROOT, 'client/src')).filter((name) => name.endsWith('.css'));
     expect(sheets.length).toBeGreaterThan(10);
     const numbers = sheets.flatMap((name) => [...source(`client/src/${name}`).matchAll(/z-index:\s*(\d+)/g)].map((m) => Number(m[1])));

@@ -75,7 +75,7 @@ export function agentPerson(
  * operable through that person's own agent, with the same reach and no more.
  * Handlers that recorded "which Keeper decided this" were reading
  * `actor.user.id`, which meant they had to refuse an agent outright — a
- * Keeper could hide a margin note in the Burrow but could not ask her own
+ * Keeper could hide a margin note in the Déise but could not ask her own
  * agent to hide it. This answers the question the handlers were actually
  * asking, for both kinds of actor.
  *

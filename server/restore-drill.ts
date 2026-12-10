@@ -16,7 +16,7 @@ import { FAMILY_ONLY_MODULES, familyGrants, listGrants, setGrants, type Role } f
 import { fillParentWords, PERSON_WORDS_MARKER } from './lib/person-words.ts';
 
 /**
- * Rebuild The Burrow from nothing but its export, and prove the numbers match.
+ * Rebuild The Déise from nothing but its export, and prove the numbers match.
  *
  * The content comes back out of the MARKDOWN, not a machine sidecar — that is
  * the point of the durability claim. If the markdown were not sufficient to
@@ -46,7 +46,7 @@ export const NOT_IN_THE_EXPORT: Record<string, string> = {
   tasks_wall_sessions: 'secret short-lived wall sessions; never export or restore a login',
   tasks_pin_attempts: 'transient ten-second wrong-PIN wait state',
   anki_publication: 'transient retry cursor; boot enqueues a full reconcile from durable notes and deck_members',
-  music_recents: 'Transient last 30 Burrow-started plays per person, not a listening history.',
+  music_recents: 'Transient last 30 Déise-started plays per person, not a listening history.',
   music_last_room: 'Transient last destination; the durable home speaker survives restore.',
   music_play_records: 'Transient attribution of a currently playing house queue; stale after restart.',
   pensieve_sync:
@@ -409,7 +409,7 @@ const CARRIED_COLUMNS: Record<string, readonly string[]> = {
   tasks_pardons: ['task_id','user_id','day','by_person','at'],
   tasks_people: ['user_id','read_aloud'],
   tasks_meta: ['key','value'],
-  // Burrow Koin (wall beats Skylight F9): tasks/koin.json carries every column of the three tables, people by name.
+  // Déise Koin (wall beats Skylight F9): tasks/koin.json carries every column of the three tables, people by name.
   tasks_koin: ['seq','user_id','kind','amount','task_id','day','part','round','event_seq','item_id','item_name','request_key','decides','reason','by_person','actor','via','at'],
   tasks_koin_people: ['user_id','earns','set_by','set_at'],
   tasks_koin_items: ['id','name','picture','price','archived_at','created_at','updated_at'],

@@ -1,5 +1,5 @@
 /**
- * Burrow Koin on the kitchen wall (run ISA wall-kit F9, release
+ * Déise Koin on the kitchen wall (run ISA wall-kit F9, release
  * G3: ISC-79, ISC-80, ISC-87, ISC-88, ISC-136, ISC-137, ISC-152).
  *
  * Two reads, nothing written:
@@ -18,7 +18,7 @@ import { family } from './model.ts';
 import { earnsKoin } from './koin-pay.ts';
 import { balanceOf, type KoinKind } from './koin.ts';
 
-/** The board's Burrow Koin for one child: the shape of `TasksKoinBoard` in client/src/api.ts. */
+/** The board's Déise Koin for one child: the shape of `TasksKoinBoard` in client/src/api.ts. */
 export type KoinBoard = { balance: number; waiting: number; newest: { seq: number; kind: 'earn'; amount: number } | null };
 
 /** Her requests no parent has answered yet. */

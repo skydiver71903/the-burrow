@@ -47,7 +47,7 @@ type Blocks = WallPanel['blocks'];
  * whole block would blank the grocery count and THE HOUSE, so only the field
  * goes. The weather goes whole: its forecast is counted from `today`, and a
  * reading from another house day is hours old in any case (ISC-32).
- * Countdowns and Burrow Koin ride the calendar and tasks blocks, and the faces
+ * Countdowns and Déise Koin ride the calendar and tasks blocks, and the faces
  * and the front page the Pensieve block, all withheld whole above; the Week
  * page reads its own week.
  */

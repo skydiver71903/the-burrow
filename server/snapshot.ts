@@ -6,7 +6,7 @@ import { defaultDbPath } from './db.ts';
 import { hashFile } from './lib/file-hash.ts';
 
 /**
- * A consistent copy of The Burrow, taken while it is running.
+ * A consistent copy of The Déise, taken while it is running.
  *
  * `VACUUM INTO` is the only correct way to do this. Copying the file with `cp`
  * while the server holds it in WAL mode gives you a database missing every

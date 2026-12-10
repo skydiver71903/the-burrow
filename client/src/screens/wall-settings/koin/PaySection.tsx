@@ -1,5 +1,5 @@
 /**
- * The parents' wall settings, Burrow Koin: what each task and zone pays (run ISA wall-kit, ISC-76, ISC-121):
+ * The parents' wall settings, Déise Koin: what each task and zone pays (run ISA wall-kit, ISC-76, ISC-121):
  * lane G's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *

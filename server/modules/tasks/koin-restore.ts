@@ -1,9 +1,9 @@
 /**
- * Burrow Koin in the export (run ISA wall-kit F9: ISC-86, ISC-151).
+ * Déise Koin in the export (run ISA wall-kit F9: ISC-86, ISC-151).
  *
  * One optional file, `tasks/koin.json`, holding `{people, items, ledger}`. It
  * appears once anything Koin exists, the way `zone-mode.json` does, so an export
- * from before Burrow Koin, or from a house that never used it, restores as it
+ * from before Déise Koin, or from a house that never used it, restores as it
  * always did. People are written by name; an actor `user:<id>` is written
  * `person:<name>`, as `tasks/ledger.json` writes it. No balance is written
  * anywhere: it would be a stored number that could disagree with the rows.

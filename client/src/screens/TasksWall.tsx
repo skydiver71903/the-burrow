@@ -60,7 +60,7 @@ export function wallAtZoneStart(s:WallState&{parent:boolean}):'board'|'footer'|'
   if(s.zoneParent||!s.chosen)return 'board';
   return s.session&&s.parent?'footer':'close';
 }
-/** Her list's read at the wall, behind her PIN: her day, and when she earns Burrow Koin how many things in the shop she can get now. */
+/** Her list's read at the wall, behind her PIN: her day, and when she earns Déise Koin how many things in the shop she can get now. */
 export type WallListRead = TasksToday & { shop_can_get?: number };
 /** The shop's count her list's read carried, or null when it carried none (a tick's answer, a child who does not earn). */
 export function shopCanGet(list:TasksToday|null):number|null{const count=(list as WallListRead|null)?.shop_can_get;return typeof count==='number'&&Number.isInteger(count)&&count>=0?count:null;}
@@ -73,7 +73,7 @@ export function KoinTabs({tab,onTab}:{tab:OpenListTab;onTab:(tab:OpenListTab)=>v
 /** On the wall her open list never scrolls: whole rows a page, and a word button to the next page (ISC-2).
  *  A task whose open steps make it taller than her sheet is paged by its steps, its own row on every page of it. */
 const OPEN_LIST_FIT:FitSelectors={item:'.tasks-entry, .tasks-part',label:'.tasks-part',group:':scope > section',part:'.tasks-step'};
-export function OpenWallList({session,person,request,left,onClose,onEdit,onMarked,onZoneStart,paged=false,koin}:{session:WallSession;person:TaskPerson;request:TaskTransport;left:number;onClose:()=>void;onEdit:()=>void;onMarked?:()=>void;onZoneStart?:()=>void;paged?:boolean;/** Her Burrow Koin from the board, for her card at the wall. */koin?:TasksKoinBoard|null}) {
+export function OpenWallList({session,person,request,left,onClose,onEdit,onMarked,onZoneStart,paged=false,koin}:{session:WallSession;person:TaskPerson;request:TaskTransport;left:number;onClose:()=>void;onEdit:()=>void;onMarked?:()=>void;onZoneStart?:()=>void;paged?:boolean;/** Her Déise Koin from the board, for her card at the wall. */koin?:TasksKoinBoard|null}) {
   const sheet=useRef<HTMLDivElement>(null),[page,setPage]=useState(0),fit=useFitRows(sheet,OPEN_LIST_FIT,paged,page),shownPage=Math.min(page,fit.pages-1);
   const [today,setToday]=useState<TasksToday|null>(null),[problem,setProblem]=useState(''),[,rerender]=useState(0);
   // How many things in the shop she can get now, as her list's last read said (WallListRead); a tick's answer does not carry it.

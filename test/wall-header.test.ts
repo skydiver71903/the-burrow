@@ -1,7 +1,7 @@
 /**
  * The wall's header (run ISA burrow-wall-command-center, F1: ISC-27, ISC-92):
  * the house's own date and time whatever zone the device is in, and a plain
- * line when the Burrow has not answered for five minutes.
+ * line when the Déise has not answered for five minutes.
  */
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';

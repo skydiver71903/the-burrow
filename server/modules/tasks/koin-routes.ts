@@ -42,7 +42,7 @@ function koinReader(ctx: Ctx): string {
 /** A household member, read live: only the kids have Koin (never a parent or a guest). */
 function girl(db: DB, id: unknown): string {
   const user = person(db, id), live = getUser(db, user);
-  if (!live || live.disabled_at || live.role !== 'member') throw badRequest('only the kids earn Burrow Koin');
+  if (!live || live.disabled_at || live.role !== 'member') throw badRequest('only the kids earn Déise Koin');
   return user;
 }
 
@@ -221,7 +221,7 @@ export function refuseAgentKoinEdit(ctx: Ctx, b: Record<string, unknown>, old: T
   if (ctx.actor.kind !== 'agent') return;
   if ('worth' in b) throw forbidden('what a task pays is set by a parent signed in on a phone');
   if (old && paying(old) && shapeOf(old) !== shapeOf(next))
-    throw forbidden('a task that pays Burrow Koin is changed by a parent, not an agent');
+    throw forbidden('a task that pays Déise Koin is changed by a parent, not an agent');
 }
 
 /**
@@ -230,7 +230,7 @@ export function refuseAgentKoinEdit(ctx: Ctx, b: Record<string, unknown>, old: T
  * parent's PIN at the wall, still archive it (ISC-134). Called inside the archive's transaction.
  */
 export function refuseAgentKoinArchive(ctx: Ctx, task: Task): void {
-  if (ctx.actor.kind === 'agent' && paying(task)) throw forbidden('a task that pays Burrow Koin is archived by a parent, not an agent');
+  if (ctx.actor.kind === 'agent' && paying(task)) throw forbidden('a task that pays Déise Koin is archived by a parent, not an agent');
 }
 
 /** No agent token sets anyone's PIN (ISC-147). */

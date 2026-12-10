@@ -131,7 +131,7 @@ export function createTaskSpeaker(request: TaskTransport, audio: (path:string,si
     await play();
   }};
 }
-/** What a tick of this item pays her now in whole Burrow Koin, or null (wall beats F9, ISC-121). Her own list carries
+/** What a tick of this item pays her now in whole Déise Koin, or null (wall beats F9, ISC-121). Her own list carries
  *  `pays`; the login-free board does not. Read here, beside the type, until the shared item type names the field. */
 export function taskPays(item: TaskItem): number | null {
   const pays = (item as TaskItem & { pays?: unknown }).pays;

@@ -162,7 +162,7 @@ export function editedTask(db: DB, b: Record<string, unknown>, old?: Task): Task
   const habit = b.habit === undefined ? old?.habit ?? false : b.habit;
   if (typeof habit !== 'boolean' || (habit && rule.freq === 'once'))
     throw badRequest('a habit needs a repeating schedule');
-  // What a task pays is whole Burrow Koin, 0 to 500 (ISC-76). An older fraction already stored is kept as
+  // What a task pays is whole Déise Koin, 0 to 500 (ISC-76). An older fraction already stored is kept as
   // it is until a parent sets it again; it pays nothing meanwhile (koin-pay.ts).
   if (b.worth !== undefined && b.worth !== null && !validPay(b.worth))
     throw badRequest('what a task pays is a whole number of Koin from 0 to 500');
@@ -285,7 +285,7 @@ function providedItems(db: DB, user: string, day: string, at: number, board: boo
 }
 export function listFor(db: DB, user: string, day = todayKey(), at = Date.now(), board = false) {
   const current = currentPart(at);
-  // Her own list says what each row pays her in whole Burrow Koin (ISC-121), from the same question the
+  // Her own list says what each row pays her in whole Déise Koin (ISC-121), from the same question the
   // tick asks (`partsKoin`), so it never promises pay the tick will not give: an open row, what ticking
   // it pays; a done row, what its tick paid; null for nothing. The login-free board carries no pay.
   return [...tasksIn(db).flatMap(task => {

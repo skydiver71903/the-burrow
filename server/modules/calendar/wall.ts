@@ -12,7 +12,7 @@
  *     with `location` left out because no cell prints one;
  *   - feeds, `synced_at`, `stale` and `work_label` are built exactly as the
  *     Today block builds them, for the same viewer the wall is (`''`);
- *   - only days the Burrow mirrors are asked of the database: the month's grid
+ *   - only days the Déise mirrors are asked of the database: the month's grid
  *     is cut to the sync window (30 days back, 60 forward), and a month wholly
  *     outside it is answered with no events at all.
  *

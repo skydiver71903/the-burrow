@@ -12,7 +12,7 @@ import { CountdownLine } from '../countdowns/CountdownLine.tsx';
  * ISC-18). A ring is a button: it opens her list behind her PIN (ISC-21).
  * No hooks here, so the card renders the same on the server and in a test.
  *
- * Two places wait on it (places.ts): each child's Burrow Koin under her name
+ * Two places wait on it (places.ts): each child's Déise Koin under her name
  * (lane G, laid out for up to two rows of three), and the nearest countdown in
  * place of the foot's "Tap your name" line (lane D4). While their lanes are
  * off neither is drawn and the card is as it was. With lane G on, the balances

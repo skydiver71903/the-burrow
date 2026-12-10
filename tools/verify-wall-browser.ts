@@ -460,7 +460,7 @@ async function main() {
       cdp.assertClean('timer-start-sheet');
       console.log('✓ TIMER start sheet & running timer pill/card verified at 1920×1080');
 
-      // 6. The Daily Burrow front page (5 quiet minutes on the home board during daytime hours)
+      // 6. The Daily Déise front page (5 quiet minutes on the home board during daytime hours)
       const { identifier } = await cdp.send<{ identifier: string }>('Page.addScriptToEvaluateOnNewDocument', {
         source: `(() => {
           const RealDate = Date;
@@ -548,7 +548,7 @@ async function main() {
       if (evidenceDir) {
         await cdp.screenshot(join(evidenceDir, 'daily-burrow-1920x1080.png'));
       }
-      console.log('✓ The Daily Burrow front page verified at 1920×1080');
+      console.log('✓ The Daily Déise front page verified at 1920×1080');
 
       // 7. Mobile portal `/` at 390x844
       await cdp.setViewport(390, 844, true);

@@ -12,7 +12,7 @@
  *
  *   - Only for a photo in today's wall slides (`slidesView`), the photos the
  *     wall already shows. Asking the panel is what starts the making: the
- *     Daily Burrow's `front.live` (`motionLive`) lists the slides whose clip is
+ *     Daily Déise's `front.live` (`motionLive`) lists the slides whose clip is
  *     ready and queues the rest. A panel read never waits for the library or
  *     for ffmpeg; one worker per database makes one clip at a time.
  *   - A photo with no moving half is remembered as still for the house day; a
@@ -66,7 +66,7 @@ export const READY: boolean = true;
 export const MIGRATIONS: Migration[] = [];
 
 const WALL_MOUNT = '/api/panel/m/pensieve';
-/** The largest moving half the Burrow will take in (measured: about 3 MB). */
+/** The largest moving half the Déise will take in (measured: about 3 MB). */
 export const MAX_INPUT_BYTES = 64 * 1024 * 1024;
 /** How long the library has to give the asset's info and the whole moving half. */
 export const FETCH_MS = 60_000;
@@ -239,7 +239,7 @@ function motionCandidates(db: DB): MotionCandidates {
 }
 
 /**
- * The Daily Burrow's `live`: today's Live Photo slides whose clip is ready, in
+ * The Daily Déise's `live`: today's Live Photo slides whose clip is ready, in
  * priority order. Queues the others and wakes the worker; never waits for it.
  */
 export function motionLive(db: DB): MotionLiveEntry[] {

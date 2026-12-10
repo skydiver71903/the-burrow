@@ -37,4 +37,4 @@ const server = Bun.serve({
   },
 });
 
-console.log(`The Burrow is open at http://${server.hostname}:${server.port}`);
+console.log(`The Déise is open at http://${server.hostname}:${server.port}`);

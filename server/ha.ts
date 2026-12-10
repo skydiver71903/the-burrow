@@ -476,7 +476,7 @@ export class HomeAssistantClient {
    * `script.<slug>` entity, only flat string variables with slug names. The
    * generic validator above stays closed to `variables`, so no Map spell or
    * control can reach a script's inputs through it. Momentary: the script runs
-   * in the house; the Burrow does not wait for it to finish.
+   * in the house; the Déise does not wait for it to finish.
    *
    * It does not take the per-entity cooldown of `reserveCommands`: its only
    * caller is Zone Mode's server-side clock, which sends one cue at a time

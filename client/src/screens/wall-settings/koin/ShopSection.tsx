@@ -1,5 +1,5 @@
 /**
- * The parents' wall settings, Burrow Koin: the shop's prizes, pictures and prices (run ISA wall-kit, ISC-81):
+ * The parents' wall settings, Déise Koin: the shop's prizes, pictures and prices (run ISA wall-kit, ISC-81):
  * lane G's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *

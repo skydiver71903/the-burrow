@@ -41,7 +41,7 @@ import {
  *   - on the live Burrow, there is no passing rehearsal record for the snapshot verified today, on
  *     this code (ISC-119);
  *   - a deck file is not the one the note-to-verse table pins (sha256);
- *   - the new store already holds rows, or the members list names someone the Burrow does not have;
+ *   - the new store already holds rows, or the members list names someone the Déise does not have;
  *   - a dormant October collection folder cannot be read (its hash is ISC-109's baseline).
  * Then it writes the deck files' pictures and recordings to the media folder (content-addressed, so
  * a failure afterwards leaves only unreferenced files the media sweep removes).
@@ -49,10 +49,10 @@ import {
  * Inside one BEGIN IMMEDIATE transaction, in this order (plan, "The switch"):
  *   1. the three study decks with their launch options (ISC-41, ISC-127);
  *   2. Family Verses from the Family Verses deck file through the table (ISC-47, 50, 128);
- *   3. every family verse the Burrow holds that the file lacks, as a verse waiting in Add a verse
+ *   3. every family verse the Déise holds that the file lacks, as a verse waiting in Add a verse
  *      with no cards (ISC-51); retired copies are skipped (ISC-105) and each reference is one entry
  *      (ISC-104);
- *   4. the Burrow-written question notes as meaning drafts waiting for a parent (ISC-91);
+ *   4. the Déise-written question notes as meaning drafts waiting for a parent (ISC-91);
  *   5. the Catechism from its deck file only (ISC-49, ISC-127);
  *   6. Recitation: the old deck's parts as plain cards in their order (ISC-52);
  *   7. the deck members exactly as Alex's list (ISC-129); no person numbers (ISC-103) and no
@@ -377,7 +377,7 @@ function resolveMembers(db: DB, members: MembersFile): Map<string, string[]> {
         const row = db
           .query<{ id: string; disabled_at: string | null }, [string]>('SELECT id, disabled_at FROM users WHERE username = ?')
           .get(u);
-        if (!row) throw new SwitchRefused('members', `${deck.name}: the Burrow has nobody called ${u}`);
+        if (!row) throw new SwitchRefused('members', `${deck.name}: the Déise has nobody called ${u}`);
         if (row.disabled_at) throw new SwitchRefused('members', `${deck.name}: ${u} is turned off`);
         return row.id;
       }),
@@ -429,8 +429,8 @@ export function runSwitch(db: DB, input: SwitchInput): SwitchResult {
   const members = resolveMembers(db, input.members);
   const familyOld = oldDeckId(db, 'family-verses');
   const recitationOld = oldDeckId(db, 'recitation');
-  if (!familyOld) throw new SwitchRefused('old_record', 'the Burrow has no Family Verses deck to bring in');
-  if (!recitationOld) throw new SwitchRefused('old_record', 'the Burrow has no Recitation deck to bring in');
+  if (!familyOld) throw new SwitchRefused('old_record', 'the Déise has no Family Verses deck to bring in');
+  if (!recitationOld) throw new SwitchRefused('old_record', 'the Déise has no Recitation deck to bring in');
   if (input.dormantFolders.length === 0) {
     throw new SwitchRefused('dormant', 'name the dormant October collection folders, so the switch can prove it left them alone (ISC-109)');
   }
@@ -516,7 +516,7 @@ export function runSwitch(db: DB, input: SwitchInput): SwitchResult {
     }
     step(3);
 
-    // 4. The Burrow-written question notes become meaning drafts waiting for a parent.
+    // 4. The Déise-written question notes become meaning drafts waiting for a parent.
     let drafts = 0;
     for (const n of old) {
       if (n.kind === 'verse') continue;

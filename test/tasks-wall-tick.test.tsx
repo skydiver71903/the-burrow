@@ -54,7 +54,7 @@ describe('the purse number: the server\'s balance, counted up only for her own f
   test('the card draws the balance the board sent, and never a number of its own', () => {
     const html = list(today(HALF), 4, 43);
     expect(html).toContain('<b class="twl-balance">43</b>');
-    expect(html).toContain('aria-label="Cora has 43 Burrow Koin to spend"');
+    expect(html).toContain('aria-label="Cora has 43 Déise Koin to spend"');
     expect(list(today(HALF), 4, -4)).toContain('<span class="twl-owes"><small>owes</small><b>4</b></span>');
   });
 });

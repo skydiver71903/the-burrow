@@ -1,4 +1,4 @@
--- Burrow Koin (run ISA wall-kit F9). A ledger in the Burrow's own database,
+-- Déise Koin (run ISA wall-kit F9). A ledger in the Déise's own database,
 -- never a token, a wallet or money. A girl's balance is SUM(amount) over her
 -- rows; no column anywhere holds a balance or a total that a row could
 -- disagree with. Every CHECK below is written so that a NULL can never make it

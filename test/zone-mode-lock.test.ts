@@ -6,7 +6,7 @@
  * lifts it; a newer session takes it over without an unlock in between; a
  * restart puts the house back in step with the newest session's lock only.
  * Home Assistant decides HOW the TV and the computers lock (cues `lock` and
- * `unlock`); the Burrow owns WHETHER the house is locked.
+ * `unlock`); the Déise owns WHETHER the house is locked.
  *
  * The lock is taken only while `BURROW_ZONE_MODE_LOCK` is on, so a house whose
  * script does not yet know the two cues is never sent them.

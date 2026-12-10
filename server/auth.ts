@@ -58,7 +58,7 @@ export const KEEPER_SCOPES: readonly string[] = [
   'grocery:keeper', // Groceries — no grown-up routes today; parity.
   'recipes:keeper', // Recipes — the family recipe book; no grown-up routes today; parity.
   'calendar:keeper', // The Calendar — pause, resume, sync a feed.
-  'tasks:keeper', // Tasks — the family lists and their parent controls; never Burrow Koin's gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone.
+  'tasks:keeper', // Tasks — the family lists and their parent controls; never Déise Koin's gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone.
   'map:keeper', // The Marauder's Map — the mapping and the spells.
   'music:keeper', // Music — each person's home speaker, set by a parent.
   'pensieve:keeper', // Pensieve — who is who in the photos, set by a parent.
@@ -444,7 +444,7 @@ function readCookie(req: Request, name: string): string | null {
     const [k, ...v] = part.trim().split('=');
     if (k === name) matches.push(v.join('='));
   }
-  if (matches.length > 1) console.warn('Duplicate Burrow session cookie refused.');
+  if (matches.length > 1) console.warn('Duplicate Déise session cookie refused.');
   const value = matches.length === 1 ? matches[0]! : null;
   reads.set(name, value);
   return value;

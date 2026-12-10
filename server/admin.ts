@@ -234,7 +234,7 @@ function auditWords(action: string, target: string | null): string {
   if (action.startsWith('owlery.')) return 'tended The Owlery';
   if (action.startsWith('ai.') || action.includes('illuminator')) return 'made an illustration';
   if (action.startsWith('admin.')) return "changed something at the Keeper's Desk";
-  return 'changed something in The Burrow';
+  return 'changed something in The Déise';
 }
 
 /** A merged feed with no raw audit metadata. */
@@ -406,8 +406,8 @@ function filteredAudit(db: DB, url: URL): AuditRow[] {
 
 function scopeOptions() {
   const labels = new Map<string, string>([
-    ['core:read', 'The Burrow (core) — read'],
-    ['core:write', 'The Burrow (core) — write'],
+    ['core:read', 'The Déise (core) — read'],
+    ['core:write', 'The Déise (core) — write'],
   ]);
   for (const module of MODULES) {
     labels.set(`${module.id}:read`, `${module.title} — read`);
@@ -427,7 +427,7 @@ function scopeOptions() {
   labels.set('weather:keeper', 'Weather · the wall\'s forecast (acts for a Keeper)');
   labels.set('clock:keeper', 'Clock · the wall\'s time (acts for a Keeper)');
   labels.set('pensieve:keeper', "Pensieve · who is who in the photos (acts for a Keeper)");
-  labels.set('tasks:keeper', "Tasks · keeper's desk (acts for a Keeper); never Burrow Koin's gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone");
+  labels.set('tasks:keeper', "Tasks · keeper's desk (acts for a Keeper); never Déise Koin's gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone");
   labels.set('map:keeper', "The Marauder's Map · keeper's desk (acts for a Keeper)");
   return mintableScopes().map((scope) => ({
     scope, label: labels.get(scope)!, family_only: FAMILY_ONLY_MODULES.has(scope.split(':')[0]),
@@ -636,10 +636,10 @@ export async function handleAdmin(
 
       const currentTarget = personOrThrow(db, impersonateRoute.userId!);
       if (currentTarget.role === 'admin') {
-        throw forbidden('you can only see the Burrow as a member or a guest');
+        throw forbidden('you can only see the Déise as a member or a guest');
       }
       if (currentTarget.disabled_at) {
-        throw badRequest('that person cannot use the Burrow right now');
+        throw badRequest('that person cannot use the Déise right now');
       }
 
       const changed = db

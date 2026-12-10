@@ -1,6 +1,6 @@
 /**
  * The wall's Tasks card (run ISA burrow-wall-command-center, F1: ISC-17 to ISC-21).
- * A ring counts exactly what the Burrow's tasks board counts for that child
+ * A ring counts exactly what the Déise's tasks board counts for that child
  * (every item on her list today, done or not), so the home board and the board
  * behind FAMILY never disagree.
  */

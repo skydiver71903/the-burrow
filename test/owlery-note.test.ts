@@ -425,7 +425,7 @@ describe('Clear, its Undo, and a parent\'s phone (ISC-55)', () => {
   });
 });
 
-describe('the note is durable: it exports and restores with the Burrow (ISC-57)', () => {
+describe('the note is durable: it exports and restores with the Déise (ISC-57)', () => {
   const sheetsAndLines = (db: DB) => ({
     sheets: db.query('SELECT * FROM owlery_note_sheets ORDER BY id').all(),
     strokes: db.query('SELECT * FROM owlery_note_strokes ORDER BY id').all(),

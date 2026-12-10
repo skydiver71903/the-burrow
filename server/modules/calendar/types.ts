@@ -157,7 +157,7 @@ export type WallCalendarMonth = {
   tz: string;
   /** Sunday before the 1st to Saturday after the last: the grid's days, inclusive. */
   grid: { from: string; to: string };
-  /** The days the Burrow mirrors (30 back, two years forward): no event outside them is served. */
+  /** The days the Déise mirrors (30 back, two years forward): no event outside them is served. */
   kept: { from: string; to: string };
   events: WallMonthEvent[];
   /** The Today block's own words for the work feed's person, e.g. 'Dad'. */

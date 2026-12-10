@@ -1,7 +1,7 @@
 /**
  * ZONE MODE (Phase 48): a timed whole-house zones sprint inside Tasks.
  *
- * The Burrow keeps the clock and the truth; Home Assistant runs the house.
+ * The Déise keeps the clock and the truth; Home Assistant runs the house.
  * Every moment is ONE call to the script named by `BURROW_ZONE_MODE_SCRIPT`
  * (`script.turn_on` with `{ cue, message, music }`), the dinner call's shape:
  * HA owns the speakers, Pat's voice, the light effect and the music.
@@ -44,7 +44,7 @@ export type ZoneRefusal = 'already_running' | 'not_running' | 'no_zones' | 'not_
  * The two house-lock cues (F6). They go through the same script call and the
  * same queue as the spoken cues, but carry no spoken line of their own, so they
  * are not settings lines: Home Assistant decides how the TV and the computers
- * lock; the Burrow decides whether the house is locked.
+ * lock; the Déise decides whether the house is locked.
  */
 export const ZONE_LOCK_CUES = ['lock', 'unlock'] as const;
 export type ZoneLockCue = typeof ZONE_LOCK_CUES[number];

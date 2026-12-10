@@ -1,5 +1,5 @@
 /**
- * The parents' wall settings, Burrow Koin: what the kids asked for, approved or refused (run ISA wall-kit, ISC-83, ISC-140):
+ * The parents' wall settings, Déise Koin: what the kids asked for, approved or refused (run ISA wall-kit, ISC-83, ISC-140):
  * lane G's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *

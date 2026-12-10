@@ -2,7 +2,7 @@
 # The wall's own Google key: let the kitchen wall add events to the family calendar
 # (F7, calendar write plan v3 sections 3 and 19).
 #
-# Run on the Burrow host, as root:   sudo bash ~/burrow/tools/calendar-write/wall-key.sh
+# Run on the Déise host, as root:   sudo bash ~/burrow/tools/calendar-write/wall-key.sh
 #
 # First mint the key on a workstation, by hand, signed in as the WALL's Google account:
 #   bun tools/calendar-auth.ts --wall --calendar <the family calendar id>

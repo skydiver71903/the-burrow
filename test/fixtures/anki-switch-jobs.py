@@ -1,4 +1,4 @@
-"""Finite native sidecar job adapter for the Burrow publication integration test."""
+"""Finite native sidecar job adapter for the Déise publication integration test."""
 import json
 import sys
 from pathlib import Path

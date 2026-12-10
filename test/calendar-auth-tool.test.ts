@@ -139,7 +139,7 @@ describe("Google's answer is read, not assumed", () => {
     const { refresh_token, ...withoutRefresh } = ok;
     expect(refresh_token).toBeTruthy();
     expect(() => readTokenResponse(withoutRefresh)).toThrow(
-      /revoke the Burrow at myaccount\.google\.com/,
+      /revoke the Déise at myaccount\.google\.com/,
     );
   });
 
@@ -408,7 +408,7 @@ describe('wall mode: exactly calendar.events, a role that writes, and nothing re
     const { error } = await run(wallArgs(), { scope: WALL, refresh_token: undefined });
     const message = (error as Error).message;
     expect(message).toContain('no refresh token');
-    expect(message).not.toMatch(/revoke the Burrow|myaccount\.google\.com\/permissions/);
+    expect(message).not.toMatch(/revoke the Déise|myaccount\.google\.com\/permissions/);
     expect(message).toContain('If you signed in as the FAMILY account: change nothing');
   });
 

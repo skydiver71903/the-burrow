@@ -46,10 +46,10 @@ import type { RehearsalRecord } from './switch.ts';
  * it refuses, changing nothing, when the Remembrall is not switched, the import already ran, (live)
  * there is no passing rehearsal of today's snapshot on this code, the runner is not a parent, the
  * person does not study Family Verses, the file is not the one the progress table pins, the file
- * does not hold every card of the switched deck file (or holds a card on one of its notes the Burrow
+ * does not hold every card of the switched deck file (or holds a card on one of its notes the Déise
  * lacks), the two tables together are not sound, a card is in a state this importer does not bring
  * in (learning, relearning, a filtered deck, a review card with no memory or no review), a review
- * is dated at or after the switch, or a verse the export adds is already live in the Burrow. Then it
+ * is dated at or after the switch, or a verse the export adds is already live in the Déise. Then it
  * writes the file's pictures and recordings (content-addressed, as the switch does).
  *
  * Inside one BEGIN IMMEDIATE transaction:
@@ -58,7 +58,7 @@ import type { RehearsalRecord } from './switch.ts';
  *      entry after the deck's last verse, in the table's order (ISC-136);
  *   2. the progress table's notes and cards join those verses (ISC-136);
  *   3. the person's schedule for every card the file holds, Anki's own: type, due day, interval,
- *      stability, difficulty, reps, lapses, last review. A card she answered in the Burrow after the
+ *      stability, difficulty, reps, lapses, last review. A card she answered in the Déise after the
  *      switch keeps its Burrow schedule (ISC-134). Anki clears its undo queue on an import; so does
  *      this, for her;
  *   4. every review line a button made becomes one of her answers, marked imported by its
@@ -74,12 +74,12 @@ import type { RehearsalRecord } from './switch.ts';
  * limits and the day's task read only today's answers, while every imported answer is dated
  * before the switch (refused otherwise). No finished-day row is written.
  *
- * Due days: Anki counts a review card's due as days from the collection's first day; the Burrow
+ * Due days: Anki counts a review card's due as days from the collection's first day; the Déise
  * stores the family day, so due day = the collection's first day (`collectionStart` in the family
  * zone) shifted by `due`. Answers are dated by the family day of their instant.
  *
  * The answers' stability and difficulty: Anki's review log keeps neither, so each answer's values
- * are the Burrow's FSRS on the deck's weights replayed over that card's history from its first
+ * are the Déise's FSRS on the deck's weights replayed over that card's history from its first
  * answer, restarting at Anki's reset lines. The schedule rows carry Anki's own values.
  */
 
@@ -125,7 +125,7 @@ export type ProgressCounts = {
   schedules: number;
   /** Cards new in the file: no row for her. */
   new_cards: number;
-  /** Cards she answered in the Burrow after the switch: kept as the Burrow has them. */
+  /** Cards she answered in the Déise after the switch: kept as the Déise has them. */
   kept_burrow: string[];
   suspended: number;
   leeches: number;
@@ -203,7 +203,7 @@ function checkRehearsal(input: ProgressInput, day: string): void {
   if (r.code_commit !== input.codeCommit) throw new ProgressRefused('rehearsal_other_code', `the rehearsal ran on code ${r.code_commit}, not ${input.codeCommit}`);
 }
 
-/** The Burrow card a deck-file card is: the same function of its Anki note the switch used. */
+/** The Déise card a deck-file card is: the same function of its Anki note the switch used. */
 function burrowCardId(nid: string, ord: number): string {
   return studyCardId(importedNoteId(`${deckFileKey('family-verses')}:${nid}`), ord);
 }
@@ -287,9 +287,9 @@ export function importProgress(db: DB, input: ProgressInput): ProgressResult {
   if (!by || by.role !== 'admin') throw new ProgressRefused('by', `the import is run by a parent; ${input.by} is not one`);
   // guests: export/restore/migration: the one import step resolves whose progress it is; no name leaves it
   const person = db.query<{ id: string }, [string]>('SELECT id FROM users WHERE username = ? AND disabled_at IS NULL').get(input.person);
-  if (!person) throw new ProgressRefused('person', `the Burrow has nobody called ${input.person}`);
+  if (!person) throw new ProgressRefused('person', `the Déise has nobody called ${input.person}`);
   const family = getDeckBySlug(db, 'family-verses');
-  if (!family || family.kind !== 'verses') throw new ProgressRefused('deck', 'the Burrow has no Family Verses deck');
+  if (!family || family.kind !== 'verses') throw new ProgressRefused('deck', 'the Déise has no Family Verses deck');
   if (!db.query('SELECT 1 FROM scriptorium_deck_members WHERE deck_id = ? AND user_id = ?').get(family.id, person.id)) {
     throw new ProgressRefused('person', `${input.person} does not study Family Verses`);
   }
@@ -318,7 +318,7 @@ export function importProgress(db: DB, input: ProgressInput): ProgressResult {
   const unmapped = pf.file.notes.filter((n) => !switchNotes.has(n.id) && !addedIds.has(n.id)).map((n) => n.id);
   if (unmapped.length) throw new ProgressRefused('table', `neither table maps note ${unmapped.join(', ')}`);
 
-  // The file holds every card of the switched deck file, and no card of those notes the Burrow lacks.
+  // The file holds every card of the switched deck file, and no card of those notes the Déise lacks.
   const inFile = fileCardKeys(pf.file);
   const fileCardsOf = new Map<string, number[]>();
   for (const c of pf.file.cards) fileCardsOf.set(c.nid, [...(fileCardsOf.get(c.nid) ?? []), c.ord]);
@@ -333,11 +333,11 @@ export function importProgress(db: DB, input: ProgressInput): ProgressResult {
   const missing: string[] = [];
   for (const n of input.map.notes) if ((fileCardsOf.get(n.nid)?.length ?? 0) < n.cards) missing.push(`note ${n.nid} (${n.cards} cards, the file holds ${fileCardsOf.get(n.nid)?.length ?? 0})`);
   for (const c of burrowCards) if (!inFile.has(`${c.origin.slice(origin.length)}:${c.ord}`)) missing.push(`card ${c.origin.slice(origin.length)}:${c.ord}`);
-  if (!switchPin || burrowCards.length !== switchPin.cards) missing.push(`the Burrow holds ${burrowCards.length} cards of the switched deck file, its table pins ${switchPin?.cards ?? 'none'}`);
+  if (!switchPin || burrowCards.length !== switchPin.cards) missing.push(`the Déise holds ${burrowCards.length} cards of the switched deck file, its table pins ${switchPin?.cards ?? 'none'}`);
   if (missing.length) throw new ProgressRefused('missing_cards', `the file does not hold every card of the switched deck file: ${missing.slice(0, 10).join('; ')}`);
   const burrowIds = new Set(burrowCards.map((c) => c.id));
   const extra = pf.file.cards.filter((c) => switchNotes.has(c.nid) && !burrowIds.has(burrowCardId(c.nid, c.ord))).map((c) => `${c.nid}:${c.ord}`);
-  if (extra.length) throw new ProgressRefused('extra_cards', `the file holds cards on the switched notes the Burrow lacks: ${extra.join(', ')}`);
+  if (extra.length) throw new ProgressRefused('extra_cards', `the file holds cards on the switched notes the Déise lacks: ${extra.join(', ')}`);
 
   // Every card in a state this importer brings in; every line on a card of the file, before the switch.
   const scheduled = new Set(pf.schedules.map((c) => c.id));
@@ -347,7 +347,7 @@ export function importProgress(db: DB, input: ProgressInput): ProgressResult {
       throw new ProgressRefused('history', `review ${line.id} is on card ${line.cardId}, which the file does not hold`);
     }
     if (line.at >= Date.parse(switchedAt)) {
-      throw new ProgressRefused('history', `review ${line.id} was made at ${new Date(line.at).toISOString()}, at or after the switch (${switchedAt}): the Burrow cannot take Anki answers given after it`);
+      throw new ProgressRefused('history', `review ${line.id} was made at ${new Date(line.at).toISOString()}, at or after the switch (${switchedAt}): the Déise cannot take Anki answers given after it`);
     }
     linesOf.set(line.cardId, [...(linesOf.get(line.cardId) ?? []), line]);
   }
@@ -365,7 +365,7 @@ export function importProgress(db: DB, input: ProgressInput): ProgressResult {
 
   // A verse the export adds must still be waiting, or absent.
   const live = input.progressMap.verses.filter((v) => verseByReference(db, family.id, v.reference)?.status === 'live').map((v) => v.reference);
-  if (live.length) throw new ProgressRefused('verse_live', `already live in the Burrow (a parent saved it after the switch): ${live.join(', ')}`);
+  if (live.length) throw new ProgressRefused('verse_live', `already live in the Déise (a parent saved it after the switch): ${live.join(', ')}`);
 
   const media: DeckMedia = writeDeckMedia(pf.file, input.mediaDir);
   const step = (n: number) => {
@@ -508,7 +508,7 @@ export function importProgress(db: DB, input: ProgressInput): ProgressResult {
         durationMs: Math.min(p.line.durationMs, MAX_DURATION_MS),
         paramsId: null,
       });
-      if (!inserted) throw new Error(`review ${p.line.id} is already an answer in the Burrow`);
+      if (!inserted) throw new Error(`review ${p.line.id} is already an answer in the Déise`);
     }
     step(4);
 

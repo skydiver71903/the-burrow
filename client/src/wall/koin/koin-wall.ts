@@ -1,5 +1,5 @@
 /**
- * Burrow Koin on the kitchen wall: what the wall says, as pure rules (run ISA
+ * Déise Koin on the kitchen wall: what the wall says, as pure rules (run ISA
  * wall-kit F9, release G3: ISC-79, ISC-80, ISC-87, ISC-88,
  * ISC-136). Lane G's file. The server's shapes are typed here, beside the words,
  * until the shared item type names them (server/modules/tasks/koin-wall.ts).
@@ -51,7 +51,7 @@ export function koinArrival(lastSeen: number | undefined, koin: TasksKoinBoard |
 
 /** Her balance in words for a reader (ISC-88): a debt is said whole, never hidden or rounded. */
 export function koinSaid(name: string, balance: number): string {
-  return balance < 0 ? `${name} owes ${-balance} Burrow Koin` : `${name} has ${balance} Burrow Koin`;
+  return balance < 0 ? `${name} owes ${-balance} Déise Koin` : `${name} has ${balance} Déise Koin`;
 }
 
 /** A whole number with its sign, as the story writes an amount: "+5", "−3" (a true minus), "0". */

@@ -94,7 +94,7 @@ const EVENTS: CalendarEvent[] = [
     id: 'family:grandma',
     feed: 'family',
     title: 'Grandma stays',
-    location: 'The Burrow',
+    location: 'The Déise',
     all_day: true,
     start: null,
     end: null,

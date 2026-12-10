@@ -1,5 +1,5 @@
 /**
- * The Daily Burrow's rules (run ISA wall-kit F5, lane F):
+ * The Daily Déise's rules (run ISA wall-kit F5, lane F):
  * when the front page is up, and what it says. Pure, with no DOM and no React,
  * so every rule is proven with a fake clock (test/wall-front-page.test.tsx);
  * FrontPage.tsx is the thin hook around it and FrontPageView.tsx draws it.

@@ -1,5 +1,5 @@
 /**
- * The shop: a child's Burrow Koin shop behind her PIN at the wall (run ISA
+ * The shop: a child's Déise Koin shop behind her PIN at the wall (run ISA
  * wall-kit F9, release G4: ISC-82, ISC-83, ISC-84, ISC-122,
  * ISC-126; the approved mockup beats-7-koin-shop, its shop, waiting, yes and
  * not-this-time states). Lane G's file.

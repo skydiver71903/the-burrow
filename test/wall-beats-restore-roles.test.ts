@@ -1,5 +1,5 @@
 /**
- * An export the Burrow itself wrote must restore (fix round before the beats
+ * An export the Déise itself wrote must restore (fix round before the beats
  * release, digest #7, #9, #12, #15). The beats' new rows name a person who was a
  * parent or a family member when they were written; a parent may later change
  * that person's role. The export keeps every such row, so each module's restore

@@ -1,5 +1,5 @@
 /**
- * What a task pays in Burrow Koin, and who earns (run ISA wall-kit
+ * What a task pays in Déise Koin, and who earns (run ISA wall-kit
  * F9, ISC-76, ISC-121, ISC-139, ISC-149). Kept apart from `koin.ts` so the task
  * list (`model.ts`) can say what an item pays without the ledger importing it back.
  *
@@ -15,7 +15,7 @@ export const KOIN_MOST_PAY = 500;
 /**
  * What a task's `worth` pays, in whole Koin, or null for nothing. An older
  * export may hold a fraction or a number past the limit (the column was a free
- * REAL before Burrow Koin); such a task restores as it was and pays nothing
+ * REAL before Déise Koin); such a task restores as it was and pays nothing
  * until a parent sets it again in whole Koin. Nothing is ever rounded.
  */
 export function payOf(worth: unknown): number | null {

@@ -105,7 +105,7 @@ const EVENTS: CalendarEvent[] = [
     id: 'family:grandma',
     feed: 'family',
     title: 'Grandma stays',
-    location: 'The Burrow',
+    location: 'The Déise',
     all_day: true,
     start: null,
     end: null,
@@ -552,7 +552,7 @@ describe("The Calendar — the Keeper's desk", () => {
   });
 });
 
-describe('The Calendar leaves the rest of the Burrow alone', () => {
+describe('The Calendar leaves the rest of the Déise alone', () => {
   test('the five phone bar slots are the approved ones, and the Calendar is not among them', () => {
     expect(MOBILE_PINNED_HREFS).toEqual([
       '/',

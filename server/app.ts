@@ -668,7 +668,7 @@ export function stampTheme(html: string, theme: string): string {
 export function staticFile(path: string, clientRoot = CLIENT_DIST, theme: () => string = () => EVERYDAY.theme): Response {
   if (!existsSync(clientRoot)) {
     return new Response(
-      'The Burrow client is not built yet.\n\n  cd ~/code/burrow && bun run build\n',
+      'The Déise client is not built yet.\n\n  cd ~/code/burrow && bun run build\n',
       { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } },
     );
   }

@@ -1,5 +1,5 @@
 /**
- * The Daily Burrow as drawn (run ISA wall-kit F5; approved
+ * The Daily Déise as drawn (run ISA wall-kit F5; approved
  * mockup beats-3-daily-burrow.html): a plain function of what the front page
  * knows, with no clock and no timer of its own, so a test renders every state.
  * FrontPage.tsx holds the state and hands it in.

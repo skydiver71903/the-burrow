@@ -36,7 +36,7 @@ import './tasks-wall-list.css';
 export type TasksWallListProps = {
   person: TaskPerson;
   today: TasksToday;
-  /** Her Burrow Koin from the board; null or absent when she does not earn. */
+  /** Her Déise Koin from the board; null or absent when she does not earn. */
   koin?: TasksKoinBoard | null;
   /** How many things in the shop she can get now, from her list's own read; null or absent when it did not say. */
   canGet?: number | null;
@@ -146,7 +146,7 @@ function Hooray({ name }: { name: string }) {
 }
 
 /**
- * Her card: her ring, her count, and her Burrow Koin when she earns. `shown` is the purse number on screen (counting up
+ * Her card: her ring, her count, and her Déise Koin when she earns. `shown` is the purse number on screen (counting up
  * to the balance); `celebrate` draws the all-done day (the gold ring and the crown), held while a tick's coins still fly.
  */
 function HerCard({ person, today, koin, canGet, onShop, shown, purse, celebrate }: Pick<TasksWallListProps, 'person' | 'today' | 'koin' | 'canGet' | 'onShop'> & { shown: number | null; purse: RefObject<HTMLSpanElement | null>; celebrate: boolean }) {
@@ -171,8 +171,8 @@ function HerCard({ person, today, koin, canGet, onShop, shown, purse, celebrate 
       <p className="twl-count" role="status">{all ? 'All done!' : <>{done} of {total} <small>done</small></>}</p>
       {koin ? <>
         <div className="twl-rule" />
-        <p className="label twl-label">My Burrow Koin <em>only mine</em></p>
-        <div className="twl-purse" role="img" aria-label={koin.balance < 0 ? `${person.name} owes ${-koin.balance} Burrow Koin` : `${person.name} has ${koin.balance} Burrow Koin to spend`}>
+        <p className="label twl-label">My Déise Koin <em>only mine</em></p>
+        <div className="twl-purse" role="img" aria-label={koin.balance < 0 ? `${person.name} owes ${-koin.balance} Déise Koin` : `${person.name} has ${koin.balance} Déise Koin to spend`}>
           <span className="twl-purse-coin" data-picture="koin" ref={purse}><KitPicture place="root" name="koin" on="card" size={118} /></span>
           {koin.balance < 0
             ? <span className="twl-owes"><small>owes</small><b>{-koin.balance}</b></span>
@@ -221,7 +221,7 @@ function Pays({ item, size }: { item: TaskItem; size: number }) {
   const pays = taskPays(item);
   if (pays === null) return null;
   return (
-    <span className="twl-pays" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} Burrow Koin`}>
+    <span className="twl-pays" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} Déise Koin`}>
       <small>{item.done ? 'earned' : 'pays'}</small>
       <span className="twl-pays-coin" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={size} /></span>
       <b>{pays}</b>
@@ -271,7 +271,7 @@ function Tile({ item, saving, onMark, onHear, readAloud, picture, just }: { item
       <Steps item={item} saving={saving} onMark={onMark} />
       <span className="twl-tile-foot">
         {pays !== null ? (
-          <span className="twl-coins" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} Burrow Koin`}>
+          <span className="twl-coins" aria-label={`${item.done ? 'earned' : 'pays'} ${pays} Déise Koin`}>
             {Array.from({ length: Math.min(pays, 5) }, (_, i) => <span key={i} className="twl-coin" aria-hidden="true"><KitPicture place="root" name="koin-small" on="card" size={44} /></span>)}
             <b>{pays}</b>
           </span>

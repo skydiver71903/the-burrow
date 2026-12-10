@@ -41,7 +41,7 @@
   border-top: 1.5px solid var(--surface-3);
 }
 
-/* ---------- Tasks: each child's Burrow Koin, the countdown at the foot ---------- */
+/* ---------- Tasks: each child's Déise Koin, the countdown at the foot ---------- */
 /* With her balance under her name the ring is a little smaller and her count rides on a ribbon over its foot. */
 .wall-tasks[data-koin="true"] { padding: 24px 22px 20px; }
 .wall-tasks[data-koin="true"] .wall-label { padding: 0 10px; }

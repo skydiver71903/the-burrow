@@ -342,7 +342,7 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
       const second = offer('family:b0bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'Second picnic');
       await layer.read(second);
       await layer.at(T + 200);
-      // A shown that never reached the Burrow leaves the card up: the server's own window still stands.
+      // A shown that never reached the Déise leaves the card up: the server's own window still stands.
       expect(layer.title()).toBe('Second picnic');
       await layer.at(T + 100 + UNDO_GUARD_MS);
       await layer.tap();

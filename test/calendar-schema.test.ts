@@ -530,7 +530,7 @@ describe('the range route refuses what it cannot answer', () => {
 /**
  * Seeding races a second writer.
  *
- * The Burrow's DB is opened with `busy_timeout` precisely because more than one
+ * The Déise's DB is opened with `busy_timeout` precisely because more than one
  * process can hold the same file, and every GET on The Calendar — including
  * `/api/panel`, which takes no login at all — calls `ensureFeeds`, which seeds
  * when it finds fewer than two rows. So "read the row, find nothing, INSERT it"

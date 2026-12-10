@@ -84,8 +84,8 @@ describe('My Koin\'s pager: one page per Older, and only the page she is on is d
       await page.press('Older');
       // Still Page 1 while in flight.
       expect(page.label()).toBe('Page 1 · nothing is ever rubbed out');
-      await page.fail('/koin?user=u-cora&before=49', new Error('Lost the Burrow'));
-      expect(page.problem()).toBe('Lost the Burrow');
+      await page.fail('/koin?user=u-cora&before=49', new Error('Lost the Déise'));
+      expect(page.problem()).toBe('Lost the Déise');
       expect(page.label()).toBe('Page 1 · nothing is ever rubbed out');
       expect(page.rows()).toEqual(['Made-up job 50', 'Made-up job 49']);
       // Tapping Older again retries the failed fetch cleanly.

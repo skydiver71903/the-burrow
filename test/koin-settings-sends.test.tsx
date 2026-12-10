@@ -1,4 +1,4 @@
-// Burrow Koin's parents' phone pages, mounted and driven (fix round before the beats release,
+// Déise Koin's parents' phone pages, mounted and driven (fix round before the beats release,
 // digest #4, #5, #54; run ISA wall-kit F9). The pages run in a tiny DOM against
 // a `fetch` stub that answers, holds or fails each request the test names. Every name, task and
 // reason here is made up.

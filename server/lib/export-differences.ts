@@ -10,7 +10,7 @@ import { join, sep } from 'node:path';
 /** The one line of the manifest that is allowed to differ. */
 const EXPORTED_AT = /^ {2}"exported_at": "[^"\n]*",$/m;
 
-/** Sidecar-owned evidence cannot be reconstructed from the Burrow database. */
+/** Sidecar-owned evidence cannot be reconstructed from the Déise database. */
 export const SIDECAR_EXPORT_PATHS = ['anki/'] as const;
 export function sidecarExportPath(path: string): boolean {
   return SIDECAR_EXPORT_PATHS.some(prefix => path.startsWith(prefix));

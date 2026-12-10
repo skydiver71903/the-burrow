@@ -599,7 +599,7 @@ export const studyRoutes: Route[] = [
         deck: { id: deck.id, slug: deck.slug, name: deck.name },
         options: optionsPayload(options),
         user: person,
-        // The Burrow's per-person number (ISC-44): hers if a parent set one, else the deck's.
+        // The Déise's per-person number (ISC-44): hers if a parent set one, else the deck's.
         new_per_day_for_user: newLimitFor(ctx.db, deck.id, person),
         own_new_per_day: getPersonLimit(ctx.db, deck.id, person)?.new_per_day ?? null,
         may_change: parent,

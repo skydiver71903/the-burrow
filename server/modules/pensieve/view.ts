@@ -263,7 +263,7 @@ export function slidesView(db: DB): { asOf: string | null; slides: PensieveSlide
 }
 
 /**
- * The Daily Burrow's Live Photo pool: Live Photos only, across every year of
+ * The Daily Déise's Live Photo pool: Live Photos only, across every year of
  * today's stored set, dealt round-robin newest year first up to MAX_SLIDES.
  */
 export function liveSlidesView(db: DB): { asOf: string | null; slides: PensieveSlide[]; ids: Set<string> } {

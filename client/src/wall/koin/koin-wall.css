@@ -1,4 +1,4 @@
-/* Burrow Koin on the kitchen wall (run ISA wall-kit F9, release G3).
+/* Déise Koin on the kitchen wall (run ISA wall-kit F9, release G3).
    Lane G's file. Tokens only; motion is transform and opacity, never a colour; nothing
    transitions. Every picture (the coin, a task's picture, a prize) is a box at its fixed size
    that the kit's KitPicture draws into, and stays empty when the kit holds no such picture. */

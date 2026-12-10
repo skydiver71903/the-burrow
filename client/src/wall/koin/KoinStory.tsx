@@ -1,5 +1,5 @@
 /**
- * My Koin: a child's own Burrow Koin behind her PIN at the wall (run ISA
+ * My Koin: a child's own Déise Koin behind her PIN at the wall (run ISA
  * wall-kit F9, ISC-87, ISC-88, ISC-136; the approved mockup
  * beats-7-koin-shop ?state=history, and ?state=owes for the purse). Lane G's file.
  *

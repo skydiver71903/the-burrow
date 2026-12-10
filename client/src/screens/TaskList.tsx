@@ -46,7 +46,7 @@ export function TaskRow({item,readAloud,actions,links=true}:{item:TaskItem;readA
       <div className="tasks-text"><span className="tasks-name">{item.name}</span><span className="tasks-meta">{item.done?'Done · ':''}{TASK_PART_LABEL[item.part]}{item.your_turn?' · your turn':''}{links&&taskPays(item)!==null?` · ${item.done?'earned':'pays'} ${taskPays(item)} Koin`:''}</span></div>
       <TaskStreak item={item} drawn={!links}/>
       {/* At the wall (no links) what it pays stands beside the box, large, as the approved mockup draws it (beats-6). */}
-      {!links&&taskPays(item)!==null?<span className="tasks-pays" aria-label={`${item.done?'earned':'pays'} ${taskPays(item)} Burrow Koin`}><small>{item.done?'earned':'pays'}</small><span className="tasks-pays-mark" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={40}/></span><b>{taskPays(item)}</b></span>:null}
+      {!links&&taskPays(item)!==null?<span className="tasks-pays" aria-label={`${item.done?'earned':'pays'} ${taskPays(item)} Déise Koin`}><small>{item.done?'earned':'pays'}</small><span className="tasks-pays-mark" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={40}/></span><b>{taskPays(item)}</b></span>:null}
     </div>
     {item.state==='sent_back'?<p className="tasks-note">{links?'↩ ':''}Have another look{item.note?`: ${item.note}`:'.'}</p>:null}
     <TaskSteps item={item} actions={actions}/>

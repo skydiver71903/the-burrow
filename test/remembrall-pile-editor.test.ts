@@ -126,7 +126,7 @@ describe('ISC-59 · the saved pile is exactly the pile the editor showed at Save
       [[{ pile: 'words', blanks: [{ from: 0, to: 1 }, { from: 1, to: 1 }] }], 'two blanks over the same word'],
       [[{ pile: 'meaning', blanks: [] }], 'not a words, phrases, whole or reversed card'],
       [[{ pile: 'whole', picture: 'not-a-picture', reverse: true }], 'not a stored picture'],
-      [[{ pile: 'whole', picture: 'a'.repeat(64), reverse: true }], 'not a picture the Burrow has'],
+      [[{ pile: 'whole', picture: 'a'.repeat(64), reverse: true }], 'not a picture the Déise has'],
       [[{ pile: 'reversed', shows: { from: 0, to: 2 }, extra: 1 }], 'fields other than pile and shows'],
       [[], 'the pile has no cards'],
     ];

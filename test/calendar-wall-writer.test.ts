@@ -167,7 +167,7 @@ describe('where the wall may send (ISC-66, ISC-143)', () => {
 
 describe('an event is the wall\'s own only when its mark reads back (plan v3 section 6)', () => {
   const id = wallIdFor('sheet-key-00000001');
-  const mine = { id, source: { title: 'The Burrow wall', url: `https://burrow.invalid/wall/${id}` }, creator: { email: WALL_ACCOUNT } };
+  const mine = { id, source: { title: 'The Déise wall', url: `https://burrow.invalid/wall/${id}` }, creator: { email: WALL_ACCOUNT } };
   // Restated 2026-11-22 for review finding 2: the mark alone proves the key made the event; another
   // creator is the wrong account, said by `wrongAccount`, and no longer makes the event someone else's.
   test('the same id and the source url; another creator is the wrong account, not another event', () => {

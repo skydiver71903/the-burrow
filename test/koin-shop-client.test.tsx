@@ -1,4 +1,4 @@
-// Burrow Koin's shop and requests, what the wall and the parents' phone draw (run ISA
+// Déise Koin's shop and requests, what the wall and the parents' phone draw (run ISA
 // wall-kit F9, release G4: ISC-81, ISC-82, ISC-83, ISC-84, ISC-89,
 // ISC-122, ISC-126, ISC-140). Every name, item and price here is made up.
 import { describe, expect, test } from 'bun:test';

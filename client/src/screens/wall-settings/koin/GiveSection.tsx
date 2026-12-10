@@ -1,5 +1,5 @@
 /**
- * The parents' wall settings, Burrow Koin given or taken by hand, with a reason (run ISA wall-kit, ISC-85):
+ * The parents' wall settings, Déise Koin given or taken by hand, with a reason (run ISA wall-kit, ISC-85):
  * lane G's file, one section of /wall-settings (WallSettings.tsx). A parent
  * signed in on a phone sets it here; nothing in it is reachable from the wall.
  *

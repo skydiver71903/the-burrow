@@ -54,7 +54,7 @@ describe('wall photo · empty', () => {
       expect(html).toContain('data-wall-card="photo"');
       expect(html).not.toContain('<img');
       expect(html).toContain('data-photo-fallback');
-      expect(html).toMatch(/The Burrow|photo/i);
+      expect(html).toMatch(/The Déise|photo/i);
     }
     expect(photoCard({ ...BLOCK, slides: [] }, 0)).toMatchObject({ line: 'No photos from this day yet.' });
   });

@@ -119,7 +119,7 @@ export async function runWallMedia(deps: WallMediaDeps): Promise<void> {
   }
 }
 
-/** Every slide the wall's memories viewer can open: the board's slides plus any extra Daily Burrow Live Photo slides. */
+/** Every slide the wall's memories viewer can open: the board's slides plus any extra Daily Déise Live Photo slides. */
 export function wallOpenableSlides(pensieve: PensievePanelBlock | null | undefined): PensieveSlide[] {
   const base = wallSlides(pensieve);
   const seen = new Set(base.map((slide) => slide.src));
@@ -361,7 +361,7 @@ function WallStage() {
               houseAnswer={houseAnswer}
             />
           )}
-        {/* The Daily Burrow (lane F): a layer over the home board, only on home with the viewer closed, under Pat and the timers. */}
+        {/* The Daily Déise (lane F): a layer over the home board, only on home with the viewer closed, under Pat and the timers. */}
         {FRONT_PAGE_READY && view === 'home' && !memories
           ? <FrontPage panel={panel} now={now} lost={lost} patActive={pat.active} openPhoto={openMemories} />
           : null}

@@ -1,5 +1,5 @@
 /**
- * Burrow Koin on the parents' phone pages (run ISA wall-kit F9;
+ * Déise Koin on the parents' phone pages (run ISA wall-kit F9;
  * approved mockup beats-9-parents.html): the server's answers, typed here, and
  * the words the pages say. Lane G's file. Every call is to a route that answers
  * only a parent signed in on a phone (server/modules/tasks/koin-routes.ts).

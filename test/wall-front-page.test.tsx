@@ -1,5 +1,5 @@
 /**
- * The Daily Burrow on the wall (run ISA wall-kit F5, lane F,
+ * The Daily Déise on the wall (run ISA wall-kit F5, lane F,
  * release Fa; approved mockup beats-3-daily-burrow.html): when the front page
  * comes up and goes down (front.ts `frontStep`, on a fake clock), what it says
  * (FrontPageView drawn from made-up panels), and how the shell holds it (the
@@ -121,7 +121,7 @@ describe('when it is up', () => {
     expect(shell).toContain('<FrontPage panel={panel} now={now} lost={lost} patActive={pat.active} openPhoto={openMemories} />');
     // Up, it carries its masthead, the date and a lead photograph from this day in an earlier year.
     const html = draw();
-    expect(html).toContain('alt="The Daily Burrow"');
+    expect(html).toContain('alt="The Daily Déise"');
     expect(text(html)).toContain('Sunday, November 22, 2026');
     expect(html).toContain(`src="${SLIDES[0]!.src}"`);
     expect(text(html)).toContain('Eight Years Ago Today');
@@ -572,7 +572,7 @@ describe('what it says', () => {
     expect(agoWords(2025, NOW)).toBe('a year ago');
     expect(countWords(42)).toBe('forty-two');
     expect(frontIssue(NOW)).toBe('Vol. I · No. 326');
-    // Vol. I is 2026, the year the Burrow began; the volume turns on the house's January 1, never UTC's.
+    // Vol. I is 2026, the year the Déise began; the volume turns on the house's January 1, never UTC's.
     expect(frontIssue(new Date('2026-01-01T06:00:00Z'))).toBe('Vol. I · No. 1'); // midnight, January 1 2026, in the house
     expect(frontIssue(new Date('2027-06-15T17:00:00Z'))).toBe('Vol. II · No. 166');
     expect(frontIssue(new Date('2028-03-01T18:00:00Z'))).toBe('Vol. III · No. 61'); // a leap year counts February 29

@@ -6,7 +6,7 @@ import { PILE_PLACE, type NoteKind, type PileKind } from './store.ts';
 /**
  * The pile builder of Add a verse (P7a; ISC-55 to ISC-59).
  *
- * Paste a reference and its text and the Burrow proposes the verse's pile in the Family Verses
+ * Paste a reference and its text and the Déise proposes the verse's pile in the Family Verses
  * pattern, the way Alex built it by hand for years:
  *
  * - **words**: one cloze note, each content word its own card;
@@ -17,7 +17,7 @@ import { PILE_PLACE, type NoteKind, type PileKind } from './store.ts';
  * - **reversed**: "What verse is this?" with part of the verse, the reference on the back.
  *
  * Meaning cards are drafted and approved apart (P7b); the first-letter card in the old deck is not
- * built (ISA Decisions 2026-11-14 11:40: the Burrow's first-letter prompts are not part of a pile).
+ * built (ISA Decisions 2026-11-14 11:40: the Déise's first-letter prompts are not part of a pile).
  *
  * A pile is a list of items in pile order (words, phrases, whole, reversed: Alex's 14:00 order).
  * Every blank and every shown part is a run of the verse's words by position, never characters, so

@@ -26,7 +26,7 @@ import {
  * - **Drafts.** Adding a verse asks the house's question writer (`requestQuestions`) for two to four
  *   questions, each with its answer, stored as drafts (ISC-65). A draft is never a note: it has no
  *   card, so no deck list number and no study queue can hold it (ISC-91). The twelve question cards
- *   the Burrow wrote before the switch arrive the same way, as drafts (Alex, 2026-11-14 14:00).
+ *   the Déise wrote before the switch arrive the same way, as drafts (Alex, 2026-11-14 14:00).
  * - **Parents only.** Listing, editing, deleting and approving are a parent's: Alex or Sam, or an
  *   agent acting as one of them through `scriptorium:keeper` (ISC-66, ISC-67). The routes decide who;
  *   these writers take the parent and the mouth it came through.

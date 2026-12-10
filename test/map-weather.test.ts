@@ -2,7 +2,7 @@
  * The wall's weather, server side (run ISA wall-kit F3):
  * ISC-30 the reading now, ISC-31 the days ahead with their high and low,
  * ISC-32 nothing unavailable or over two hours old handed on as current,
- * ISC-33 through the Burrow's server from the house's Home Assistant.
+ * ISC-33 through the Déise's server from the house's Home Assistant.
  *
  * Every answer here is made up: the recorded forecast in
  * test/fixtures/ha-weather-forecasts.json and a house client whose only

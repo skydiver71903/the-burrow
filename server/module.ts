@@ -154,7 +154,7 @@ export type PanelApiCtx = {
 
 /**
  * Read-only context for widgets: always rendered for one person. `seenAs` is
- * true when a parent is looking through "See the Burrow as…": the home screen
+ * true when a parent is looking through "See the Déise as…": the home screen
  * is hers, but a widget may keep back what is hers alone (the Christmas hunt).
  * Absent on the wall and for an agent.
  */

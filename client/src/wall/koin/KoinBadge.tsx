@@ -1,5 +1,5 @@
 /**
- * A child's Burrow Koin under her ring on the home board (run ISA
+ * A child's Déise Koin under her ring on the home board (run ISA
  * wall-kit F9, ISC-79, ISC-80, ISC-88, ISC-137): lane G's
  * file, inside her koin place (home/places.ts, WALL_PLACES.koin, 160 by 52):
  * the Déise Koin mark and the number; "owes N" in words when she is below zero,

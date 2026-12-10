@@ -3,7 +3,7 @@
  * lead's call of 2026-11-22 15:24).
  *
  * Pat is the house's voice assistant. When someone speaks to her, Home
- * Assistant calls the Burrow with Pat's own token. Her doors are dinner's
+ * Assistant calls the Déise with Pat's own token. Her doors are dinner's
  * (`POST /api/m/grocery/dinner/voice`), countdowns' (`POST
  * /api/m/calendar/countdowns/voice`) and, later, the calendar's voice add.
  * Every one of them calls `patDoor` first, and it answers yes only when all of

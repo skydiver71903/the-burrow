@@ -1,5 +1,5 @@
 // ISC-62's deterministic half (P7a): for ten verses Alex piled by hand in the Family Verses
-// deck file, the pile the Burrow builds is the same kind of pile as his for at least eight. The cases
+// deck file, the pile the Déise builds is the same kind of pile as his for at least eight. The cases
 // are test/fixtures/remembrall-pile-kind.json (drawn from the deck file, read only); the judged half
 // is test/assay/remembrall-pile-kind.yaml, the same ten cases put to a judge.
 //

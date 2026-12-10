@@ -73,7 +73,7 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
         branding: { houseName: string; dailyTitle: string; coinName: string };
         blocks: Record<string, any>;
       };
-      expect(body.branding.houseName).toBe('The Burrow');
+      expect(body.branding.houseName).toBe('The Déise');
 
       for (const id of ['scriptorium', 'owlery', 'grocery', 'calendar', 'pensieve', 'tasks', 'map']) {
         expect(body.blocks).toHaveProperty(id);
@@ -263,7 +263,7 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
     expect(result.issued.length).toBe(6);
 
     const credsText = readFileSync(result.credentialsPath, 'utf8');
-    expect(credsText).toContain('The Burrow — first-run sign-ins');
+    expect(credsText).toContain('The Déise — first-run sign-ins');
     expect(credsText).toContain('Wall PINs:');
     expect(credsText).toContain('1111');
   });
@@ -314,7 +314,7 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
       expect(musicBody.connected).toBe(true);
       expect(musicBody.rooms.length).toBeGreaterThan(0);
 
-      // And Daily Burrow front page carries populated demo weather in zero-key pensieve demo mode (ISC-47)
+      // And Daily Déise front page carries populated demo weather in zero-key pensieve demo mode (ISC-47)
       const panelRes = await app.fetch(
         new Request('http://burrow.local/api/panel', {
           headers: { host: 'burrow.local' },
