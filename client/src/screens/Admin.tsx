@@ -57,7 +57,7 @@ export type GuestModuleOption = { id: string; label: string };
 
 const AREAS: { id: AdminView; label: string; note: string }[] = [
   { id: 'people', label: 'People & secrets', note: 'who lives here' },
-  { id: 'memory', label: 'The Remembrall', note: 'schedules & shelves' },
+  // THE DÉISE: no flashcards or study here (Erik, 2026-12-09), so the Remembrall's area is off the Desk.
   { id: 'map', label: 'The Map', note: 'rooms & live marks' },
   { id: 'music', label: 'Music', note: 'home speakers' },
   { id: 'tasks', label: 'Tasks', note: 'family lists and habits' },
@@ -482,8 +482,6 @@ function ActivityStatsArea() {
               })}
             </div>
             <ul className="ad-activity-mix">
-              <li><strong>{person.totals.reviews}</strong> memory cards</li>
-              <li><strong>{Number(person.totals.minutes.toFixed(1))}</strong> study minutes</li>
               <li><strong>{person.totals.letters}</strong> letters</li>
               <li><strong>{person.totals.map}</strong> Map changes</li>
               <li><strong>{person.totals.other}</strong> other changes</li>
