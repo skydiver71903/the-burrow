@@ -213,7 +213,7 @@ function autoItems(db: DB, today: string, people: readonly Member[]): Item[] {
     const date = nextYearly(today, member.birthday.slice(5));
     auto('birthday', birthdayId(member.id, date), birthdayOf(member.name), date, member.id);
   }
-  for (const event of eventsBetween(db, today, last)) {
+  for (const event of eventsBetween(db, today, last, tz(), null, false)) {
     if (!isBirthdayTitle(event.title)) continue;
     // Anchor multiday birthday events to their start date so hiding Friday never reappears on Saturday.
     const date = event.days[0];
@@ -355,7 +355,7 @@ function countdownsPage(db: DB, viewerId: string, at = Date.now()): CountdownsPa
   };
   const seen = new Set<string>();
   const events: CountdownsPage['events'] = [];
-  for (const event of eventsBetween(db, today, shiftDay(today, AUTO_HORIZON_DAYS), tz(), viewerId)) {
+  for (const event of eventsBetween(db, today, shiftDay(today, AUTO_HORIZON_DAYS), tz(), viewerId, false)) {
     const date = event.days.find((day) => day >= today);
     const key = `${fold(squash(event.title))}|${date}`;
     if (!date || counted.has(event.id) || seen.has(key) || events.length >= PICK_MAX) continue;
@@ -484,7 +484,7 @@ function voicePlan(db: DB, name: string, day: unknown, at: number): { write: Wha
   const today = houseDay(at);
   if (day !== undefined) return { write: { name, day: comingDay(day, today) } };
   const visible = coming(db, at).list.filter(({ hidden }) => !hidden);
-  const upcoming = eventsBetween(db, today, shiftDay(today, AUTO_HORIZON_DAYS))
+  const upcoming = eventsBetween(db, today, shiftDay(today, AUTO_HORIZON_DAYS), tz(), null, false)
     .map((event) => ({ event, first: event.days.find((d) => d >= today) }))
     .filter((entry): entry is { event: typeof entry.event; first: string } => entry.first !== undefined);
 

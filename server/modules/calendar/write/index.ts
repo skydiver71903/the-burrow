@@ -144,7 +144,7 @@ function wallPeople(db: DB): WallPerson[] {
 /** Events the wall added and proved its own, from today to the mirror's far edge: what the wall may change or remove. */
 function wallAdded(db: DB, at: number): WallMonthEvent[] {
   const zone = tz();
-  return eventsBetween(db, dayOf(at, zone), syncWindow(at, zone).toDay, zone, '')
+  return eventsBetween(db, dayOf(at, zone), syncWindow(at, zone).toDay, zone, '', false)
     .filter((event) => event.added_by !== undefined)
     .map(({ location: _location, ...event }) => event);
 }
