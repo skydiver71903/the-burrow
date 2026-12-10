@@ -139,6 +139,23 @@ async function playlists(client: HomeAssistantClient, force = false): Promise<De
   return lists;
 }
 
+export type DeiseTrack = { id: string; type: string; title: string };
+const trackCache = new Map<string, { at: number; tracks: DeiseTrack[] }>();
+
+/** The songs in one of Erik's playlists, from the Spotify player's media browser (cached a few minutes). */
+async function tracksOf(c: HomeAssistantClient, list: DeisePlaylist): Promise<DeiseTrack[]> {
+  const kept = trackCache.get(list.id);
+  if (kept && Date.now() - kept.at < 5 * 60_000) return kept.tracks;
+  const node = await c.deiseBrowse(spotifyEntity(), list.type, list.id) as { children?: BrowseItem[] };
+  const tracks = (Array.isArray(node?.children) ? node.children : [])
+    .filter((k) => typeof k.media_content_id === 'string' && typeof k.title === 'string' && k.title.trim())
+    .map((k) => ({ id: String(k.media_content_id), type: String(k.media_content_type ?? 'track'), title: String(k.title).trim().slice(0, 160) }))
+    .slice(0, 200);
+  trackCache.set(list.id, { at: Date.now(), tracks });
+  if (trackCache.size > 30) trackCache.delete(trackCache.keys().next().value!);
+  return tracks;
+}
+
 /** Only Spotify's own image hosts are fetched for playlist covers. */
 function spotifyImage(raw: string): URL | null {
   try {
@@ -181,7 +198,7 @@ async function waitForSource(c: HomeAssistantClient, sp: DeiseSpeaker, ms: numbe
   return null;
 }
 
-type Cmd = { action?: unknown; speaker?: unknown; list?: unknown };
+type Cmd = { action?: unknown; speaker?: unknown; list?: unknown; track?: unknown; position?: unknown };
 
 async function command(c: HomeAssistantClient, body: Cmd): Promise<Record<string, unknown>> {
   const entity = spotifyEntity();
@@ -199,19 +216,34 @@ async function command(c: HomeAssistantClient, body: Cmd): Promise<Record<string
       await call('volume_set', { volume_level: next }); return { ok: true };
     }
     case 'shuffle': await call('shuffle_set', { shuffle: a.shuffle !== true }); return { ok: true };
+    case 'seek': {
+      const duration = typeof a.media_duration === 'number' ? a.media_duration : 0;
+      if (typeof body.position !== 'number' || !Number.isFinite(body.position) || !duration) throw badRequest('Choose a spot in the song.');
+      await call('media_seek', { seek_position: Math.round(Math.max(0, Math.min(duration - 1, body.position))) });
+      return { ok: true };
+    }
     case 'repeat': {
       const order = ['off', 'all', 'one']; const at = order.indexOf(typeof a.repeat === 'string' ? a.repeat : 'off');
       await call('repeat_set', { repeat: order[(at + 1) % 3] }); return { ok: true };
     }
-    case 'speaker': case 'play': {
+    case 'speaker': case 'play': case 'track': {
       const speakerId = typeof body.speaker === 'string' ? body.speaker : lastSpeaker;
       const sp = DEISE_SPEAKERS.find((s) => s.id === speakerId);
       if (!sp) throw badRequest('Choose a speaker on the wall.');
       let list: DeisePlaylist | null = null;
-      if (body.action === 'play') {
+      let after: DeiseTrack[] = [];
+      let track: DeiseTrack | null = null;
+      if (body.action === 'play' || body.action === 'track') {
         const lists = await playlists(c).catch(() => []);
         list = lists.find((l) => l.id === body.list) ?? null;
         if (!list) throw badRequest('Choose one of your playlists.');
+      }
+      if (body.action === 'track' && list) {
+        const tracks = await tracksOf(c, list);
+        const at = tracks.findIndex((t) => t.id === body.track);
+        if (at < 0) throw badRequest('Choose a song in that playlist.');
+        track = tracks[at]!;
+        after = tracks.slice(at + 1, at + 1 + 15);
       }
       const alexaName = c.getState(sp.alexa)?.attributes.friendly_name;
       let source = spotifyNameFor(sp, strings(a.source_list), typeof alexaName === 'string' ? alexaName : undefined);
@@ -225,7 +257,18 @@ async function command(c: HomeAssistantClient, body: Cmd): Promise<Record<string
       lastSpeaker = sp.id;
       const playingThere = typeof a.source === 'string' && a.source === source && !woke;
       if (!playingThere) await call('select_source', { source });
-      if (list) {
+      if (track && list) {
+        // One song, then the playlist's next songs queued behind it (Home Assistant starts a song on its own, not
+        // "the playlist from here"), in the background so the wall answers at once.
+        await call('play_media', { media_content_id: track.id, media_content_type: track.type });
+        lastList = list;
+        void (async () => {
+          for (const next of after) {
+            try { await call('play_media', { media_content_id: next.id, media_content_type: next.type, enqueue: 'add' }); }
+            catch { break; }
+          }
+        })();
+      } else if (list) {
         await call('play_media', { media_content_id: list.id, media_content_type: list.type });
         lastList = list;
       } else if (!woke && player.state !== 'playing' && body.action === 'speaker' && typeof body.list === 'string') {
@@ -249,6 +292,16 @@ export async function deiseMusicPanel(ctx: PanelApiCtx): Promise<Response | null
     const c = await client();
     if (!c) return json({ connected: false, now: null, speakers: [], lists: [], listsProblem: null, last: { speaker: lastSpeaker, list: lastList } });
     return json(await stateOf(c));
+  }
+
+  if (ctx.method === 'GET' && sub === '/tracks') {
+    const c = await client();
+    if (!c) return json({ tracks: [], problem: 'The house is not connected.' });
+    const id = new URL(ctx.req.url).searchParams.get('list') ?? '';
+    const list = (await playlists(c).catch(() => [])).find((l) => l.id === id);
+    if (!list) return json({ tracks: [], problem: 'That playlist is not on your Spotify any more.' });
+    try { return json({ tracks: await tracksOf(c, list), problem: null }); }
+    catch { return json({ tracks: [], problem: 'The songs could not be read just now.' }); }
   }
 
   if (ctx.method === 'GET' && sub === '/art') {

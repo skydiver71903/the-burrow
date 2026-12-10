@@ -157,7 +157,7 @@ const ALLOWED_SERVICES = new Map<string, ReadonlySet<string>>([
 /** THE DÉISE: what the wall's music card may ask of the Spotify player. */
 const DEISE_SPOTIFY_SERVICES: ReadonlySet<string> = new Set([
   'media_play_pause', 'media_play', 'media_pause', 'media_next_track', 'media_previous_track',
-  'volume_set', 'shuffle_set', 'repeat_set', 'select_source', 'play_media',
+  'volume_set', 'shuffle_set', 'repeat_set', 'select_source', 'play_media', 'media_seek',
 ]);
 
 function validServiceData(

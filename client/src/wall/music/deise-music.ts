@@ -27,6 +27,13 @@ function set(next: Partial<DeiseMusicView>) {
   for (const listener of listeners) listener();
 }
 
+/** After a seek, the bar shows the new spot at once, before the player is read again. */
+export function deiseSeekLocally(position: number) {
+  const now = view.state?.now;
+  if (!now) return;
+  set({ state: { ...view.state!, now: { ...now, position } }, readAt: Date.now() });
+}
+
 async function read() {
   if (timer) clearTimeout(timer);
   const asked = ++reads;
@@ -54,12 +61,12 @@ export function useDeiseMusic(): DeiseMusicView {
 }
 
 /** Send one command; the card shows the wait, then reads the player again. */
-export async function deiseMusic(action: DeiseMusicAction, speaker?: string, list?: string, waiting = ''): Promise<void> {
+export async function deiseMusic(action: DeiseMusicAction, speaker?: string, list?: string, waiting = '', extra: { track?: string; position?: number } = {}): Promise<void> {
   if (view.busy && action !== 'toggle') return;
   // `waiting` says what the wall is doing while a slow command runs (waking an Echo).
   set({ busy: true, problem: waiting });
   try {
-    const result = await api.panelDeiseMusicCmd(action, speaker, list);
+    const result = await api.panelDeiseMusicCmd(action, speaker, list, extra);
     set({
       busy: false,
       problem: result.ok ? '' : result.message ?? 'Spotify did not answer.',

@@ -2461,7 +2461,8 @@ export type DeiseMusicState = {
   connected: boolean; now: DeiseMusicNow | null; speakers: DeiseSpeakerState[]; lists: DeisePlaylist[]; listsProblem: string | null;
   last: { speaker: string; list: DeisePlaylist | null };
 };
-export type DeiseMusicAction = 'toggle' | 'next' | 'back' | 'louder' | 'quieter' | 'shuffle' | 'repeat' | 'speaker' | 'play' | 'refresh';
+export type DeiseMusicAction = 'toggle' | 'next' | 'back' | 'louder' | 'quieter' | 'shuffle' | 'repeat' | 'speaker' | 'play' | 'track' | 'seek' | 'refresh';
+export type DeiseTrack = { id: string; type: string; title: string };
 export type DeiseMusicResult = { ok: boolean; message?: string; asleep?: string; speaker?: string };
 export type WallMusicAction = 'play' | 'pause' | 'next' | 'back' | 'volume';
 /** What a wall music command answers: confirmed, sent but unconfirmed, refused for a moment, or a question first. */
@@ -3765,8 +3766,10 @@ export const api = {
   panelMusicState: () => call<WallMusicState>('/api/panel/m/music/state'),
   /** THE DÉISE: Erik's Spotify on the Echos. */
   panelDeiseMusic: () => call<DeiseMusicState>('/api/panel/m/music/deise/state'),
-  panelDeiseMusicCmd: (action: DeiseMusicAction, speaker?: string, list?: string) =>
-    call<DeiseMusicResult>('/api/panel/m/music/deise/cmd', { method: 'POST', body: JSON.stringify({ action, speaker, list }) }),
+  panelDeiseMusicCmd: (action: DeiseMusicAction, speaker?: string, list?: string, extra: { track?: string; position?: number } = {}) =>
+    call<DeiseMusicResult>('/api/panel/m/music/deise/cmd', { method: 'POST', body: JSON.stringify({ action, speaker, list, ...extra }) }),
+  panelDeiseTracks: (list: string) =>
+    call<{ tracks: DeiseTrack[]; problem: string | null }>(`/api/panel/m/music/deise/tracks?list=${encodeURIComponent(list)}`),
   panelMusicControl: (room: string, action: WallMusicAction, value?: number) =>
     call<WallMusicResult>('/api/panel/m/music/control', { method: 'POST', body: JSON.stringify({ room, action, value }) }),
   panelMusicPlay: (id: string, rooms: string[] | undefined, confirmation?: string) =>
