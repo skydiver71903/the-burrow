@@ -27,6 +27,9 @@ import { MusicHomeCard } from './Music.tsx';
 import { TasksTodayCard } from './Tasks.tsx';
 import { PensieveHomeRow } from './PensieveHome.tsx';
 import { ZoneHome } from './ZoneMode.tsx';
+
+/** THE DÉISE: Zone Mode (timed chore zones for the kids) is off (Erik, Dec 10); its code stays. */
+const ZONE_ON = false;
 import { footprint, kept, keptPage, recordFootprint } from '../kept.ts';
 
 type Props = { me: Person; go: (href: string) => void };
@@ -83,7 +86,7 @@ export function Home({ me, go }: Props) {
       {plan && widgets ? (
         <div className="home-cols">
           <div className="home-left">
-            {widgets.tasks ? <ZoneHome key={me.id} me={me} tasks={widgets.tasks} onGirlCountdown={setZoneCountdown} /> : null}
+            {ZONE_ON && widgets.tasks ? <ZoneHome key={me.id} me={me} tasks={widgets.tasks} onGirlCountdown={setZoneCountdown} /> : null}
             <HomeUpNext plan={plan} go={go} />
             <HomeYoursToday plan={plan} go={go} />
             <HomeDoneFold plan={plan} go={go} />
