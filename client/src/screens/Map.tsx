@@ -588,42 +588,35 @@ const scribbleRoom = (id: keyof typeof MAP_PLAN.rooms, dx = 0, dz = 0) => ({
   x: MAP_PLAN.rooms[id].center.x + dx * canvas.scale,
   y: MAP_PLAN.rooms[id].center.y + dz * canvas.scale,
 });
-const tvBookcase = scribbleFurniture(1, 'bookcase');
-const coffeeRun = scribbleFurniture(1, 'kitchen-l-counter');
-const diningTable = scribbleFurniture(1, 'dining');
+// THE DÉISE: the family's own house (tools/map/deise-house.ts).
+const sonyTv = scribbleFurniture(1, 'tv');
+const diningTable = scribbleFurniture(1, 'dining-table');
+const piano = scribbleFurniture(1, 'piano');
 
 export const MAP_SCRIBBLES: Record<1 | 2, readonly MapScribble[]> = {
   1: [
-    { text: 'Sony TV', ...scribbleAt(tvBookcase.x, tvBookcase.z), rotate: -90 },
-    { text: 'coffee', ...scribbleAt(coffeeRun.x + coffeeRun.w / 2 - .225,
-      coffeeRun.z + coffeeRun.d / 2 - .4) },
+    { text: 'Sony TV', ...scribbleAt(sonyTv.x - .6, sonyTv.z), rotate: -90 },
+    { text: 'piano', ...scribbleAt(piano.x + .2, piano.z + 2.1) },
     { text: 'front door', ...scribbleOpening(1, 'front_door', 0, -.45) },
-    { text: 'back door', ...scribbleOpening(1, 'bay_door', 0, .45) },
-    { text: 'garage door', ...scribbleOpening(1, 'garage_doorway', -.45, .4), onParch: true },
-    { text: 'entry', ...scribbleRoom('entry', -.55, -.15), rotate: -3 },
+    { text: 'back door', ...scribbleOpening(1, 'back_door', -1.2, 0) },
   ],
-  2: [{ text: 'hallway', ...scribbleRoom('hallway', -.6, -.15), rotate: -2 }],
+  2: [{ text: 'stairs', ...scribbleRoom('hall', -.6, -1.2), rotate: -2 }],
 };
 
 // Painted-floor label positions. These move only the printed names; room
 // polygons, device coordinates, crops, and touch regions stay on the plan.
 const labelAt = scribbleAt;
 export const MAP_ROOM_LABEL_OVERRIDES: Record<string, { x: number; y: number; rotate?: number; size?: 'tight' | 'tiny'; lines?: readonly string[] }> = {
-  dining: { ...labelAt(diningTable.x, diningTable.z), size: 'tight' },
+  dining: { ...labelAt(diningTable.x + 2.6, diningTable.z - 1.2), size: 'tight' },
   kitchen: { ...MAP_PLAN.rooms.kitchen.center },
   living: { ...MAP_PLAN.rooms.living.center },
-  study: { ...MAP_PLAN.rooms.study.center },
-  pantry: { ...MAP_PLAN.rooms.pantry.center, size: 'tight' },
-  'guest-bath': { ...MAP_PLAN.rooms['guest-bath'].center, size: 'tiny' },
-  stairs1: { ...MAP_PLAN.rooms.stairs1.center, size: 'tight' },
+  yard: { ...MAP_PLAN.rooms.yard.center, size: 'tight' },
+  closet: { ...MAP_PLAN.rooms.closet.center, size: 'tiny' },
+  bath: { ...MAP_PLAN.rooms.bath.center, size: 'tiny' },
+  hall: { ...MAP_PLAN.rooms.hall.center, size: 'tight' },
   master: { ...MAP_PLAN.rooms.master.center },
-  'master-bath': { ...MAP_PLAN.rooms['master-bath'].center },
-  'kids-1': { ...MAP_PLAN.rooms['kids-1'].center, size: 'tight' },
-  laundry: { ...MAP_PLAN.rooms.laundry.center, size: 'tiny' },
-  bath: { ...MAP_PLAN.rooms.bath.center, size: 'tiny', lines: ['Family', 'Bath'] },
-  playroom: { ...MAP_PLAN.rooms.playroom.center, size: 'tight' },
-  'kids-2': { ...MAP_PLAN.rooms['kids-2'].center },
-  stairs2: { ...MAP_PLAN.rooms.stairs2.center, size: 'tight' },
+  guest: { ...MAP_PLAN.rooms.guest.center },
+  office: { ...MAP_PLAN.rooms.office.center },
 };
 
 const position = (x: number, y: number): MapPosition => ({

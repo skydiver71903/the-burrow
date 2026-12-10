@@ -57,31 +57,52 @@ const DOOR_CLASSES = new Set([
 const MOTION_CLASSES = new Set(['motion', 'occupancy']);
 
 const AREA_ROOMS: Readonly<Record<string, string>> = {
+  // THE DÉISE: Home Assistant's areas in this house, by the Map's rooms.
   kitchen: 'kitchen',
-  living_room: 'living',
   dining_room: 'dining',
-  entry: 'entry',
-  guest_bathroom: 'guest-bath',
-  pantry: 'pantry',
-  study: 'study',
-  porch: 'porch',
-  front_porch: 'porch',
-  garage: 'garage',
-  stairs: 'stairs1',
-  hallway: 'hallway',
-  upstairs_hall: 'hallway',
+  dinning_room: 'dining',
+  living_room: 'living',
+  grounds: 'yard',
+  outside: 'yard',
+  yard: 'yard',
+  bedroom: 'master',
   master_bedroom: 'master',
-  primary_bedroom: 'master',
-  master_bathroom: 'master-bath',
-  primary_bath: 'master-bath',
-  kids_room_1: 'kids-1',
-  kids_room_2: 'kids-2',
-  family_bath: 'bath',
-  kid_bathroom: 'bath',
-  laundry: 'laundry',
-  playroom: 'playroom',
-  g: 'master',
+  guest_room: 'guest',
+  office: 'office',
+  bathroom: 'bath',
+  closet: 'closet',
+  hallway: 'hall',
+  hall: 'hall',
 };
+
+/**
+ * THE DÉISE: where each of the family's devices stands, by its Home Assistant id, as Erik placed
+ * them (2026-12-04 mockup and 2026-12-09): x and y in percent of the 1067 px plan canvas. A device
+ * here is placed at its spot even when Home Assistant gives it no area; anything else (the child
+ * locks, the attic's two sockets until the attic is drawn) waits in the Keeper's unsorted drawer.
+ */
+export const DEISE_PLACEMENTS: Readonly<Record<string, Placement>> = Object.fromEntries(([
+  ['switch.kitchen_kitchen_window_socket', 'kitchen', 1, 556, 82],
+  ['switch.side_board_socket', 'dining', 1, 548, 192],
+  ['switch.dinning_room_window_socket', 'dining', 1, 655, 252],
+  ['switch.dinning_room_piano_socket', 'dining', 1, 339, 262],
+  ['switch.dinning_room_arch_socket', 'dining', 1, 560, 328],
+  ['switch.living_room_corner_light_socket', 'living', 1, 648, 612],
+  ['switch.living_room_stairs_socket', 'living', 1, 400, 455],
+  ['media_player.family_tv', 'living', 1, 648, 520],
+  ['climate.nest_thermostat', 'living', 1, 600, 470],
+  ['switch.grounds_garage_socket', 'yard', 1, 785, 470],
+  ['switch.outside_channel_1_socket', 'yard', 1, 708, 300],
+  ['switch.outside_channel_2_socket', 'yard', 1, 708, 345],
+  ['switch.outside_channel_3_socket', 'yard', 1, 708, 390],
+  ['switch.bedroom_room_tree_socket', 'master', 2, 662, 82],
+] as const).map(([id, room, floor, sx, sy]) => [id, {
+  room, floor,
+  // the sketch's units to canvas percent, as tools/map/deise-house.ts draws the plan
+  x: Number(((200 + (sx - 325) * 1.45) / 1067 * 100).toFixed(2)),
+  y: Number(((100 + (sy - 55) * 1.45) / 1067 * 100).toFixed(2)),
+}]));
+
 
 const ROOM_BY_ID: ReadonlyMap<string, MapRoom> = new Map(
   ROOMS.map((room) => [room.id, room]),
@@ -99,6 +120,8 @@ export function deriveMapKind(state: HAState): MapKind | undefined {
     if (MOTION_CLASSES.has(deviceClass)) return 'motion';
   }
   if (domain === 'sensor' && deviceClass === 'temperature') return 'temp';
+  // THE DÉISE: the thermostat gives its room a temperature, as a sensor would
+  if (domain === 'climate') return 'temp';
   return undefined;
 }
 
@@ -196,10 +219,25 @@ function areaPlacement(area: string | null | undefined, entityId: string): Place
 }
 
 /** The name the house itself would give this entity, friendly_name first. */
+/** THE DÉISE: names Erik gave a device in chat, over Home Assistant's. */
+const DEISE_NAMES: Readonly<Record<string, string>> = {
+  'switch.outside_channel_1_socket': 'Bush lights',
+  'switch.outside_channel_2_socket': 'Outside 2',
+  'switch.outside_channel_3_socket': 'Outside 3',
+  'switch.grounds_garage_socket': 'Fence lights',
+  'switch.side_board_socket': 'Sideboard',
+  'switch.dinning_room_window_socket': 'Dining window',
+  'switch.kitchen_kitchen_window_socket': 'Kitchen window',
+  'media_player.family_tv': 'Sony TV',
+};
+
 export function houseDisplayName(state: HAState): string {
+  const named = DEISE_NAMES[state.entity_id];
+  if (named) return named;
   const friendlyName = state.attributes.friendly_name;
   if (typeof friendlyName === 'string' && friendlyName.trim()) {
-    return friendlyName.trim();
+    // a smart plug's name says "Socket"; the Map names the lamp
+    return friendlyName.trim().replace(/\s+socket$/i, '').replace(/\s{2,}/g, ' ');
   }
   const objectId = state.entity_id.slice(state.entity_id.indexOf('.') + 1);
   return objectId
@@ -224,6 +262,10 @@ export function seedMapEntities(
      VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL, ?)
      ON CONFLICT(entity_id) DO NOTHING`,
   );
+  const place = db.query(
+    `UPDATE map_entities SET room = ?, floor = ?, x = ?, y = ?, room_x = NULL, room_y = NULL, updated_at = ?
+      WHERE entity_id = ?`,
+  );
   const persistedPlacement = db.query<{ room: string | null }, [string]>(
     `SELECT room
        FROM map_entities
@@ -238,14 +280,21 @@ export function seedMapEntities(
   };
 
   db.transaction(() => {
+    // THE DÉISE: a row still standing in a room of the sample house goes back to the unsorted drawer
+    const rooms = [...ROOM_BY_ID.keys()];
+    db.query(`UPDATE map_entities SET room = NULL, floor = NULL, x = NULL, y = NULL, room_x = NULL, room_y = NULL, updated_at = ?
+      WHERE room IS NOT NULL AND room NOT IN (${rooms.map(() => '?').join(',')})`).run(updatedAt, ...rooms);
     for (const state of states) {
       const kind = deriveMapKind(state);
       if (!kind) continue;
       result.eligible += 1;
-      const placement = kind === 'camera'
-        ? cameraPlacement(state.entity_id)
-          ?? areaPlacement(entityAreas.get(state.entity_id), state.entity_id)
-        : areaPlacement(entityAreas.get(state.entity_id), state.entity_id);
+      const guessed = DEISE_PLACEMENTS[state.entity_id]
+        ?? (kind === 'camera'
+          ? cameraPlacement(state.entity_id)
+            ?? areaPlacement(entityAreas.get(state.entity_id), state.entity_id)
+          : areaPlacement(entityAreas.get(state.entity_id), state.entity_id));
+      // a spot in a room this house does not have is no spot at all
+      const placement = guessed && ROOM_BY_ID.has(guessed.room) ? guessed : undefined;
 
       const changes = insert.run(
         state.entity_id,
@@ -258,7 +307,14 @@ export function seedMapEntities(
         updatedAt,
       ).changes;
       if (changes > 0) result.inserted += 1;
-      else result.existing += 1;
+      else {
+        result.existing += 1;
+        // THE DÉISE: a row left unplaced, or placed in a room of the sample house, takes its spot here
+        const was = persistedPlacement.get(state.entity_id);
+        if (was && (was.room === null || !ROOM_BY_ID.has(was.room))) {
+          place.run(placement?.room ?? null, placement?.floor ?? null, placement?.x ?? null, placement?.y ?? null, updatedAt, state.entity_id);
+        }
+      }
 
       const persisted = persistedPlacement.get(state.entity_id);
       if (!persisted) {

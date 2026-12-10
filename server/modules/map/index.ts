@@ -71,19 +71,13 @@ const FLOORS = ([1, 2] as const).map((floor) => ({
 const MOTION_RECENT_MS = 30_000;
 const DOG_RESTING_MS = 20 * 60 * 1_000;
 export const DOG_SENSOR_ROOMS = {
+  // THE DÉISE: the family's rooms; a camera this house does not have simply never reports.
   dining: 'dining',
-  dining2: 'dining',
-  front_door: 'entry',
-  backyard: null,
-  stairs: 'stairs1',
-  hallway_1: 'hallway',
-  hallway_2: 'hallway',
-  littles_room: 'kids-1',
-  kids_room_1: 'kids-1',
-  kids_room_2: 'kids-2',
+  front_door: 'living',
+  backyard: 'yard',
+  stairs: 'living',
+  hallway: 'hall',
   kitchen: 'kitchen',
-  playroom: 'playroom',
-  study: 'study',
 } as const satisfies Record<string, string | null>;
 const PANEL_ACTOR = {
   kind: 'agent',
@@ -623,6 +617,16 @@ function dogPresence(
   };
 }
 
+/** A temperature sensor's state, or (THE DÉISE) a thermostat's current_temperature. */
+function roomTemperature(state: HAState | undefined): number {
+  if (!state) return NaN;
+  if (state.entity_id.startsWith('climate.')) {
+    const t = state.attributes.current_temperature;
+    return typeof t === 'number' ? t : Number(t);
+  }
+  return Number(state.state);
+}
+
 function motionRecent(state: HAState | undefined, at: Date): boolean {
   if (!state) return false;
   if (state.state === 'on') return true;
@@ -740,7 +744,7 @@ function state(
       const roomEntities = byRoom.get(room.id) ?? [];
       const temperature = roomEntities
         .filter((entity) => entity.kind === 'temp')
-        .map((entity) => Number(client?.getState(entity.entity_id)?.state))
+        .map((entity) => roomTemperature(client?.getState(entity.entity_id)))
         .find(Number.isFinite);
       const hasRecentMotion = roomEntities
         .filter((entity) => entity.kind === 'motion')

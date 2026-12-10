@@ -284,7 +284,8 @@ function Spells({ spells, busy, leaving, onCast }: { spells: readonly MapSpell[]
 
 /** Lit candles on a floor, for its heading. */
 export function wallMapLit(state: MapPanelBlock, floor: 1 | 2): number {
-  return state.devices.filter((device) => device.floor === floor && device.kind === 'light' && device.state === 'on').length;
+  // THE DÉISE: the plugged-in lamps (switches) are candles too
+  return state.devices.filter((device) => device.floor === floor && (device.kind === 'light' || device.kind === 'switch') && device.state === 'on').length;
 }
 
 export type WallMapProps = {
