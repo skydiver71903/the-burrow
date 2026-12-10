@@ -399,7 +399,7 @@ export function MapDogPair({
       role={shown ? 'img' : undefined}
       aria-hidden={shown ? undefined : true}
       aria-label={shown
-        ? `Biscuit and Pip are ${shown.sleeping ? 'sleeping' : 'awake'} in ${shown.roomLabel}`
+        ? `Whiskey is ${shown.sleeping ? 'sleeping' : 'awake'} in ${shown.roomLabel}`
         : undefined}
     >
       {shown ? (

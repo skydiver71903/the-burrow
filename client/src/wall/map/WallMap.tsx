@@ -226,10 +226,10 @@ const KEY: { glyph: ReactNode; words: string }[] = [
   },
   {
     glyph: (
-      // The key draws the same Biscuit and Pip the floors draw (ISC-21), at the key's size.
+      // The key draws the same Whiskey the floors draw (ISC-21), at the key's size.
       <span className="wall-map-key-dogs"><DogsGlyph awake /></span>
     ),
-    words: 'the dogs',
+    words: 'Whiskey',
   },
 ];
 

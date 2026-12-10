@@ -30,7 +30,7 @@ export function WallMapDogs({ floor, spot, targetSpot }: { floor: 1 | 2; spot: D
   const awake = !shown.sleeping;
   return (
     <div className="wmf-dogs map-dog-pair-drift" data-wmf-dogs={shown.room} style={{ left: shown.x, top: shown.y }}
-      role="img" aria-label={`Biscuit and Pip are ${awake ? 'awake' : 'resting'} in the ${shown.roomLabel}`}>
+      role="img" aria-label={`Whiskey is ${awake ? 'awake' : 'resting'} in the ${shown.roomLabel}`}>
       <div className={`wmf-dogs-move map-dog-transfer-${transfer.phase}`}>
         <DogsGlyph awake={awake} />
         <span className="wmf-ribbon" aria-hidden="true">{awake ? 'awake' : 'resting'}</span>
