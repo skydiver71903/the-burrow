@@ -105,3 +105,10 @@
 .wall-ktimer b { font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
 .wall-ktimer small { font-size: 20px; color: var(--on-bg-2); max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wall-ktimer.is-done { border-color: var(--gold); }
+
+/* THE DÉISE (Dec 9): "DÚN GARBHÁN" centred under "THE DÉISE". Each line's tracking leaves a space after its last
+   letter (.34em of 46px on the name, .3em of 20px here), so the line takes the name's trailing space off its right
+   and gives its own back on its left: the letters themselves line up on one centre. */
+.wall-header .wall-word small:not(.wall-lost) { text-align: center; margin-right: .78em; padding-left: .3em; }
+/* The doors' words centred on each other (Erik, Dec 9: "just looks cleaner"). */
+.wall-dock .wall-door-words { text-align: center; }
