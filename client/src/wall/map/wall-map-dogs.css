@@ -14,7 +14,7 @@
 .wmd-eye { fill: var(--surface-2); stroke: var(--map-ink); stroke-width: 1.2; }
 .wmd-paper-line { fill: none; stroke: var(--surface-2); stroke-width: 1.4; stroke-linecap: round; }
 
-/* resting, each breathes on her own count (the old lumps' breath, moved to the figures) */
+/* resting, he breathes on his own count (the old lumps' breath, moved to the figures) */
 .wmd-dog { transform-box: fill-box; transform-origin: 50% 100%; }
 .is-resting .wmd-dog { animation: wmd-breathe 3.6s ease-in-out infinite; }
 @keyframes wmd-breathe { 50% { transform: scale(1.02, 1.05); } }

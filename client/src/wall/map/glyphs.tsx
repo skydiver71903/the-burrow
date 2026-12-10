@@ -105,15 +105,15 @@ export function GramophoneGlyph({ playing }: { playing: boolean }): ReactElement
 }
 
 // ------------------------------------------------------------------------ the dog (run ISA ISC-21)
-// One viewBox unit is half a CSS pixel: she is drawn in 144 x 72 inside the 72 x 36 box the layout
+// One viewBox unit is half a CSS pixel: he is drawn in 144 x 72 inside the 72 x 36 box the layout
 // keeps (marks.ts DOGS_DRAWN). Every fill and stroke is a class wall-map-dogs.css gives a token.
 
 /**
  * THE DÉISE: Whiskey, the family's English cream golden retriever (Erik, 2026-12-09), in the
- * same etched ink, told by line, never colour: her pale cream coat is bare paper, her feathering
- * (chest, legs, tail, ears) fine wavy strokes of the fine ink, her nose and eye solid. Resting:
- * lying down facing left, chin on her paws, eyes shut, breathing, with a "z". Awake: sitting up.
- * She is drawn in the middle of the 144 x 72 box the pair once filled.
+ * same etched ink, told by line, never colour: his pale cream coat is bare paper, his feathering
+ * (chest, legs, tail, ears) fine wavy strokes of the fine ink, his nose and eye solid. Resting:
+ * lying down facing left, chin on his paws, eyes shut, breathing, with a "z". Awake: sitting up.
+ * He is drawn in the middle of the 144 x 72 box the pair once filled.
  */
 function WhiskeyLying(): ReactElement {
   const body = 'M56 70C50 62 53 51 64 47C78 42 100 42 114 46C126 49 132 57 131 64C131 67 130 69 129 70Z';
@@ -125,7 +125,7 @@ function WhiskeyLying(): ReactElement {
       <path className="wmd-under" d={body} />
       <path className="wmd-under" d={paws} />
       <path className="wmd-line" d={body.slice(0, -1)} />
-      {/* her hind leg, folded under */}
+      {/* his hind leg, folded under */}
       <path className="wmd-line" d="M104 70C102 60 110 53 120 55C127 57 129 64 127 70" />
       {/* the feathered tail, sweeping out behind */}
       <path className="wmd-line" d="M129 62C136 59 141 64 142 70" />
@@ -136,11 +136,11 @@ function WhiskeyLying(): ReactElement {
       <path className="wmd-fine" d="M33 70v-2M36.5 70v-2" />
       <path className="wmd-under" d={head} />
       <path className="wmd-line" d={head} />
-      {/* the soft ear falling against her cheek, feathered at the tip */}
+      {/* the soft ear falling against his cheek, feathered at the tip */}
       <path className="wmd-line" d="M60 45C56 49 56 57 59 62C63 61 65 53 63 47" />
       <path className="wmd-fine" d="M58.5 59l-1.5 2.5M61 60.5l-.5 2.5" />
       <ellipse className="wmd-solid" cx={36.6} cy={58.2} rx={2.2} ry={1.7} />
-      {/* the shut eye and the line of her mouth */}
+      {/* the shut eye and the line of his mouth */}
       <path className="wmd-fine" d="M47.5 55q2.5 1.6 5 0M37.5 61.5q4 1.2 8 0" />
     </g>
   );
@@ -154,7 +154,7 @@ function WhiskeySitting(): ReactElement {
       <title>Whiskey</title>
       <path className="wmd-under" d={body} />
       <path className="wmd-line" d={body.slice(0, -1)} />
-      {/* her haunch and front legs */}
+      {/* his haunch and front legs */}
       <path className="wmd-line" d="M88 70C86 61 92 53 101 55M75 70V53M81 70V55" />
       <path className="wmd-fine" d="M73 70h3M79 70h3" />
       {/* the feathered chest and the tail along the floor */}

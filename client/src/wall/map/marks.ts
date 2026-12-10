@@ -1085,7 +1085,10 @@ export function dogSpot(state: MapPanelBlock, floor: 1 | 2, g: FloorGeometry, av
     x: clamp(rect.x + rect.w * fx!, rect.x + box.w / 2, rect.x + rect.w - box.w / 2),
     y: clamp(rect.y + rect.h * fy!, rect.y - box.top, rect.y + rect.h - box.bottom),
   }));
-  const candidates = [
+  // THE DÉISE: Whiskey sleeps where the living room meets the dining room, so with no camera
+  // ('den') he lies on that shared line, at whichever point along it is clearest of the marks.
+  const den = dogs.mode === 'den' ? denLine(g) : null;
+  const candidates = den ? [...(prefer ? [prefer] : []), ...den] : [
     ...(prefer ? [prefer] : []),
     ...within(DOGS_BOX), ...within({ w: DOGS_DRAWN.ribbon.w, top: DOGS_DRAWN.glyph.top, bottom: DOGS_DRAWN.ribbon.bottom }),
   ];
@@ -1095,7 +1098,20 @@ export function dogSpot(state: MapPanelBlock, floor: 1 | 2, g: FloorGeometry, av
     : a.clear ? a.berth > b.berth + 0.5 : a.drawn > b.drawn + 0.5);
   let best = candidates[0]!; let bestScore = score(best);
   for (const c of candidates.slice(1)) { const s = score(c); if (better(s, bestScore)) { best = c; bestScore = s; } }
+  // The den keeps him in the archway's middle: the first point along it that touches nothing wins.
+  const denPick = den?.find((c) => score(c).clear);
+  if (denPick) best = denPick;
   return { room: roomId, roomLabel: room.label, floor, x: round(best.x), y: round(best.y), mode: dogs.mode, awake: dogs.mode === 'awake' };
+}
+
+/** Points along the wall the living room shares with the dining room (THE DÉISE's den), on the floor. */
+export const DEN_ROOMS = ['living', 'dining'] as const;
+function denLine(g: FloorGeometry): Point[] {
+  const a = PLAN_ROOMS[DEN_ROOMS[0]]?.crop; const b = PLAN_ROOMS[DEN_ROOMS[1]]?.crop;
+  if (!a || !b) return [];
+  const y = a.y; // the dining room sits on top of the living room: its bottom is the living room's top
+  const x0 = Math.max(a.x, b.x); const x1 = Math.min(a.x + a.w, b.x + b.w);
+  return [.42, .36, .48, .3, .54, .25].map((f) => canvasToFloor(g, { x: x0 + (x1 - x0) * f, y }));
 }
 
 /**

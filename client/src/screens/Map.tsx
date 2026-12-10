@@ -254,7 +254,7 @@ export function resolveMapDogTarget(
     if (room && crop) {
       const den = dogs.mode === 'den';
       const candidates = den
-        ? [{ xFraction: .76, yFraction: .74 }]
+        ? [{ xFraction: .42, yFraction: 0 }] // THE DÉISE: Whiskey sleeps on the living room's wall with the dining room
         : [
             { xFraction: .24, yFraction: .30 },
             { xFraction: .76, yFraction: .30 },
@@ -274,7 +274,7 @@ export function resolveMapDogTarget(
         ));
       return {
         room: room.id,
-        roomLabel: room.label,
+        roomLabel: den ? 'between the Living Room and the Dining Room' : `the ${room.label}`,
         floor: floor.floor,
         ...position,
         mode: dogs.mode,
@@ -399,7 +399,7 @@ export function MapDogPair({
       role={shown ? 'img' : undefined}
       aria-hidden={shown ? undefined : true}
       aria-label={shown
-        ? `Whiskey is ${shown.sleeping ? 'sleeping' : 'awake'} in ${shown.roomLabel}`
+        ? `Whiskey is ${shown.sleeping ? 'sleeping' : 'awake'} ${shown.roomLabel.startsWith('between') ? '' : 'in '}${shown.roomLabel}`
         : undefined}
     >
       {shown ? (
