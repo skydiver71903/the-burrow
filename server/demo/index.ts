@@ -82,6 +82,8 @@ export function isCalendarDemo(db?: DB): boolean {
 export function isPensieveDemo(db?: DB): boolean {
   if (!isDemoMode()) return false;
   if (hasEnv('BURROW_IMMICH_URL', 'BURROW_IMMICH_KEY')) return false;
+  // THE DÉISE: the family's iCloud shared album is real photos, not the demo's.
+  if (process.env.BURROW_ICLOUD_ALBUM?.trim()) return false;
   if (db) {
     try {
       const hasSync = db.query<{ one: number }, []>('SELECT 1 AS one FROM pensieve_sync LIMIT 1').get();

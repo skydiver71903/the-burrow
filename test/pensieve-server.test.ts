@@ -180,7 +180,11 @@ describe('F1 · the Immich door (C9, C10, C11)', () => {
     const files = sources();
     expect(files.length).toBeGreaterThanOrEqual(6); // audit the audit: the corpus is the real module
     const callers = files.filter(({ src }) => /\bfetch\s*\(/.test(src)).map(({ f }) => f);
-    expect(callers).toEqual(['immich.ts']);
+    // THE DÉISE: the iCloud shared-album reader is the one other door, and it only speaks to Apple.
+    expect([...callers].sort()).toEqual(['icloud.ts', 'immich.ts']);
+    const icloud = readFileSync(join(dir, 'icloud.ts'), 'utf8');
+    expect(icloud).toContain('icloud-content');
+    expect(icloud).toContain('https://ckdatabasews.icloud.com/');
     const immich = readFileSync(join(dir, 'immich.ts'), 'utf8');
     expect(immich.match(/\bfetch\s*\(/g)).toHaveLength(1);
     expect(immich).toContain('process.env.BURROW_IMMICH_URL');

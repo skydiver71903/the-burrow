@@ -15,11 +15,12 @@ import { agoWords, rankImages, renderItem, storedItems, uuid, type PensieveItem,
 import { familyPerson, mappedNames, mappedUsers, mappingRows } from './mapping.ts';
 import { pullDay, statusOf, storedPeople, storedToday, yearWindow, type LibraryYear } from './sync.ts';
 import { demoPensieveStoredView, isPensieveDemo } from '../../demo/index.ts';
+import { icloudAlbumKey, icloudStoredView } from './icloud.ts';
 
 export type PensieveYear = { year: number; ago: string; count: number; videos: number; items: PensieveItem[] };
 export type PensieveToday = { status: PensieveStatus; asOf: string | null; date: string; total: number; years: PensieveYear[] };
 export type PensievePerson = { id: string; name: string; immichName: string; userId: string | null; face: string };
-export type PensieveSlide = { year: number; ago: string; people: string[]; place: string | null; src: string };
+export type PensieveSlide = { year: number; ago: string; people: string[]; place: string | null; src: string; caption?: string };
 /** Every year the library holds, newest first; `first` and `last` are its oldest and newest (C42). */
 export type PensieveLibrary = { status: PensieveStatus; asOf: string | null; first: number | null; last: number | null; years: LibraryYear[] };
 /** One page of one year, newest first (C42). */
@@ -47,6 +48,8 @@ type StoredView = {
 /** The stored set, or null when there is none to show (unconfigured counts as none unless demo mode is active). */
 function storedView(db: DB): StoredView | null {
   if (!immichConfig()) {
+    // THE DÉISE: the family's iCloud shared album, when it's set (icloud.ts).
+    if (icloudAlbumKey()) return icloudStoredView(Date.now());
     return isPensieveDemo(db) ? demoPensieveStoredView() : null;
   }
   const stored = storedToday(db);
@@ -216,11 +219,19 @@ function slidesFromStored(stored: StoredView, names: ReadonlyMap<string, string>
     for (const { year, images } of perYear) {
       const image = images[round];
       if (!image || slides.length >= MAX_SLIDES) continue;
-      slides.push({ year: year.year, ago: year.ago, people: wallPeople(image, names), place: image.place, src: `${WALL_MOUNT}/asset/${image.id}/preview` });
+      slides.push({ year: year.year, ago: year.ago, people: wallPeople(image, names), place: image.place, src: `${WALL_MOUNT}/asset/${image.id}/preview`, ...albumCaption(image, stored.day) });
       ids.add(image.id);
     }
   }
   return { slides, ids };
+}
+
+/** THE DÉISE: an album photo not taken on this date says when it was ("April 2019"), not "On this day". */
+function albumCaption(image: StoredItem, day: string): { caption?: string } {
+  if (!icloudAlbumKey() || immichConfig()) return {};
+  const taken = dayOf(Date.parse(image.takenAt), tz());
+  if (taken.slice(5) === day.slice(5)) return {};
+  return { caption: new Date(`${taken}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) };
 }
 
 function liveSlidesFromStored(stored: StoredView, names: ReadonlyMap<string, string>): { slides: PensieveSlide[]; ids: Set<string> } {

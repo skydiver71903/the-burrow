@@ -24,6 +24,10 @@ import { notFound } from '../../lib/http.ts';
 import { cacheForget, cacheKey, cacheRead, cacheWrite, imageType } from './cache.ts';
 import { assetImage, assetInfo, immichConfig, personFace, videoPlayback, type ImmichConfig } from './immich.ts';
 import { uuid, visible } from './items.ts';
+import { icloudAlbumKey, icloudHas, icloudImage } from './icloud.ts';
+
+/** THE DÉISE: how long a browser keeps an album photo the wall showed (five minutes, as Immich's). */
+const WALL_ICLOUD_MAX_AGE_S = 300;
 import { knownPerson } from './view.ts';
 
 export const VERDICT_MS = 5 * 60 * 1000;
@@ -100,6 +104,13 @@ export async function assetImageResponse(
 ): Promise<Response> {
   const id = uuid(rawId);
   const cfg = immichConfig();
+  if (id && !cfg && icloudAlbumKey()) {
+    // THE DÉISE: a photo of the family's iCloud shared album (icloud.ts).
+    if (!icloudHas(id)) throw notFound('no such photo');
+    const got = await icloudImage(db, id, size);
+    if (!got) throw notFound('no such photo');
+    return imageOut(got.bytes, got.type, opts.wall ? WALL_ICLOUD_MAX_AGE_S : FAMILY_MAX_AGE_S);
+  }
   if (!id || !cfg) throw notFound('no such photo');
   const verdict = await verdictFor(db, cfg, id, signal, opts.wall ? WALL_VERDICT_GRACE_MS : undefined);
   if (!verdict?.show || (opts.wall && verdict.video)) throw notFound('no such photo');

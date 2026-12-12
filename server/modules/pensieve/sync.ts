@@ -12,6 +12,7 @@
  * render the stored set, so a slow or absent Immich cannot slow them down.
  */
 
+import { icloudAlbumKey, startIcloudAlbum } from './icloud.ts';
 import type { DB } from '../../db.ts';
 import { dayOf, shiftDay, startOfDay, tz } from '../calendar/time.ts';
 import { ImmichError, immichConfig, listPeople, searchMetadataAll, timelineBuckets, type ImmichConfig, type TimelineBucket } from './immich.ts';
@@ -84,7 +85,7 @@ export function storedPeople(db: DB): { asOf: string; people: StoredPerson[] } |
 
 /** The contract's status in one place, so every surface answers the same. */
 export function statusOf(asOf: string | null, at: number): PensieveStatus {
-  if (!immichConfig() && !isPensieveDemo()) return 'not_connected';
+  if (!immichConfig() && !isPensieveDemo() && !icloudAlbumKey()) return 'not_connected';
   if (!asOf) return 'offline';
   const stamp = Date.parse(asOf);
   return Number.isNaN(stamp) || at - stamp > STALE_AFTER_MS ? 'stale' : 'ok';
@@ -280,6 +281,11 @@ function logOutcome(outcome: SyncOutcome): void {
  * finds the new date, so the set rolls within one poll (C13).
  */
 export function startPensieve(db: DB): void {
+  if (!immichConfig() && icloudAlbumKey()) {
+    // THE DÉISE: photos from the family's iCloud shared album (icloud.ts).
+    startIcloudAlbum();
+    return;
+  }
   if (!immichConfig()) {
     console.log('Pensieve is dormant: BURROW_IMMICH_URL and BURROW_IMMICH_KEY are not both set');
     return;
