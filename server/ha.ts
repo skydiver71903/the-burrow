@@ -651,6 +651,22 @@ export class HomeAssistantClient {
     return fresh;
   }
 
+  /**
+   * THE DÉISE: SpotifyPlus (the Marketplace's Spotify add-on) for what the built-in Spotify can't do: start a
+   * playlist at a chosen song on a chosen speaker. Only its play-context call, on its own player.
+   */
+  async deiseSpotifyPlus(entityId: string, data: { context_uri: string; offset_position: number; device_id: string }): Promise<void> {
+    if (!/^media_player\.[a-z0-9_]+$/.test(entityId)) throw new Error('Invalid SpotifyPlus player');
+    if (!/^spotify:(playlist|album):[A-Za-z0-9]+$/.test(data.context_uri)) throw new Error('That is not a playlist.');
+    if (!Number.isInteger(data.offset_position) || data.offset_position < 0 || data.offset_position > 10_000) throw new Error('That song is not in the playlist.');
+    if (!data.device_id || data.device_id.length > 120) throw new Error('Choose a speaker.');
+    const response = await this.request('/api/services/spotifyplus/player_media_play_context', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ entity_id: entityId, ...data }), signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) throw new Error(`SpotifyPlus did not start it (${response.status})`);
+  }
+
   /** THE DÉISE: Home Assistant's media browser for a player (the Spotify player's playlists). */
   async deiseBrowse(entityId: string, contentType?: string, contentId?: string): Promise<unknown> {
     if (!/^media_player\.[a-z0-9_]+$/.test(entityId)) throw new Error('Invalid music entity');

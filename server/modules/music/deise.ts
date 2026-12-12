@@ -25,6 +25,16 @@ import type { PanelApiCtx } from '../../module.ts';
 
 const WALL_ACTOR = { kind: 'agent', id: 'panel', name: 'Kitchen panel', scopes: [] } as const satisfies Actor;
 
+/**
+ * THE DÉISE (Erik, 2026-12-12): SpotifyPlus's player, when it's set up (BURROW_SPOTIFYPLUS_ENTITY), so a song picked
+ * in a playlist plays the playlist from that song on, and shuffle stays inside the playlist. Without it, the wall
+ * falls back to one song with the next ones queued behind it.
+ */
+export function spotifyPlusEntity(): string | null {
+  const named = process.env.BURROW_SPOTIFYPLUS_ENTITY?.trim();
+  return named && /^media_player\.[a-z0-9_]+$/.test(named) ? named : null;
+}
+
 export function spotifyEntity(): string {
   const named = process.env.BURROW_SPOTIFY_ENTITY?.trim();
   return named && /^media_player\.[a-z0-9_]+$/.test(named) ? named : 'media_player.spotify_wookie';
@@ -255,6 +265,20 @@ async function command(c: HomeAssistantClient, body: Cmd): Promise<Record<string
         if (!source) return { ok: false, asleep: sp.id, message: `The ${sp.label.toLowerCase()} Echo is asleep. Say “Alexa, play Spotify” there, then try again.` };
       }
       lastSpeaker = sp.id;
+      // THE DÉISE: with SpotifyPlus, a playlist (or a song in one) starts as the playlist itself, on the speaker.
+      const plus = spotifyPlusEntity();
+      // Home Assistant's ids carry its account ("spotify://<account>/spotify:playlist:…"); Spotify wants the plain URI.
+      const contextUri = list?.id.replace(/^spotify:\/\/[^/]+\//, '') ?? '';
+      if (plus && list && /^spotify:(playlist|album):/.test(contextUri)) {
+        const at = track ? Math.max(0, (await tracksOf(c, list)).findIndex((t) => t.id === track!.id)) : 0;
+        try {
+          await c.deiseSpotifyPlus(plus, { context_uri: contextUri, offset_position: at, device_id: source });
+          lastList = list;
+          return { ok: true, speaker: sp.id };
+        } catch (error) {
+          console.log(`Music · SpotifyPlus could not start ${list.title}; playing it the old way: ${error instanceof Error ? error.message : error}`);
+        }
+      }
       const playingThere = typeof a.source === 'string' && a.source === source && !woke;
       if (!playingThere) await call('select_source', { source });
       if (track && list) {
@@ -265,7 +289,7 @@ async function command(c: HomeAssistantClient, body: Cmd): Promise<Record<string
         void (async () => {
           for (const next of after) {
             try { await call('play_media', { media_content_id: next.id, media_content_type: next.type, enqueue: 'add' }); }
-            catch { break; }
+            catch (error) { console.log(`Music · Spotify would not queue the next song: ${error instanceof Error ? error.message : error}`); break; }
           }
         })();
       } else if (list) {
