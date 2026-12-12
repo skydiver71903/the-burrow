@@ -15,6 +15,8 @@ export function GroceriesCard({ block, onOpen }: { block: GroceryPanelBlock | nu
   const left = (block?.needs ?? items.length) - shown.length;
   return (
     <section className="wall-card wall-groceries" data-wall-card="groceries" aria-label="Groceries">
+      {/* THE DÉISE (Erik, 2026-12-12): a tap anywhere on the card opens the Groceries page, not only the Add button. */}
+      <button type="button" className="wall-groceries-open" data-wall-groceries-open="" aria-label="Open Groceries" onClick={onOpen} />
       <h2 className="wall-label">Groceries {block ? <em>{block.needs === 0 ? 'nothing needed' : block.needs === 1 ? '1 item' : `${block.needs} items`}</em> : null}</h2>
       {!block ? <p className="wall-groceries-none">The grocery list is not on the wall</p>
         : shown.length === 0 ? <p className="wall-groceries-none">Nothing is needed right now</p>

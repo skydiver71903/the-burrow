@@ -128,3 +128,9 @@
 /* With the inside temperature in the row, the date stands in two lines: the weekday over the day and month. */
 .wall-header:has(> .wall-in) .wall-when { align-items: center; }
 .wall-header:has(> .wall-in) .wall-date { display: flex; flex-direction: column; align-items: flex-end; font-size: 30px; line-height: 1.12; }
+
+/* THE DÉISE (Erik, 2026-12-12): the whole Groceries card is a door to the Groceries page; the Add button sits above it. */
+.wall-groceries-open { all: unset; position: absolute; inset: 0; z-index: 0; cursor: pointer; border-radius: inherit; }
+.wall-groceries-open:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.wall-groceries > :not(.wall-groceries-open) { position: relative; z-index: 1; pointer-events: none; }
+.wall-groceries .wall-groceries-add { pointer-events: auto; }
