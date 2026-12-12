@@ -1,0 +1,150 @@
+/**
+ * THE DÉISE (Erik, 2026-12-12): the wall's Groceries kept in step with the family's AnyList "Store" list, both ways,
+ * through Home Assistant's AnyList integration (BURROW_ANYLIST_TODO, e.g. todo.store).
+ *
+ * - Added on the wall or a phone here → added to AnyList (name, and the amount as AnyList's note).
+ * - Added in AnyList → appears on the wall.
+ * - Checked off (or removed) on either side → done on the other.
+ * - An item already on both sides by the same name is matched, not doubled.
+ *
+ * It runs every 20 seconds, and straight after any change here (kickAnyList). If AnyList or Home Assistant is down,
+ * the wall's list goes on by itself and catches up afterwards. grocery_anylist only remembers which item is which.
+ */
+import type { Actor } from '../../auth.ts';
+import { audit } from '../../audit.ts';
+import type { DB } from '../../db.ts';
+import { now, rid } from '../../lib/ids.ts';
+import { sharedMapHomeAssistant } from '../../demo/index.ts';
+
+const EVERY_MS = 20_000;
+const ACTOR = { kind: 'agent', id: 'anylist', name: 'AnyList', scopes: [] } as const satisfies Actor;
+
+export function anyListEntity(): string | null {
+  const named = process.env.BURROW_ANYLIST_TODO?.trim();
+  return named && /^todo\.[a-z0-9_]+$/.test(named) ? named : null;
+}
+
+const norm = (s: string) => s.toLowerCase().trim().replace(/\s+/g, ' ');
+
+type WallItem = { id: string; name: string; norm_name: string; qty_note: string | null; state: 'active' | 'done' };
+type Link = { item_id: string; uid: string | null; summary: string };
+type ListItem = { uid: string; summary: string; status: string; description?: string | null };
+
+/** What one pass would do, worked out without touching anything (exported for the test). */
+export function plan(wall: readonly WallItem[], links: readonly Link[], list: readonly ListItem[]) {
+  const byId = new Map(wall.map((w) => [w.id, w]));
+  const byUid = new Map(list.map((a) => [a.uid, a]));
+  const linkedUids = new Set(links.flatMap((l) => (l.uid ? [l.uid] : [])));
+  const linkedItems = new Set(links.map((l) => l.item_id));
+  const out = {
+    doneHere: [] as string[], // wall item ids to mark done
+    doneThere: [] as string[], // AnyList uids to complete
+    unlink: [] as string[], // wall item ids whose link is finished with
+    link: [] as { item_id: string; uid: string; summary: string }[],
+    addHere: [] as ListItem[], // AnyList items new to the wall
+    addThere: [] as WallItem[], // wall items new to AnyList
+  };
+  for (const l of links) {
+    const w = byId.get(l.item_id);
+    const a = l.uid ? byUid.get(l.uid) : undefined;
+    if (!l.uid) continue; // added there a moment ago; matched by name below
+    if (!w || w.state === 'done') {
+      if (a && a.status === 'needs_action') out.doneThere.push(a.uid);
+      out.unlink.push(l.item_id);
+    } else if (!a || a.status !== 'needs_action') {
+      out.doneHere.push(w.id);
+      out.unlink.push(l.item_id);
+    }
+  }
+  const openHere = wall.filter((w) => w.state === 'active');
+  const unlinkedHere = new Map<string, WallItem>();
+  for (const w of openHere) if (!linkedItems.has(w.id) || links.some((l) => l.item_id === w.id && !l.uid)) unlinkedHere.set(w.norm_name, w);
+  for (const a of list) {
+    if (a.status !== 'needs_action' || linkedUids.has(a.uid)) continue;
+    const same = unlinkedHere.get(norm(a.summary));
+    if (same) { out.link.push({ item_id: same.id, uid: a.uid, summary: a.summary }); unlinkedHere.delete(same.norm_name); }
+    else out.addHere.push(a);
+  }
+  for (const w of unlinkedHere.values()) if (!linkedItems.has(w.id)) out.addThere.push(w);
+  return out;
+}
+
+let busy = false;
+let again = false;
+let said = '';
+
+async function pass(db: DB): Promise<void> {
+  const entity = anyListEntity();
+  if (!entity) return;
+  const ha = await sharedMapHomeAssistant().catch(() => undefined);
+  if (!ha) return;
+  const list = await ha.deiseTodoItems(entity);
+  const wall = db.query<WallItem, []>(
+    `SELECT id, name, norm_name, qty_note, state FROM grocery_items
+      WHERE state = 'active' OR id IN (SELECT item_id FROM grocery_anylist)`,
+  ).all();
+  const links = db.query<Link, []>('SELECT item_id, uid, summary FROM grocery_anylist').all();
+  const p = plan(wall, links, list);
+  const at = now();
+
+  for (const uid of p.doneThere) await ha.deiseTodo(entity, 'update_item', { item: uid, status: 'completed' });
+  for (const w of p.addThere) {
+    await ha.deiseTodo(entity, 'add_item', { item: w.name, ...(w.qty_note ? { description: w.qty_note } : {}) });
+    db.query('INSERT OR REPLACE INTO grocery_anylist(item_id, uid, summary, synced_at) VALUES (?, NULL, ?, ?)').run(w.id, w.name, at);
+  }
+
+  db.transaction(() => {
+    for (const id of p.doneHere) {
+      db.query("UPDATE grocery_items SET state = 'done', resolved_at = ? WHERE id = ? AND state = 'active'").run(at, id);
+      audit(db, ACTOR, 'grocery.anylist.done', id, {});
+    }
+    for (const id of p.unlink) db.query('DELETE FROM grocery_anylist WHERE item_id = ?').run(id);
+    for (const l of p.link) {
+      db.query('INSERT OR REPLACE INTO grocery_anylist(item_id, uid, summary, synced_at) VALUES (?, ?, ?, ?)').run(l.item_id, l.uid, l.summary, at);
+    }
+    for (const a of p.addHere) {
+      const id = rid('gri');
+      const name = a.summary.trim().slice(0, 120) || 'Something';
+      const note = a.description?.trim() ? a.description.trim().slice(0, 80) : null;
+      db.query(`INSERT INTO grocery_items (id, name, norm_name, qty_note, state, added_by, created_at, resolved_at)
+        VALUES (?, ?, ?, ?, 'active', NULL, ?, NULL)`).run(id, name, norm(name), note, at);
+      db.query('INSERT INTO grocery_anylist(item_id, uid, summary, synced_at) VALUES (?, ?, ?, ?)').run(id, a.uid, a.summary, at);
+      audit(db, ACTOR, 'grocery.anylist.add', id, {});
+    }
+  }).immediate();
+
+  // Items just added there get their AnyList id on a fresh read: matched by name.
+  if (p.addThere.length) {
+    const fresh = await ha.deiseTodoItems(entity);
+    const taken = new Set(db.query<{ uid: string }, []>('SELECT uid FROM grocery_anylist WHERE uid IS NOT NULL').all().map((r) => r.uid));
+    for (const l of db.query<Link, []>('SELECT item_id, uid, summary FROM grocery_anylist WHERE uid IS NULL').all()) {
+      const match = fresh.find((a) => a.status === 'needs_action' && !taken.has(a.uid) && norm(a.summary) === norm(l.summary));
+      if (match) { db.query('UPDATE grocery_anylist SET uid = ? WHERE item_id = ?').run(match.uid, l.item_id); taken.add(match.uid); }
+    }
+  }
+  if (said) { console.log('Groceries · AnyList is back in step'); said = ''; }
+}
+
+/** Run a pass now (one at a time; a request during one runs once more after it). */
+export function kickAnyList(db: DB): void {
+  if (!anyListEntity()) return;
+  if (busy) { again = true; return; }
+  busy = true;
+  void pass(db)
+    .catch((error) => {
+      const why = error instanceof Error ? error.message : String(error);
+      if (why !== said) console.log(`Groceries · AnyList not in step yet (the wall's list carries on): ${why}`);
+      said = why;
+    })
+    .finally(() => { busy = false; if (again) { again = false; kickAnyList(db); } });
+}
+
+let timer: ReturnType<typeof setInterval> | null = null;
+export function startAnyList(db: DB): void {
+  const entity = anyListEntity();
+  if (!entity || timer) return;
+  console.log(`Groceries are kept in step with AnyList (${entity})`);
+  kickAnyList(db);
+  timer = setInterval(() => kickAnyList(db), EVERY_MS);
+  (timer as unknown as { unref?: () => void }).unref?.();
+}

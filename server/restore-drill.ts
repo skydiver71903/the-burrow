@@ -41,6 +41,7 @@ type Counts = Record<string, number>;
  * argued for in writing rather than arrived at by forgetting.
  */
 export const NOT_IN_THE_EXPORT: Record<string, string> = {
+  grocery_anylist: "which wall grocery item is which item on the family's AnyList list; AnyList holds its own items, and the next sync re-matches open items by name",
   deise_cal_events: 'a copy of the family\'s subscribed calendars (iCloud links, the venues), re-read within minutes of a restart',
   tasks_pins: 'secret PIN hashes; a restore requires parents to set new wall PINs',
   tasks_wall_sessions: 'secret short-lived wall sessions; never export or restore a login',

@@ -667,6 +667,37 @@ export class HomeAssistantClient {
     if (!response.ok) throw new Error(`SpotifyPlus did not start it (${response.status})`);
   }
 
+  /**
+   * THE DÉISE: one AnyList shopping list through Home Assistant's to-do services (the AnyList integration):
+   * read its items, add, change and remove. Only the to-do domain, only a todo.* entity.
+   */
+  async deiseTodoItems(entityId: string): Promise<{ uid: string; summary: string; status: string; description?: string | null }[]> {
+    if (!/^todo\.[a-z0-9_]+$/.test(entityId)) throw new Error('Invalid list');
+    const response = await this.request('/api/services/todo/get_items?return_response', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ entity_id: entityId, status: ['needs_action', 'completed'] }), signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) throw new Error(`The list could not be read (${response.status})`);
+    const body = await response.json() as { service_response?: Record<string, { items?: unknown[] }> };
+    const items = body.service_response?.[entityId]?.items;
+    if (!Array.isArray(items)) throw new Error('The list answered with no items');
+    return items.flatMap((raw) => {
+      const i = raw as { uid?: unknown; summary?: unknown; status?: unknown; description?: unknown };
+      return typeof i.uid === 'string' && typeof i.summary === 'string'
+        ? [{ uid: i.uid, summary: i.summary.slice(0, 200), status: String(i.status ?? 'needs_action'), description: typeof i.description === 'string' ? i.description.slice(0, 200) : null }]
+        : [];
+    });
+  }
+
+  async deiseTodo(entityId: string, service: 'add_item' | 'update_item' | 'remove_item', data: Record<string, unknown>): Promise<void> {
+    if (!/^todo\.[a-z0-9_]+$/.test(entityId)) throw new Error('Invalid list');
+    const response = await this.request(`/api/services/todo/${service}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...data, entity_id: entityId }), signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) throw new Error(`The list did not take it (${response.status})`);
+  }
+
   /** THE DÉISE: Home Assistant's media browser for a player (the Spotify player's playlists). */
   async deiseBrowse(entityId: string, contentType?: string, contentId?: string): Promise<unknown> {
     if (!/^media_player\.[a-z0-9_]+$/.test(entityId)) throw new Error('Invalid music entity');

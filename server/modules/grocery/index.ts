@@ -19,6 +19,7 @@ import type {
   RestorePeople,
   ViewCtx,
 } from '../../module.ts';
+import { kickAnyList, startAnyList } from './anylist.ts';
 import { DINNER_FILE, dinnerRoutes, exportDinners, insertDinners, panelDinner, readDinners } from './dinner.ts';
 
 const PANEL_ACTOR = {
@@ -265,6 +266,7 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
       auditPanel(ctx.db, 'grocery.panel.item.add', id, {});
       return panelItem(ctx.db, id);
     }).immediate();
+    kickAnyList(ctx.db);
 
     return json(item);
   }
@@ -430,6 +432,10 @@ export const grocery: BurrowModule = {
       name: 'grocery/004_dinner_wall.sql',
       sql: readFileSync(join(import.meta.dir, '004_dinner_wall.sql'), 'utf8'),
     },
+    {
+      name: 'grocery/005_anylist.sql',
+      sql: readFileSync(join(import.meta.dir, '005_anylist.sql'), 'utf8'),
+    },
   ],
   routes: [
     {
@@ -446,8 +452,10 @@ export const grocery: BurrowModule = {
         refusePatHouseToken(ctx);
         const userId = personFor(ctx);
         const body = objectValue(await ctx.body<unknown>());
-        return addGroceryItem(ctx.db, userId, { name: body.name, qty_note: body.qty_note },
+        const added = addGroceryItem(ctx.db, userId, { name: body.name, qty_note: body.qty_note },
           (action, id, meta) => audit(ctx.db, ctx.actor, action, id, meta));
+        kickAnyList(ctx.db);
+        return added;
       },
     },
     {
@@ -460,7 +468,7 @@ export const grocery: BurrowModule = {
         const id = ctx.params.id!;
         const resolvedAt = now();
 
-        return ctx.db.transaction(() => {
+        const result = ctx.db.transaction(() => {
           const item = intakeItem(ctx.db, id, userId);
           if (!item) throw notFound('no such active grocery item');
           ctx.db.query(
@@ -469,6 +477,8 @@ export const grocery: BurrowModule = {
           audit(ctx.db, ctx.actor, 'grocery.item.done', id, { user: userId });
           return { ...item, state: 'done', resolved_at: resolvedAt };
         }).immediate();
+        kickAnyList(ctx.db);
+        return result;
       },
     },
     // Dinner, one line a day (dinner.ts): read, set and clear on a parent's phone, and Pat's door.
@@ -479,4 +489,6 @@ export const grocery: BurrowModule = {
   panelApi,
   exportContent: exportGrocery,
   restore: restoreGrocery,
+  // THE DÉISE: the family's AnyList "Store" list, kept in step both ways (anylist.ts), when BURROW_ANYLIST_TODO is set.
+  start: startAnyList,
 };
