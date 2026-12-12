@@ -134,3 +134,8 @@
 .wall-groceries-open:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .wall-groceries > :not(.wall-groceries-open) { position: relative; z-index: 1; pointer-events: none; }
 .wall-groceries .wall-groceries-add { pointer-events: auto; }
+
+/* THE DÉISE (Erik, 2026-12-12): the photo card shows the whole photo; a blurred copy fills what it leaves. */
+.wall-photo .wall-pic { position: absolute; overflow: hidden; }
+.wall-photo .wall-pic img.wall-pic-fill { position: absolute; inset: 0; object-fit: cover; filter: blur(22px) saturate(1.1) brightness(.85); transform: scale(1.15); pointer-events: none; }
+.wall-photo .wall-pic img.wall-pic-whole { position: relative; object-fit: contain; }

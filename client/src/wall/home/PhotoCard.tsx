@@ -72,7 +72,9 @@ function Photo({ view, onOpen, onError }: {
   const photo = (
     <>
       <span className="wall-pic">
-        <img src={view.src} alt="" decoding="async" draggable={false} onLoad={() => setLoaded(true)} onError={onError} />
+        {/* THE DÉISE (Erik, 2026-12-12): the whole photo, never cut off; the same picture, blurred, fills the sides. */}
+        <img className="wall-pic-fill" src={view.src} alt="" aria-hidden="true" decoding="async" draggable={false} />
+        <img className="wall-pic-whole" src={view.src} alt="" decoding="async" draggable={false} onLoad={() => setLoaded(true)} onError={onError} />
       </span>
       <span className="wall-cap"><b>{view.caption}</b><span>{view.ago}</span></span>
       {/* The same word THE DAY's photo carries: this card opens. Only on the card that is a control. */}
