@@ -241,7 +241,6 @@ async function command(c: HomeAssistantClient, body: Cmd): Promise<Record<string
       const sp = DEISE_SPEAKERS.find((s) => s.id === speakerId);
       if (!sp) throw badRequest('Choose a speaker on the wall.');
       let list: DeisePlaylist | null = null;
-      let after: DeiseTrack[] = [];
       let track: DeiseTrack | null = null;
       if (body.action === 'play' || body.action === 'track') {
         const lists = await playlists(c).catch(() => []);
@@ -253,7 +252,6 @@ async function command(c: HomeAssistantClient, body: Cmd): Promise<Record<string
         const at = tracks.findIndex((t) => t.id === body.track);
         if (at < 0) throw badRequest('Choose a song in that playlist.');
         track = tracks[at]!;
-        after = tracks.slice(at + 1, at + 1 + 15);
       }
       const alexaName = c.getState(sp.alexa)?.attributes.friendly_name;
       let source = spotifyNameFor(sp, strings(a.source_list), typeof alexaName === 'string' ? alexaName : undefined);
@@ -282,16 +280,10 @@ async function command(c: HomeAssistantClient, body: Cmd): Promise<Record<string
       const playingThere = typeof a.source === 'string' && a.source === source && !woke;
       if (!playingThere) await call('select_source', { source });
       if (track && list) {
-        // One song, then the playlist's next songs queued behind it (Home Assistant starts a song on its own, not
-        // "the playlist from here"), in the background so the wall answers at once.
+        // Without SpotifyPlus: just the one song. (It used to queue the next 15 too, but Spotify's queue outlives
+        // the song and piled up over a day of taps, jumping ahead of every playlist after it; Erik, 2026-12-12.)
         await call('play_media', { media_content_id: track.id, media_content_type: track.type });
         lastList = list;
-        void (async () => {
-          for (const next of after) {
-            try { await call('play_media', { media_content_id: next.id, media_content_type: next.type, enqueue: 'add' }); }
-            catch (error) { console.log(`Music · Spotify would not queue the next song: ${error instanceof Error ? error.message : error}`); break; }
-          }
-        })();
       } else if (list) {
         await call('play_media', { media_content_id: list.id, media_content_type: list.type });
         lastList = list;
