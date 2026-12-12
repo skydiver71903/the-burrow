@@ -580,12 +580,16 @@ export function PensieveChapters({
   const stale = staleLine(today.status, today.asOf, now);
   const total = years.reduce((sum, entry) => sum + entry.count, 0);
   const videos = years.reduce((sum, entry) => sum + entry.videos, 0);
+  // THE DÉISE: the family's iCloud album shows whole, year by year (this date's photos lead the wall's turn).
+  const album = today.album === true;
   const count = years.length > 0
-    ? `${yearsOfThisDay(years.length, monthDayOf(years[0]!.items[0]?.takenAt))} · ${photosAndVideos(total, videos)}`
+    ? album
+      ? `${photosAndVideos(total, videos)} · ${years.length === 1 ? '1 year' : `${years.length} years`}`
+      : `${yearsOfThisDay(years.length, monthDayOf(years[0]!.items[0]?.takenAt))} · ${photosAndVideos(total, videos)}`
     : undefined;
   return (
-    <section aria-label="On this day">
-      <SectionHead title="On this day" count={count} />
+    <section aria-label={album ? 'The family album' : 'On this day'}>
+      <SectionHead title={album ? 'The family album' : 'On this day'} count={count} />
       {line ? <SheetLine status={today.status}>{line}</SheetLine> : null}
       {stale && !line ? <p className="pv-stale" role="status">These are the photos {stale}: the house photo server has not answered since.</p> : null}
       {years.length > 0 ? (
@@ -596,7 +600,7 @@ export function PensieveChapters({
             // the server for every photo of that year on this day (C43): the
             // chapter's own photos stay first, the rest follow as they answer.
             const { lead, rest, ordered } = chapterPhotos(entry, open);
-            const shown = open ? rest : rest.slice(0, 3);
+            const shown = open || album ? rest : rest.slice(0, 3);
             // A day that could not be opened keeps its "+N more" so it can be tried again.
             const hidden = open && !dayRetryable(open) ? 0 : Math.max(0, entry.count - 1 - shown.length);
             const line = open ? dayLine(open) : null;
@@ -612,7 +616,7 @@ export function PensieveChapters({
                   <img src={lead.preview} alt="" loading="lazy" decoding="async" />
                   <VideoBadge item={lead} />
                   <span className="pv-cap">
-                    <b>{who || `This day in ${entry.year}`}</b>
+                    <b>{who || (album ? `From ${entry.year}` : `This day in ${entry.year}`)}</b>
                     {lead.place ? <span>{lead.place}</span> : null}
                   </span>
                   <span className="pv-vh">Open the photo</span>

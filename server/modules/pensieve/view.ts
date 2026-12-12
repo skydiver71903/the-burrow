@@ -43,6 +43,8 @@ type StoredView = {
   years: { year: number; ago: string; count: number; videos: number; items: StoredItem[]; live?: StoredItem[] }[];
   total: number;
   library: LibraryYear[];
+  /** THE DÉISE: an iCloud album's photos in the wall's order (this date's first, then the shuffle). */
+  order?: string[];
 };
 
 /** The stored set, or null when there is none to show (unconfigured counts as none unless demo mode is active). */
@@ -79,6 +81,7 @@ export function todayView(db: DB, at: number, viewerId: string | null): Pensieve
     asOf: stored.asOf,
     date: stored.day,
     total: stored.total,
+    ...(stored.order ? { album: true } : {}),
     years: stored.years.map((year) => ({
       year: year.year, ago: year.ago, count: year.count, videos: year.videos, items: year.items.map((item) => renderItem(item, names)),
     })),
@@ -215,6 +218,17 @@ function slidesFromStored(stored: StoredView, names: ReadonlyMap<string, string>
   }));
   const slides: PensieveSlide[] = [];
   const ids = new Set<string>();
+  // THE DÉISE (Erik, 2026-12-12): the family's iCloud album goes round whole, in its own order, not three a year.
+  if (stored.order) {
+    const byId = new Map(stored.years.flatMap((year) => year.items.map((item) => [item.id, { year, item }] as const)));
+    for (const id of stored.order) {
+      const hit = byId.get(id);
+      if (!hit || hit.item.kind !== 'image' || ids.has(id)) continue;
+      slides.push({ year: hit.year.year, ago: hit.year.ago, people: [], place: hit.item.place, src: `${WALL_MOUNT}/asset/${id}/preview`, ...albumCaption(hit.item, stored.day) });
+      ids.add(id);
+    }
+    return { slides, ids };
+  }
   for (let round = 0; round < SLIDES_PER_YEAR && slides.length < MAX_SLIDES; round++) {
     for (const { year, images } of perYear) {
       const image = images[round];
@@ -396,7 +410,7 @@ export function memoriesView(db: DB, at: number): PensieveWallDay {
       items: images.map((item) => wallPhoto(item, names)),
     });
   }
-  return { status: statusOf(stored.asOf, at), asOf: stored.asOf, date: stored.day, years };
+  return { status: statusOf(stored.asOf, at), asOf: stored.asOf, date: stored.day, years, ...(stored.order ? { album: true } : {}) };
 }
 
 /** Every photo of one year's day, for the wall: more than the twelve the stored set keeps (wall memories ISA, ISC-31). */

@@ -26,7 +26,7 @@ export type MemoryPhoto = {
 /** One year of the day. `photos` is every photo of that year's day, which may be more than `items` holds. */
 export type MemoryYear = { year: number; ago: string; photos: number; items: MemoryPhoto[] };
 /** What the viewer holds: the day's stored photos, or, until that read lands or when it is refused, the wall's own slides. */
-export type MemorySet = { source: 'day' | 'slides'; date: string | null; years: MemoryYear[] };
+export type MemorySet = { source: 'day' | 'slides'; date: string | null; years: MemoryYear[]; /** THE DÉISE: the whole family album. */ album?: boolean };
 
 const WALL_PHOTO = /^\/api\/panel\/m\/pensieve\/asset\/([0-9a-f-]{36})\/(?:preview|thumb)$/i;
 
@@ -76,7 +76,7 @@ export function daySet(day: PensieveWallDay): MemorySet {
       photos.push({ id: item.id.toLowerCase(), year: year.year, ago: year.ago, people: item.people, place: item.place, src: item.src, thumb: item.thumb });
     }
   }
-  return { source: 'day', date: day.date, years: byYear(photos, counts) };
+  return { source: 'day', date: day.date, years: byYear(photos, counts), ...(day.album ? { album: true } : {}) };
 }
 
 /**

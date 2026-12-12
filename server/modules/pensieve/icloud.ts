@@ -31,7 +31,7 @@ const BUILD = '2642Build18';
 const POLL_MS = 30 * 60_000;
 const PAGE = 200; // records per page: a master and its asset each count
 const MAX_ITEMS = 5000;
-const SHOW = 24;
+const SHOW = 2000; // the whole album (Erik, 2026-12-12: "that link has like 350 photos")
 
 export type AlbumItem = {
   id: string; // the asset's record name, lower-cased (a UUID)
@@ -190,7 +190,7 @@ function seeded(seed: string): () => number {
  * Today's photos in Pensieve's stored shape: photos taken on this date in other years
  * first, then a shuffle of the rest (a new shuffle every six hours), grouped by year.
  */
-export function icloudStoredView(at: number): { day: string; asOf: string; total: number; years: { year: number; ago: string; count: number; videos: number; items: StoredItem[] }[]; library: never[] } | null {
+export function icloudStoredView(at: number): { day: string; asOf: string; total: number; years: { year: number; ago: string; count: number; videos: number; items: StoredItem[] }[]; library: never[]; order: string[] } | null {
   const a = loadKept();
   if (!a || !a.items.length) return null;
   const zone = tz();
@@ -212,7 +212,7 @@ export function icloudStoredView(at: number): { day: string; asOf: string; total
   // The wall deals three a year, newest year first: keep each year's turn by spreading them as chosen.
   const years = [...byYear.entries()].sort((x, y) => y[0] - x[0])
     .map(([year, items]) => ({ year, ago: agoWords(thisYear - year), count: items.length, videos: 0, items }));
-  return { day, asOf: a.asOf, total: a.items.length, years, library: [] };
+  return { day, asOf: a.asOf, total: a.items.length, years, library: [], order: chosen.map((i) => i.id) };
 }
 
 // ---------------------------------------------------------------- the pictures

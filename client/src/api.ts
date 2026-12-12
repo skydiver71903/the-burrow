@@ -2174,7 +2174,7 @@ export type PensieveLibrary = {
 export type PensieveYearPage = { status: PensieveStatus; year: number; page: number; items: PensieveItem[]; nextPage: number | null };
 /** "+N more": every photo and video of one year on the day the chapters show. */
 export type PensieveDay = { status: PensieveStatus; date: string; year: number; ago: string; items: PensieveItem[] };
-export type PensieveToday = { status: PensieveStatus; asOf: string | null; date: string; total: number; years: PensieveYear[] };
+export type PensieveToday = { status: PensieveStatus; asOf: string | null; date: string; total: number; years: PensieveYear[]; /** THE DÉISE: the whole family album (iCloud), not one day's photos. */ album?: boolean };
 export type PensievePerson = { id: string; name: string; immichName: string; userId: string | null; face: string };
 export type PensieveSearch = { query: string; status: PensieveStatus; items: PensieveItem[] };
 export type PensievePeople = { status: PensieveStatus; people: PensievePerson[] };
@@ -2217,7 +2217,7 @@ export type PensievePanelBlock = {
 export type PensieveWallPhoto = { id: string; people: string[]; place: string | null; src: string; thumb: string };
 /** One year of this day on the wall. `photos` counts every photo of the year's day, which may be more than `items` holds. */
 export type PensieveWallYear = { year: number; ago: string; photos: number; items: PensieveWallPhoto[] };
-export type PensieveWallDay = { status: PensieveStatus; asOf: string | null; date: string; years: PensieveWallYear[] };
+export type PensieveWallDay = { status: PensieveStatus; asOf: string | null; date: string; years: PensieveWallYear[]; /** THE DÉISE: the whole family album. */ album?: boolean };
 /** Every photo of one year's day, for the wall's "+N more". */
 export type PensieveWallYearDay = { status: PensieveStatus; date: string; year: number; ago: string; items: PensieveWallPhoto[] };
 

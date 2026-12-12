@@ -75,8 +75,8 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
       </button>
       <div className="wall-view-name">
         <div>
-          <h1>ON THIS DAY</h1>
-          <p>{date ? `${date} · from Photos` : 'from Photos'}</p>
+          <h1>{set.album ? 'THE FAMILY ALBUM' : 'ON THIS DAY'}</h1>
+          <p>{set.album ? `${date ? `${date} · ` : ''}this date's photos first` : date ? `${date} · from Photos` : 'from Photos'}</p>
         </div>
       </div>
       {current ? (
@@ -222,7 +222,7 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
         ) : null}
         <div className="wall-mem-rule" />
         <p className="wall-mem-set">
-          <b>This day in {current.year}</b>
+          <b>{set.album ? `From ${current.year}` : `This day in ${current.year}`}</b>
           <span>{year.items.length < 100 ? 'photo ' : ''}{place} of {year.items.length}</span>
         </p>
         {more > 0 && onMore ? (
