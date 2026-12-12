@@ -249,7 +249,7 @@ export function WallMapFloor(props: WallMapFloorProps): ReactElement {
                 </b>
                 {tails.right ? ribbonEnd('right') : null}
               </span>
-              {label.temp ? <em>{label.temp}</em> : null}
+              {/* THE DÉISE (Erik, 2026-12-12): no temperature under the room name; the thermostat has its own place on the left page. */}
             </div>
           );
         })}

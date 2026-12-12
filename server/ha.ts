@@ -631,6 +631,26 @@ export class HomeAssistantClient {
     if (fresh) this.cacheState(fresh);
   }
 
+  /**
+   * THE DÉISE: set a thermostat (climate.set_temperature). One set point, or a low and high in heat·cool;
+   * kept within 50–90 °F (10–32 °C) whatever the wall sends. Answers the thermostat's fresh state.
+   */
+  async deiseThermostat(entityId: string, data: { temperature?: number; target_temp_low?: number; target_temp_high?: number }): Promise<HAState | undefined> {
+    if (!/^climate\.[a-z0-9_]+$/.test(entityId)) throw new Error('That is not a thermostat.');
+    const ok = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 10 && n <= 90;
+    const body: Record<string, unknown> = { entity_id: entityId };
+    if (data.temperature !== undefined) { if (!ok(data.temperature)) throw new Error('That temperature is out of range.'); body.temperature = data.temperature; }
+    else if (ok(data.target_temp_low) && ok(data.target_temp_high) && data.target_temp_low! < data.target_temp_high!) { body.target_temp_low = data.target_temp_low; body.target_temp_high = data.target_temp_high; }
+    else throw new Error('That temperature is out of range.');
+    const response = await this.request('/api/services/climate/set_temperature', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(12_000),
+    });
+    if (!response.ok) throw new Error(`The thermostat did not take it (${response.status})`);
+    const fresh = await this.readEntityState(entityId).catch(() => undefined);
+    if (fresh) this.cacheState(fresh);
+    return fresh;
+  }
+
   /** THE DÉISE: Home Assistant's media browser for a player (the Spotify player's playlists). */
   async deiseBrowse(entityId: string, contentType?: string, contentId?: string): Promise<unknown> {
     if (!/^media_player\.[a-z0-9_]+$/.test(entityId)) throw new Error('Invalid music entity');

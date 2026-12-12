@@ -26,6 +26,8 @@ import { WALL_MAP_DRAW_MS, WALL_MAP_WIPE_MS, WALL_MAP_WORDS, type WallMapInk } f
 import { WallMapFloor } from './WallMapFloor.tsx';
 import { DogsGlyph } from './glyphs.tsx';
 import { layoutFloor } from './marks.ts';
+import { WallThermostat } from './WallThermostat.tsx';
+import { insideReading } from '../home/InsideTemp.tsx';
 import { deiseHere, useDeiseMusic } from '../music/deise-music.ts';
 import { MAP_PLAN } from '../../../../server/modules/map/plan.ts';
 import { ROOMS } from '../../../../server/modules/map/rooms.ts';
@@ -256,18 +258,26 @@ export function wallMapSpellPages(count: number): number {
   return count <= 3 ? 1 : Math.ceil(count / 2);
 }
 
-function Spells({ spells, busy, leaving, onCast }: { spells: readonly MapSpell[]; busy: string | null; leaving: boolean; onCast: (spell: MapSpell, verb: MapSpellVerb) => void }) {
+/** THE DÉISE: the room the thermostat is placed in, by its label. */
+function thermoRoom(state: MapPanelBlock): string | null {
+  const t = state.devices.find((d) => d.kind === 'temp' && typeof d.extra?.inside === 'number');
+  return state.floors.flatMap((f) => f.rooms).find((r) => r.id === t?.room)?.label ?? null;
+}
+
+function Spells({ spells, busy, leaving, onCast, thermostat = false }: { spells: readonly MapSpell[]; busy: string | null; leaving: boolean; onCast: (spell: MapSpell, verb: MapSpellVerb) => void; thermostat?: boolean }) {
   const castable = spells.flatMap((spell) => {
     const verb = mapSpellVerb(spell.entity_id);
     return verb ? [{ spell, verb }] : [];
   });
-  const pages = wallMapSpellPages(castable.length);
-  const per = pages === 1 ? 3 : 2;
+  // THE DÉISE: with the thermostat above them the spells have room for one at a time (and none said when there are none).
+  const pages = thermostat ? Math.max(1, castable.length) : wallMapSpellPages(castable.length);
+  const per = thermostat ? 1 : pages === 1 ? 3 : 2;
   const [page, setPage] = useState(0);
+  if (thermostat && castable.length === 0) return null;
   const shown = Math.min(page, pages - 1);
   const list = castable.slice(shown * per, shown * per + per);
   return (
-    <section className="wall-map-sec wall-map-spells" aria-label="Spells">
+    <section className={`wall-map-sec wall-map-spells${thermostat ? ' is-under-thermo' : ''}`} aria-label="Spells">
       <h3 className="wall-map-late" style={at(1.45)}><span>SPELLS</span><em>tap to cast</em></h3>
       {castable.length === 0 ? <p className="wall-map-none wall-map-late" style={at(1.6)}>No spells are on the wall today.</p> : null}
       {list.map(({ spell, verb }, i) => {
@@ -527,7 +537,8 @@ export function WallMap(props: WallMapProps) {
               Draw it again
             </button>
           </div>
-          <Spells spells={state.spells} busy={spellBusy} leaving={ink === 'out'} onCast={onCast} />
+          <WallThermostat devices={state.devices} room={thermoRoom(state)} />
+          <Spells spells={state.spells} busy={spellBusy} leaving={ink === 'out'} onCast={onCast} thermostat={insideReading(state.devices) !== null} />
           <section className="wall-map-sec wall-map-key" aria-label="The key">
             <h3 className="wall-map-late" style={at(1.65)}><span>THE KEY</span><em>told by shape, not colour</em></h3>
             <div className="wall-map-rows wall-map-late" style={at(1.75)}>

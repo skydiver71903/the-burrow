@@ -1579,6 +1579,28 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     return json(controlled.response);
   }
 
+  // THE DÉISE (Erik, 2026-12-12): the thermostat's set point from the wall's map, one degree a tap.
+  if (ctx.method === 'POST' && ctx.subPath === '/thermostat') {
+    const nets = wallNets() ?? '127.0.0.1,::1';
+    if (!inNets(ctx.ip || '127.0.0.1', nets)) throw notFound();
+    const body = await panelBody(ctx);
+    panelDevice(ctx.db, body.entity_id);
+    const entityId = String(body.entity_id);
+    const client = await homeAssistant();
+    if (!client) return json({ ok: false, message: 'The house is not connected.' });
+    const num = (v: unknown) => (typeof v === 'number' ? v : undefined);
+    let result: { ok: boolean; message?: string; device?: unknown };
+    try {
+      const fresh = await client.deiseThermostat(entityId, { temperature: num(body.temperature), target_temp_low: num(body.target_temp_low), target_temp_high: num(body.target_temp_high) });
+      const row = mapEntities(ctx.db, true).find((e) => e.entity_id === entityId);
+      result = { ok: true, device: row ? mapDevice(row, fresh ?? client.getState(entityId), client) : undefined };
+    } catch (error) {
+      result = { ok: false, message: error instanceof Error ? error.message : 'The thermostat did not answer.' };
+    }
+    auditPanel(ctx.db, 'map.panel.thermostat', entityId, { temperature: body.temperature, low: body.target_temp_low, high: body.target_temp_high, ok: result.ok });
+    return json(result);
+  }
+
   if (ctx.method === 'POST' && ctx.subPath === '/spells/cast') {
     const nets = wallNets() ?? '127.0.0.1,::1';
     if (!inNets(ctx.ip || '127.0.0.1', nets)) throw notFound();

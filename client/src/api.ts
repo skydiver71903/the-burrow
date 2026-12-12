@@ -3758,6 +3758,12 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ entity_id, state }),
     }),
+  /** THE DÉISE: the thermostat's set point from the wall's map. */
+  panelThermostat: (entity_id: string, temperature: number) =>
+    call<{ ok: boolean; message?: string; device?: MapDevice }>('/api/panel/m/map/thermostat', {
+      method: 'POST',
+      body: JSON.stringify({ entity_id, temperature }),
+    }),
   panelMapMedia: (entity_id: string, action: 'play' | 'pause') =>
     call<MapCommandResult>('/api/panel/m/map/media', {
       method: 'POST',

@@ -626,3 +626,20 @@
   white-space: nowrap; overflow: clip; text-overflow: ellipsis;
 }
 .wall-map-music.is-side { position: static; display: block; margin-top: 6px; letter-spacing: .02em; font-weight: 400; white-space: normal; }
+
+/* THE DÉISE (Erik, 2026-12-12): the thermostat on the left page, then the spells under it, one at a time. */
+.wall-map-thermo { top: 296px; }
+.wall-map-thermo-row { display: flex; align-items: center; gap: 16px; margin-top: 14px; height: 100px; }
+.wall-map-thermo-now { flex: none; font-size: 72px; font-weight: 600; line-height: 1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.wall-map-thermo-words { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 4px; color: var(--ink-2); font-size: 20px; line-height: 1.15; }
+.wall-map-thermo-line { color: var(--ink); font-size: 22px; font-style: italic; }
+.wall-map-thermo[data-thermo="heating"] .wall-map-thermo-line { color: var(--accent-ink); }
+.wall-map-thermo-set { flex: none; display: flex; align-items: center; gap: 8px; }
+.wall-map-thermo-set b { min-width: 64px; text-align: center; font-size: 34px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.wall-map-thermo-set button {
+  all: unset; box-sizing: border-box; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  border: 2px solid var(--ink); color: var(--ink); font-size: 36px; line-height: 1; cursor: pointer;
+}
+.wall-map-thermo-set button:active { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.wall-map-thermo-set button:focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 2px; }
+.wall-map-spells.is-under-thermo { top: 476px; }
