@@ -618,3 +618,11 @@
 @keyframes wall-map-unfold-left { from { transform: rotateY(96deg); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
 @keyframes wall-map-unfold-right { from { transform: rotateY(-96deg); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: 1; } }
 @keyframes wall-map-settle { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* THE DÉISE (Erik, 2026-12-12): what's playing on a floor's Echos, under its candles. */
+.wall-map-music {
+  position: absolute; left: 40px; right: 40px; top: 58px; margin: 0;
+  color: var(--ink-2); font-size: 22px; font-style: italic; text-align: center;
+  white-space: nowrap; overflow: clip; text-overflow: ellipsis;
+}
+.wall-map-music.is-side { position: static; display: block; margin-top: 6px; letter-spacing: .02em; font-weight: 400; white-space: normal; }

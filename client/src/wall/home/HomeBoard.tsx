@@ -72,7 +72,7 @@ export function HomeBoard({
   return (
     <WallPlacesShown.Provider value={shown}>
     <div className="wall-home" inert={under}>
-      <WallHeader now={now} lost={lost} weather={blocks?.map?.weather} details={blocks?.weather} onWeather={() => { openDayOn('weather'); onDoor('day'); }} places={shown} />
+      <WallHeader now={now} lost={lost} weather={blocks?.map?.weather} details={blocks?.weather} onWeather={() => { openDayOn('weather'); onDoor('day'); }} places={shown} devices={blocks?.map?.devices} onHouse={() => onDoor('house')} />
       <TodayCard calendar={blocks?.calendar} now={now} />
       {shown.includes('dinner') ? <div className="wall-place" data-place="dinner"><DinnerLine dinner={blocks?.grocery?.dinner} day={day} /></div> : null}
       {/* THE DÉISE: the nearest countdown at the Today card's foot, under the dinner. */}

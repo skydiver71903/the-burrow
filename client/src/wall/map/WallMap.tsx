@@ -26,6 +26,9 @@ import { WALL_MAP_DRAW_MS, WALL_MAP_WIPE_MS, WALL_MAP_WORDS, type WallMapInk } f
 import { WallMapFloor } from './WallMapFloor.tsx';
 import { DogsGlyph } from './glyphs.tsx';
 import { layoutFloor } from './marks.ts';
+import { deiseHere, useDeiseMusic } from '../music/deise-music.ts';
+import { MAP_PLAN } from '../../../../server/modules/map/plan.ts';
+import { ROOMS } from '../../../../server/modules/map/rooms.ts';
 import './wall-map.css';
 
 /**
@@ -45,6 +48,21 @@ export const WALL_MAP_FLOOR_BOX = {
   height: FLOOR_H,
 } as const;
 const FLOOR_LEFT = Math.round((FLOOR_W - WALL_MAP_FLOOR_BOX.width) / 2);
+/**
+ * THE DÉISE (Erik, 2026-12-12): each floor's drawing centred across its own half of the sheet. Both floors share
+ * one box (the ground floor's yard makes it wide), so upstairs sat left of its half; this nudges a floor's box by
+ * the gap between its own rooms' middle and the box's middle.
+ */
+const FLOOR_NUDGE: Readonly<Record<1 | 2, number>> = (() => {
+  const scale = WALL_MAP_FLOOR_BOX.width / MAP_HOUSE_BOX.w;
+  const nudge = (floor: 1 | 2) => {
+    const xs = ROOMS.filter((r) => r.floor === floor).flatMap((r) => (MAP_PLAN.rooms as Record<string, { polygon: readonly { x: number }[] }>)[r.id]?.polygon.map((p) => p.x) ?? []);
+    if (!xs.length) return 0;
+    const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+    return Math.round((MAP_HOUSE_BOX.x + MAP_HOUSE_BOX.w / 2 - mid) * scale);
+  };
+  return { 1: nudge(1), 2: nudge(2) };
+})();
 
 /** The folded side panel's strip at the sheet's left edge: a finger's width and some (wall-map.css .wall-map-tab). */
 export const WALL_MAP_FOLD_STRIP = 72;
@@ -350,7 +368,7 @@ export function wallMapCardAt(place: WallMapCardPlace, folded = false): { left: 
   }
   const panel = LEFT_W + (place.floor === 1 ? 0 : FLOOR_W);
   if (!place.anchor) return { left: panel + (FLOOR_W - CARD_W) / 2, top: 230 };
-  const x = panel + FLOOR_LEFT + place.anchor.x;
+  const x = panel + FLOOR_LEFT + FLOOR_NUDGE[place.floor === 1 ? 1 : 2] + place.anchor.x;
   const y = FLOOR_TOP + place.anchor.y;
   const right = x + 56;
   const left = right + CARD_W <= WALL_MAP_SHEET.width - 8 ? right : x - 56 - CARD_W;
@@ -574,6 +592,7 @@ export function WallMap(props: WallMapProps) {
                   aria-label={`${floorName(shownFloor)} · ${lit} ${lit === 1 ? 'candle' : 'candles'} lit`}>
                   <span><Written text={floorName(shownFloor)} start={.05} step={.02} /></span>
                   <em>{lit} {lit === 1 ? 'candle' : 'candles'} lit</em>
+                  <FloorMusic floor={shownFloor} side />
                 </h3>
                 <FloorSwitch shown={shownFloor} onPick={pickFloor} />
                 <button type="button" className="wall-map-side-replay" data-wall-map-side-replay="" onClick={() => { fold.redraw(); onReplay(); }}>
@@ -608,7 +627,8 @@ export function WallMap(props: WallMapProps) {
                 <span><Written text={floor === 1 ? WALL_MAP_WORDS.floor1 : WALL_MAP_WORDS.floor2} start={.9} step={.03} /></span>
                 <em className="wall-map-late" style={at(1.75)}> · {lit} {lit === 1 ? 'candle' : 'candles'} lit</em>
               </h3>
-              <div className="wall-map-floor-box" style={{ left: FLOOR_LEFT, top: FLOOR_TOP, width: WALL_MAP_FLOOR_BOX.width, height: WALL_MAP_FLOOR_BOX.height }}>
+              <FloorMusic floor={floor} />
+              <div className="wall-map-floor-box" style={{ left: FLOOR_LEFT + FLOOR_NUDGE[floor], top: FLOOR_TOP, width: WALL_MAP_FLOOR_BOX.width, height: WALL_MAP_FLOOR_BOX.height }}>
                 <WallMapFloor
                   floor={floor}
                   state={state}
@@ -631,4 +651,22 @@ export function WallMap(props: WallMapProps) {
       </div>
     </div>
   );
+}
+
+/** THE DÉISE: which floor each Echo (or group) plays on; the whole house is both. */
+const MUSIC_FLOORS: Readonly<Record<string, readonly (1 | 2)[]>> = {
+  kitchen: [1], living: [1], downstairs: [1], bedroom: [2], office: [2], all: [1, 2],
+};
+
+/** THE DÉISE (Erik, 2026-12-12): under a floor's candles, what's playing on that floor's Echos, if anything. */
+function FloorMusic({ floor, side = false }: { floor: 1 | 2; side?: boolean }) {
+  const v = useDeiseMusic();
+  const now = v.state?.now;
+  const here = deiseHere(v.state);
+  if (!now || now.state !== 'playing' || !now.title || !here || !(MUSIC_FLOORS[here.id] ?? []).includes(floor)) return null;
+  const what = now.artist ? `${now.title} · ${now.artist}` : now.title;
+  const words = `♪ ${what} · ${here.label}`;
+  return side
+    ? <span className="wall-map-music is-side" data-wall-map-music={floor}>{words}</span>
+    : <p className="wall-map-music" data-wall-map-music={floor}>{words}</p>;
 }

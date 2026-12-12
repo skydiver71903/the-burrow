@@ -27,7 +27,8 @@ import { NoteSheet } from './NoteSheet.tsx';
 import { NoteMark } from './marks.tsx';
 import './wall-note.css';
 
-export const READY: boolean = true;
+// THE DÉISE (Erik, 2026-12-12): the note is off the home board, so the photo takes the whole top-right corner.
+export const READY: boolean = false;
 
 export type NoteSlipProps = {
   note: OwleryNote | null | undefined;

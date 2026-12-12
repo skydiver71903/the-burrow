@@ -689,6 +689,22 @@ function mediaExtra(
   return Object.keys(extra).length ? extra : undefined;
 }
 
+/** THE DÉISE: a thermostat's reading for the wall's header: inside now, what it's set to, and whether it's running. */
+function thermostatExtra(state: HAState | undefined): { inside?: number; target?: number; low?: number; high?: number; action?: string } | undefined {
+  if (!state) return undefined;
+  const n = (v: unknown) => { const x = typeof v === 'number' ? v : Number(v); return Number.isFinite(x) ? Math.round(x * 10) / 10 : undefined; };
+  const inside = n(state.attributes.current_temperature);
+  // Heat or cool: one set point. Heat·cool (auto): a low and a high, kept as the one the house is working toward.
+  const low = n(state.attributes.target_temp_low);
+  const high = n(state.attributes.target_temp_high);
+  const working = typeof state.attributes.hvac_action === 'string' ? state.attributes.hvac_action : '';
+  const target = n(state.attributes.temperature) ?? (working === 'cooling' ? high : working === 'heating' ? low : undefined);
+  const action = typeof state.attributes.hvac_action === 'string' ? state.attributes.hvac_action.slice(0, 20) : undefined;
+  if (inside === undefined) return undefined;
+  const range = target === undefined && low !== undefined && high !== undefined ? { low, high } : {};
+  return { inside, ...(target !== undefined ? { target } : {}), ...range, ...(action ? { action } : {}) };
+}
+
 function mapDevice(
   entity: MapEntityRow,
   haState: HAState | undefined,
@@ -699,7 +715,9 @@ function mapDevice(
     ? mediaExtra(entity, haState, client, includeAdults)
     : entity.kind === 'door'
       ? { open: haState?.state === 'on' || haState?.state === 'open' }
-      : undefined;
+      : entity.kind === 'temp' && entity.entity_id.startsWith('climate.')
+        ? thermostatExtra(haState)
+        : undefined;
   return {
     entity_id: entity.entity_id,
     kind: entity.kind,

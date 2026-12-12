@@ -4,6 +4,8 @@ import { houseShortDate } from '../timers/model.ts';
 import { TimerPills } from '../timers/Timers.tsx';
 import type { WallPlaceId } from './places.ts';
 import { HeaderWeather } from '../weather/HeaderWeather.tsx';
+import { InsideTemp, insideReading } from './InsideTemp.tsx';
+import type { MapDevice } from '../../api.ts';
 import { HeaderRoomGate, useHeaderRoom } from '../weather/HeaderRoom.tsx';
 import { TimerControl } from '../timer-start/TimerControl.tsx';
 import { TrinityKnot } from '../../ui.tsx';
@@ -18,6 +20,10 @@ export type WallHeaderProps = {
   weather?: MapWeather;
   /** THE DÉISE: Open-Meteo's fuller reading (feels-like, high and low, chance of rain or snow). */
   details?: WeatherPanelBlock;
+  /** THE DÉISE: the map's devices, for the thermostat's inside temperature beside the weather. */
+  devices?: readonly MapDevice[];
+  /** THE DÉISE: a tap on the inside temperature opens THE HOUSE. */
+  onHouse?: () => void;
   /** THE DÉISE: a tap on the weather opens THE DAY on its Weather page. */
   onWeather?: () => void;
   /** The board's places that are on. */
@@ -58,7 +64,7 @@ export function WallHeader(props: WallHeaderProps) {
   return <HeaderRoomGate><WallHeaderRow {...props} /></HeaderRoomGate>;
 }
 
-function WallHeaderRow({ now, lost, weather, details, onWeather, places = [] }: WallHeaderProps) {
+function WallHeaderRow({ now, lost, weather, details, onWeather, places = [], devices, onHouse }: WallHeaderProps) {
   const clock = houseClock(now);
   const room = useHeaderRoom();
   // THE DÉISE: a cooking timer from a recipe takes room in the row too, so the date shortens as for the house's timers.
@@ -66,6 +72,7 @@ function WallHeaderRow({ now, lost, weather, details, onWeather, places = [] }: 
   const timers = room.timers;
   const weatherOn = places.includes('weather') && room.weather && !(lost && timers);
   const dateUnder = weatherOn && timers && !lost;
+  const insideOn = !timers && !cookingTimers && !lost && insideReading(devices) !== null;
   return (
     <header className="wall-header" data-wall-card="header">
       <div className="wall-brand">
@@ -80,10 +87,16 @@ function WallHeaderRow({ now, lost, weather, details, onWeather, places = [] }: 
       {timers ? <TimerPills /> : null}
       {places.includes('timer') ? <div className="wall-place" data-place="timer"><TimerControl /></div> : null}
       {weatherOn ? <div className="wall-place" data-place="weather"><HeaderWeather weather={weather} now={now} details={details} onOpen={onWeather} /></div> : null}
+      {/* THE DÉISE: the thermostat's inside temperature, while no timer needs the row's room. */}
+      {insideOn ? <InsideTemp devices={devices} onOpen={onHouse} /> : null}
       {/* THE DÉISE: cooking timers started from a recipe, beside the date while any runs. */}
       <KitchenTimerPills />
       <div className="wall-when">
-        {dateUnder ? null : <div className="wall-date">{timers || cookingTimers ? houseShortDate(now) : clock.date}</div>}
+        {dateUnder ? null : !insideOn
+          ? <div className="wall-date">{timers || cookingTimers ? houseShortDate(now) : clock.date}</div>
+          : <div className="wall-date">{/* THE DÉISE: the weekday over the day and month, so the inside temperature has room */}
+              <span className="wall-date-day">{clock.date.split(' ')[0]}</span> <span className="wall-date-rest">{clock.date.split(' ').slice(1).join(' ')}</span>
+            </div>}
         <div className="wall-clock">{clock.time}<span>{clock.half}</span></div>
       </div>
     </header>

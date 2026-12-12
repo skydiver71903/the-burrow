@@ -689,6 +689,13 @@ export type MapDevice = {
     speaker?: boolean;
     tv_audio?: boolean;
     unit?: string;
+    /** THE DÉISE: a thermostat's inside temperature, set point and hvac_action ('heating', 'idle', …). */
+    inside?: number;
+    target?: number;
+    /** Heat·cool (auto) mode's range, when there's no single set point. */
+    low?: number;
+    high?: number;
+    action?: string;
   };
 };
 export type MapCommandResult =

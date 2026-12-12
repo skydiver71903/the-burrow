@@ -112,3 +112,19 @@
 .wall-header .wall-word small:not(.wall-lost) { text-align: center; margin-right: .78em; padding-left: .3em; }
 /* The doors' words centred on each other (Erik, Dec 9: "just looks cleaner"). */
 .wall-dock .wall-door-words { text-align: center; }
+
+/* THE DÉISE (Erik, 2026-12-12): the house's inside temperature beside the weather, which narrows to what it says. */
+.wall-header:has(> .wall-in) > .wall-place[data-place="weather"] { width: auto; max-width: 340px; }
+.wall-in {
+  all: unset; box-sizing: border-box; flex: none; display: flex; align-items: center; gap: 12px;
+  height: 104px; min-width: 64px; color: var(--on-bg); white-space: nowrap; cursor: pointer;
+}
+.wall-in:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 2px; }
+.wall-in-mark { flex: none; color: var(--on-accent); pointer-events: none; }
+.wall-in-temp { flex: none; font-size: 44px; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.wall-in-words { display: flex; flex-direction: column; line-height: 1.1; font-size: 24px; color: var(--on-bg-2); }
+.wall-in-more { font-size: 20px; }
+.wall-in[data-in="heating"] .wall-in-more { color: var(--on-accent); }
+/* With the inside temperature in the row, the date stands in two lines: the weekday over the day and month. */
+.wall-header:has(> .wall-in) .wall-when { align-items: center; }
+.wall-header:has(> .wall-in) .wall-date { display: flex; flex-direction: column; align-items: flex-end; font-size: 30px; line-height: 1.12; }
