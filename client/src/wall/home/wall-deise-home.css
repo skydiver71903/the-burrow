@@ -136,6 +136,5 @@
 .wall-groceries .wall-groceries-add { pointer-events: auto; }
 
 /* THE DÉISE (Erik, 2026-12-12): the photo card shows the whole photo; a blurred copy fills what it leaves. */
-.wall-photo .wall-pic { position: absolute; overflow: hidden; }
 .wall-photo .wall-pic img.wall-pic-fill { position: absolute; inset: 0; object-fit: cover; filter: blur(22px) saturate(1.1) brightness(.85); transform: scale(1.15); pointer-events: none; }
 .wall-photo .wall-pic img.wall-pic-whole { position: relative; object-fit: contain; }

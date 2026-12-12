@@ -38,10 +38,11 @@ test('B1016-ISC-11 the parent Map renders a dinner button; member and guest Maps
   for (const _role of ['member', 'guest']) expect(html(BASE)).not.toMatch(/Dinner call|Call dinner|map-dinner/);
 });
 
-test('B1016-ISC-7 the parent Map keeps a dormant dinner button disabled with honest words', () => {
+// THE DÉISE (Erik, 2026-12-12): a dinner call that isn't set up isn't on the family's map at all.
+test('B1016-ISC-7 the parent Map leaves out a dinner call that is not set up', () => {
   const markup = html({ ...BASE, dinner: { ready: false } });
-  expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Call dinner<\/button>/);
-  expect(markup).toContain('Not set up');
+  expect(markup).not.toContain('Call dinner');
+  expect(markup).not.toContain('Not set up');
 });
 
 test('B1016-ISC-11 the dinner API wrapper sends one POST to the dedicated route', async () => {

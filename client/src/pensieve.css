@@ -517,3 +517,8 @@
 @media (prefers-reduced-motion: reduce) {
   .pv-panel .pv-one img { transition: none; }
 }
+
+/* THE DÉISE (Erik, 2026-12-12): a year's big photo shows whole; a blurred copy of it fills the sides. */
+.pv-lead { position: relative; overflow: clip; }
+.pv-lead .pv-lead-fill { position: absolute; inset: 0; background-size: cover; background-position: center; filter: blur(22px) saturate(1.1) brightness(.85); transform: scale(1.15); pointer-events: none; }
+.pv-lead img.pv-lead-whole { position: relative; object-fit: contain; object-position: center; }

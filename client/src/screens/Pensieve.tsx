@@ -613,7 +613,8 @@ export function PensieveChapters({
                   <span className="pv-chap-cnt">{photosAndVideos(entry.count, entry.videos)}</span>
                 </div>
                 <button className="pv-lead" type="button" onClick={() => onOpen(ordered, 0, entry.year)}>
-                  <img src={lead.preview} alt="" loading="lazy" decoding="async" />
+                  {/* THE DÉISE (Erik, 2026-12-12): the whole photo, with a blur of itself filling the sides. */}
+                  <LeadPicture src={lead.preview} />
                   <VideoBadge item={lead} />
                   <span className="pv-cap">
                     <b>{who || (album ? `From ${entry.year}` : `This day in ${entry.year}`)}</b>
@@ -999,5 +1000,16 @@ export function PensieveViewer({
         </button>
       </div>
     </div>
+  );
+}
+
+/** THE DÉISE: a year's big photo, whole; once it has loaded, a blur of itself fills the sides it leaves. */
+function LeadPicture({ src }: { src: string }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <>
+      {shown ? <span className="pv-lead-fill" aria-hidden="true" style={{ backgroundImage: `url("${src}")` }} /> : null}
+      <img className="pv-lead-whole" src={src} alt="" loading="lazy" decoding="async" onLoad={() => setShown(true)} />
+    </>
   );
 }

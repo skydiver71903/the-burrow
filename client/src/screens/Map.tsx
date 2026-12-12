@@ -577,16 +577,13 @@ const scribbleRoom = (id: keyof typeof MAP_PLAN.rooms, dx = 0, dz = 0) => ({
   y: MAP_PLAN.rooms[id].center.y + dz * canvas.scale,
 });
 // THE DÉISE: the family's own house (tools/map/deise-house.ts).
-const sonyTv = scribbleFurniture(1, 'tv');
 const diningTable = scribbleFurniture(1, 'dining-table');
-const piano = scribbleFurniture(1, 'piano');
 
 export const MAP_SCRIBBLES: Record<1 | 2, readonly MapScribble[]> = {
   1: [
-    { text: 'Sony TV', ...scribbleAt(sonyTv.x - .6, sonyTv.z), rotate: -90 },
-    { text: 'piano', ...scribbleAt(piano.x + .2, piano.z + 2.1) },
+    // THE DÉISE (Erik, 2026-12-12): "Sony TV", "piano" and "back door" are gone: the painted floor already says PIANO,
+    // the TV's own mark sits there, and the notes crowded the doors. As the wall's map.
     { text: 'front door', ...scribbleOpening(1, 'front_door', 0, -.45) },
-    { text: 'back door', ...scribbleOpening(1, 'back_door', -1.2, 0) },
   ],
   2: [{ text: 'stairs', ...scribbleRoom('hall', -.6, -1.2), rotate: -2 }],
 };
@@ -1930,7 +1927,8 @@ export function MapView({
       onRoomOpen={onRoomOpen}
       onRoomClose={onRoomClose}
       onCloseCard={onCloseCard}
-      dinnerControl={state.dinner ? <MapDinner ready={state.dinner.ready} /> : null}
+      // THE DÉISE: "Call dinner" shows only once a dinner call is set up (no "Not set up" button on the map).
+      dinnerControl={state.dinner?.ready ? <MapDinner ready /> : null}
       spellStrip={onSpellCast ? (
         <MapSpellsStrip
           spells={state.spells}
@@ -1949,7 +1947,7 @@ export function MapPresentation({
   still = false,
   problem,
   titleId,
-  title = 'The Family Map',
+  title = 'Map of the Déise',
   renderLabelsAsHtml = false,
   assetSources,
   busyDevices = new Set<string>(),
@@ -2042,15 +2040,10 @@ export function MapPresentation({
       still ? 'map-still' : '',
     ].filter(Boolean).join(' ')}>
       <header className="map-masthead">
-        <p className="map-presents">
-          Messrs. Moony · Wormtail · Padfoot · Prongs{' '}
-          <br />
-          present
-        </p>
+        {/* THE DÉISE (Erik, 2026-12-12): the wall's own cartouche words, not the Marauders'. */}
+        <p className="map-presents">The family's</p>
         <h1 id={titleId}>{title}</h1>
-        <p className="map-subtitle">
-          being a true &amp; faithful survey of the house, its candles &amp; its comforts
-        </p>
+        <p className="map-subtitle">drawn by the house itself</p>
         {stickerSpots?.masthead}
       </header>
 
