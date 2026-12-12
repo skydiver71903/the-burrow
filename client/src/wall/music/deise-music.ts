@@ -17,6 +17,16 @@ export type DeiseMusicView = {
   asleep: { speaker: string; at: number } | null;
 };
 
+/** The wall reads the wall's routes; a phone reads its own logged-in routes (DeiseMusicPhone sets this). */
+let source: 'panel' | 'portal' = 'panel';
+export function useDeiseMusicSource(next: 'panel' | 'portal') { source = next; }
+const readState = () => (source === 'portal' ? api.deiseMusic() : api.panelDeiseMusic());
+const sendCmd = (action: DeiseMusicAction, speaker?: string, list?: string, extra: { track?: string; position?: number } = {}) =>
+  (source === 'portal' ? api.deiseMusicCmd(action, speaker, list, extra) : api.panelDeiseMusicCmd(action, speaker, list, extra));
+export const deiseTracks = (list: string) => (source === 'portal' ? api.deiseTracks(list) : api.panelDeiseTracks(list));
+/** Cover art comes from the wall's routes in the answer; a phone asks its own. */
+export const deiseSrc = (url: string | null) => (url && source === 'portal' ? url.replace('/api/panel/m/music/deise/', '/api/m/music/deise/') : url);
+
 let view: DeiseMusicView = { state: null, readAt: 0, busy: false, problem: '', asleep: null };
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -38,7 +48,7 @@ async function read() {
   if (timer) clearTimeout(timer);
   const asked = ++reads;
   try {
-    const state = await api.panelDeiseMusic();
+    const state = await readState();
     if (asked === reads) set({ state, readAt: Date.now() });
   } catch {
     // keep the last read; the next one tries again
@@ -66,7 +76,7 @@ export async function deiseMusic(action: DeiseMusicAction, speaker?: string, lis
   // `waiting` says what the wall is doing while a slow command runs (waking an Echo).
   set({ busy: true, problem: waiting });
   try {
-    const result = await api.panelDeiseMusicCmd(action, speaker, list, extra);
+    const result = await sendCmd(action, speaker, list, extra);
     set({
       busy: false,
       problem: result.ok ? '' : result.message ?? 'Spotify did not answer.',

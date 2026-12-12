@@ -1,3 +1,5 @@
+import { DogsGlyph } from '../wall/map/glyphs.tsx';
+import '../wall/map/wall-map-dogs.css';
 import {
   useCallback,
   useEffect,
@@ -402,22 +404,8 @@ export function MapDogPair({
         ? `Whiskey is ${shown.sleeping ? 'sleeping' : 'awake'} ${shown.roomLabel.startsWith('between') ? '' : 'in '}${shown.roomLabel}`
         : undefined}
     >
-      {shown ? (
-        <>
-          <span className="map-dog-silhouette map-dog-silhouette-first" aria-hidden="true">
-            <i className="map-dog-body" />
-            <i className="map-dog-head" />
-            <i className="map-dog-legs" />
-            <i className="map-dog-tail" />
-          </span>
-          <span className="map-dog-silhouette map-dog-silhouette-second" aria-hidden="true">
-            <i className="map-dog-body" />
-            <i className="map-dog-head" />
-            <i className="map-dog-legs" />
-            <i className="map-dog-tail" />
-          </span>
-        </>
-      ) : null}
+      {/* THE DÉISE: Whiskey, drawn as on the wall (glyphs.tsx), in place of the Burrow's two silhouettes. */}
+      {shown ? <DogsGlyph awake={!shown.sleeping} /> : null}
     </span>
   );
 }
@@ -632,18 +620,18 @@ function deviceState(device: MapDevice): string {
   return device.state;
 }
 
+/** THE DÉISE: the Echos (Alexa Devices), whose music is Spotify on the music page. */
+const DEISE_ECHOS = new Set(['media_player.kitchen_kitchen', 'media_player.living_room_living_room', 'media_player.bedroom_bedroom', 'media_player.office_studio', 'media_player.attic_max_s_room']);
+
 export function isMapTopDevice(device: Pick<MapDevice, 'hero' | 'kind'>): boolean {
+  // THE DÉISE (Dec 12): every placed lamp, plug, speaker and camera is on the phone's plan, as on the
+  // wall's; the Burrow drew only its few "hero" devices there and left the rest to the room views.
   return (
     device.kind === 'door'
-    || (
-      device.hero === 1
-      && (
-        device.kind === 'light'
-        || device.kind === 'switch'
-        || device.kind === 'camera'
-        || device.kind === 'media'
-      )
-    )
+    || device.kind === 'light'
+    || device.kind === 'switch'
+    || device.kind === 'camera'
+    || device.kind === 'media'
   );
 }
 
@@ -804,9 +792,11 @@ export function MapDeviceControl({
     device.state === 'on' ||
     device.state === 'playing' ||
     device.extra?.open === true;
+  // THE DÉISE: a smart plug is a lamp plugged in, so it is drawn and lit as a candle (as on the wall).
+  const drawn: MapDevice['kind'] = device.kind === 'switch' ? 'light' : device.kind;
   const className = [
     'map-device',
-    `map-device-${device.kind}`,
+    `map-device-${drawn}`,
     active ? 'map-device-active' : '',
   ].filter(Boolean).join(' ');
   const isToggle = device.kind === 'light' || device.kind === 'switch';
@@ -814,7 +804,7 @@ export function MapDeviceControl({
   const hasRemote = device.kind === 'media'
     && !!device.extra?.remote
     && !!onRemoteOpen;
-  const content = <MapDeviceGlyph kind={device.kind} />;
+  const content = <MapDeviceGlyph kind={drawn} />;
   const deviceStyle: MapPosition = fan
     ? {
       ...position(devicePosition.x, devicePosition.y),
@@ -867,6 +857,8 @@ export function MapDeviceControl({
         if (isToggle) onToggle?.(device);
         if (device.kind === 'camera') onCameraOpen?.(device);
         if (device.kind === 'media') {
+          // THE DÉISE: an Echo opens the music page (Erik's Spotify), not the Burrow's Sonos card.
+          if (DEISE_ECHOS.has(device.entity_id)) { window.location.assign('/music'); return; }
           if (hasRemote) onRemoteOpen?.(device);
           else onMediaOpen?.(device);
         }
@@ -1020,7 +1012,7 @@ export function FloorPlan({
           const crop = roomArt[room.id]?.crop;
           if (!crop) return [];
           const lit = floor.devices.some((device) => (
-            device.kind === 'light'
+            (device.kind === 'light' || device.kind === 'switch')
             && device.room === room.id
             && device.state === 'on'
           ));

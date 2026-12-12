@@ -1,0 +1,76 @@
+/* THE DÉISE: the phone's Music page (screens/DeiseMusicPhone.tsx). Cards on the blue ground, tokens only. */
+.pm-page { box-sizing: border-box; width: 100%; max-width: 720px; margin: 0 auto; padding: 0 var(--sp-4) var(--sp-7); color: var(--on-bg); display: flex; flex-direction: column; gap: var(--sp-3); }
+.pm-page *, .pm-page *::before, .pm-page *::after { box-sizing: border-box; }
+.pm-page svg { display: block; pointer-events: none; }
+.pm-card { position: relative; background: var(--surface); color: var(--ink); border-radius: 12px; padding: 16px; box-shadow: 0 0 0 1.5px var(--line), 0 8px 20px var(--wall-shade-2); }
+.pm-label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 12px; font: 600 13px/1.2 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-ink); }
+.pm-label em { font-style: normal; font-weight: 400; letter-spacing: .02em; text-transform: none; font-size: 15px; color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pm-nowrow { display: flex; gap: 14px; align-items: center; }
+.pm-art { flex: none; width: 96px; height: 96px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 6px var(--wall-shade-3); }
+.pm-art-empty { display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line-soft); }
+.pm-art-empty svg { width: 44px; height: 44px; }
+.pm-words { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.pm-words b { font-size: 20px; line-height: 1.2; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pm-words span { font-size: 15px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pm-seek { position: relative; height: 44px; margin-top: 6px; display: flex; align-items: center; touch-action: none; cursor: pointer; }
+.pm-seek.is-still { cursor: default; }
+.pm-bar { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; pointer-events: none; }
+.pm-bar i, .pm-vbar i { display: block; height: 100%; background: var(--accent); }
+.pm-knob { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface), 0 2px 5px var(--wall-shade-3); pointer-events: none; }
+.pm-times { display: flex; justify-content: space-between; min-height: 18px; margin-top: -6px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.pm-ctl { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 8px; }
+.pm-btn { position: relative; flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; color: var(--accent-ink); background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--line-soft); }
+.pm-btn svg { width: 22px; height: 22px; }
+.pm-btn.is-on { background: var(--accent); color: var(--surface); box-shadow: none; }
+.pm-btn:disabled { opacity: .45; }
+.pm-big { width: 68px; height: 68px; background: var(--accent); color: var(--surface); box-shadow: 0 4px 10px var(--wall-shade-3); }
+.pm-big svg { width: 30px; height: 30px; }
+.pm-sm { width: 44px; height: 44px; }
+.pm-one { position: absolute; right: 8px; bottom: 6px; font-size: 12px; font-weight: 700; }
+.pm-vol { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.pm-vbar { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
+
+.pm-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 10px; padding: 0 20px 0 16px; border: 0; border-radius: 24px; cursor: pointer; font: 600 16px var(--body); background: var(--accent); color: var(--surface); max-width: 100%; white-space: nowrap; }
+.pm-pill span { overflow: hidden; text-overflow: ellipsis; }
+.pm-pill svg { flex: none; width: 20px; height: 20px; }
+.pm-pill:disabled { opacity: .5; }
+.pm-ghost { background: var(--surface-2); color: var(--accent-ink); box-shadow: inset 0 0 0 1.5px var(--line-soft); }
+.pm-said { margin: 10px 0 0; font-size: 15px; color: var(--accent-ink); }
+
+.pm-speakers { display: flex; flex-direction: column; gap: 8px; }
+.pm-sp { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 14px; border: 0; border-radius: 10px; text-align: left; cursor: pointer; font: inherit; color: var(--ink); background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--line-soft); }
+.pm-sp.is-here { background: var(--accent); color: var(--surface); box-shadow: none; }
+.pm-sp.is-asleep { background: var(--surface); }
+.pm-sp.is-off { opacity: .55; }
+.pm-spicon { display: flex; flex: none; color: var(--accent-ink); }
+.pm-sp.is-here .pm-spicon { color: var(--surface); }
+.pm-sp.is-asleep .pm-spicon { color: var(--ink-2); }
+.pm-spicon svg { width: 26px; height: 26px; }
+.pm-spicon svg + svg { margin-left: -6px; }
+.pm-sptext { display: flex; flex-direction: column; min-width: 0; }
+.pm-sptext b { font-size: 18px; font-weight: 600; }
+.pm-sptext small { font-size: 14px; color: var(--ink-2); }
+.pm-sp.is-here .pm-sptext small { color: var(--surface-2); }
+
+.pm-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pm-tile { display: flex; flex-direction: column; gap: 6px; text-align: left; border: 0; padding: 0; background: none; cursor: pointer; font: inherit; color: inherit; min-width: 0; }
+.pm-tileart { width: 100%; aspect-ratio: 1; border-radius: 8px; object-fit: cover; }
+.pm-tile.is-on .pm-tileart { box-shadow: 0 0 0 3px var(--accent); }
+.pm-letter { display: grid; place-items: center; font-size: 48px; font-weight: 600; color: var(--surface); background: linear-gradient(135deg, var(--accent), var(--gold)); }
+.pm-tile:nth-child(4n+2) .pm-letter, .pm-tile:nth-child(4n+3) .pm-letter { background: linear-gradient(135deg, var(--accent-2), var(--gold)); }
+.pm-tname { font-size: 16px; font-weight: 600; line-height: 1.2; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pm-star { display: inline-block; width: 14px; height: 14px; margin-right: 4px; vertical-align: -1px; color: var(--accent-ink); }
+.pm-star svg { width: 14px; height: 14px; }
+
+.pm-songhead { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.pm-songhead .pm-pill { margin-top: 0; }
+.pm-songs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pm-song { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 14px; border: 0; border-radius: 8px; text-align: left; cursor: pointer; font: inherit; color: var(--ink); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-soft); }
+.pm-song.is-on { background: var(--accent); color: var(--surface); box-shadow: none; }
+.pm-songno { flex: none; width: 26px; font-size: 14px; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+.pm-song.is-on .pm-songno { color: var(--surface-2); }
+.pm-songtitle { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-empty { margin: 10px 0 0; font-size: 16px; color: var(--ink-2); }

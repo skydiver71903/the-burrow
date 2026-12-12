@@ -7,9 +7,9 @@
  * playing now (or the last one chosen).
  */
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { api, type DeisePlaylist, type DeiseTrack } from '../../api.ts';
+import { type DeisePlaylist, type DeiseTrack } from '../../api.ts';
 import { WallDoorIcon } from '../views/WallViewBar.tsx';
-import { deiseAsleep, deiseClock, deiseHere, deiseMusic, deisePosition, deiseSeekLocally, useDeiseMusic } from './deise-music.ts';
+import { deiseAsleep, deiseClock, deiseHere, deiseMusic, deisePosition, deiseSeekLocally, deiseTracks, useDeiseMusic } from './deise-music.ts';
 import { useTick } from './DeiseMusicCard.tsx';
 import { MINUS, NEXT, NOTE, PAUSE, PLAY, PLUS, PREV, REPEAT, SHUFFLE, SPEAKER, STAR } from './icons.tsx';
 import './wall-deise-music.css';
@@ -65,7 +65,7 @@ export function WallMusic({ onHome }: { onHome: () => void }) {
   const PER_PAGE = 8;
   const openSongs = (list: DeisePlaylist) => {
     setOpenList(list); setPage(0); setTracks(null);
-    void api.panelDeiseTracks(list.id)
+    void deiseTracks(list.id)
       .then((answer) => setTracks({ list: list.id, ...answer }))
       .catch(() => setTracks({ list: list.id, tracks: [], problem: 'The songs could not be read just now.' }));
   };

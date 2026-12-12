@@ -3768,6 +3768,12 @@ export const api = {
   panelDeiseMusic: () => call<DeiseMusicState>('/api/panel/m/music/deise/state'),
   panelDeiseMusicCmd: (action: DeiseMusicAction, speaker?: string, list?: string, extra: { track?: string; position?: number } = {}) =>
     call<DeiseMusicResult>('/api/panel/m/music/deise/cmd', { method: 'POST', body: JSON.stringify({ action, speaker, list, ...extra }) }),
+  /** THE DÉISE: the same, from a phone (logged-in routes). */
+  deiseMusic: () => call<DeiseMusicState>('/api/m/music/deise/state'),
+  deiseMusicCmd: (action: DeiseMusicAction, speaker?: string, list?: string, extra: { track?: string; position?: number } = {}) =>
+    call<DeiseMusicResult>('/api/m/music/deise/cmd', { method: 'POST', body: JSON.stringify({ action, speaker, list, ...extra }) }),
+  deiseTracks: (list: string) =>
+    call<{ tracks: DeiseTrack[]; problem: string | null }>(`/api/m/music/deise/tracks?list=${encodeURIComponent(list)}`),
   panelDeiseTracks: (list: string) =>
     call<{ tracks: DeiseTrack[]; problem: string | null }>(`/api/panel/m/music/deise/tracks?list=${encodeURIComponent(list)}`),
   panelMusicControl: (room: string, action: WallMusicAction, value?: number) =>

@@ -50,6 +50,7 @@ import { CalendarKeeper, canOpenCalendarKeeper } from './screens/CalendarKeeper.
 import { WallSettings } from './screens/wall-settings/WallSettings.tsx';
 import { wallSettingsPage } from './screens/wall-settings/sections.ts';
 import { Music } from './screens/Music.tsx';
+import { DeiseMusicPhone } from './screens/DeiseMusicPhone.tsx';
 import { Pensieve } from './screens/Pensieve.tsx';
 import './grocery.css';
 import './calendar.css';
@@ -431,7 +432,8 @@ export function App() {
     ) : path === '/map' ? (
       <Map />
     ) : path === '/music' && me.role !== 'guest' ? (
-      <Music key={me.id} me={me} go={go} />
+      // THE DÉISE: Erik's Spotify on the Echos (the Burrow's Sonos page, Music, is kept but not shown).
+      <DeiseMusicPhone key={me.id} />
     ) : path === '/pensieve' && me.role !== 'guest' ? (
       <Pensieve key={me.id} />
     ) : path === '/tasks/family' && me.role === 'admin' ? (

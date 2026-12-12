@@ -10,6 +10,7 @@ import { boundedHABytes } from '../../ha.ts';
 import { sharedMusicHomeAssistant as sharedHomeAssistant } from '../../demo/index.ts';
 import { savedPlaylists, searchCatalogue, collectionTracks } from './catalogue.ts';
 import { musicPanelApi } from './wall.ts';
+import { deiseArtResponse, deiseImageResponse, deiseReadState, deiseReadTracks, deiseRunCommand, type Cmd as DeiseCmd } from './deise.ts';
 
 export function musicPerson(ctx: Ctx): string {
   const id = ctx.actor.kind === 'user' ? ctx.actor.user.id : agentPerson(ctx.db, ctx.actor, ctx.url.searchParams.get('user'));
@@ -20,6 +21,15 @@ export function musicPerson(ctx: Ctx): string {
 export const music: BurrowModule = {
   id: 'music', title: 'Music', nav: { label: 'Music', glyph: '♫', href: '/music', order: 61 }, migrations,
   routes: [
+    // THE DÉISE: Erik's Spotify on the Echos, for the phone (the wall's twin routes are in deise.ts).
+    { method: 'GET', path: '/deise/state', scope: 'music:read', handler: async ctx => { musicPerson(ctx); return deiseReadState(); } },
+    { method: 'GET', path: '/deise/tracks', scope: 'music:read', handler: async ctx => { musicPerson(ctx); return deiseReadTracks(ctx.url.searchParams.get('list') ?? ''); } },
+    { method: 'GET', path: '/deise/art', scope: 'music:read', handler: async ctx => { musicPerson(ctx); return deiseArtResponse(); } },
+    { method: 'GET', path: '/deise/img', scope: 'music:read', handler: async ctx => { musicPerson(ctx); return deiseImageResponse(ctx.url.searchParams.get('u') ?? ''); } },
+    { method: 'POST', path: '/deise/cmd', scope: 'music:write', handler: async ctx => {
+      musicPerson(ctx); const body = await ctx.body<DeiseCmd>(); const result = await deiseRunCommand(body);
+      audit(ctx.db, ctx.actor, 'music.deise', null, { action: typeof body?.action === 'string' ? body.action.slice(0, 20) : 'unknown', ok: result.ok === true }); return result;
+    } },
     { method: 'GET', path: '/search', scope: 'music:read', handler: async ctx => {
       const { sections, message } = await searchCatalogue(musicPerson(ctx), ctx.url.searchParams.get('q') ?? '', ctx.req.signal); return { sections, message };
     } },

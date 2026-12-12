@@ -198,7 +198,7 @@ async function waitForSource(c: HomeAssistantClient, sp: DeiseSpeaker, ms: numbe
   return null;
 }
 
-type Cmd = { action?: unknown; speaker?: unknown; list?: unknown; track?: unknown; position?: unknown };
+export type Cmd = { action?: unknown; speaker?: unknown; list?: unknown; track?: unknown; position?: unknown };
 
 async function command(c: HomeAssistantClient, body: Cmd): Promise<Record<string, unknown>> {
   const entity = spotifyEntity();
@@ -284,57 +284,63 @@ async function command(c: HomeAssistantClient, body: Cmd): Promise<Record<string
   }
 }
 
+/** The shared reads and the command, for the wall's routes (below) and the phone's (index.ts). */
+export async function deiseReadState(): Promise<Record<string, unknown>> {
+  const c = await client();
+  if (!c) return { connected: false, now: null, speakers: [], lists: [], listsProblem: null, last: { speaker: lastSpeaker, list: lastList } };
+  return stateOf(c);
+}
+
+export async function deiseReadTracks(id: string): Promise<{ tracks: DeiseTrack[]; problem: string | null }> {
+  const c = await client();
+  if (!c) return { tracks: [], problem: 'The house is not connected.' };
+  const list = (await playlists(c).catch(() => [])).find((l) => l.id === id);
+  if (!list) return { tracks: [], problem: 'That playlist is not on your Spotify any more.' };
+  try { return { tracks: await tracksOf(c, list), problem: null }; }
+  catch { return { tracks: [], problem: 'The songs could not be read just now.' }; }
+}
+
+export async function deiseArtResponse(): Promise<Response> {
+  const c = await client(); if (!c) return new Response(null, { status: 404 });
+  const response = await c.artwork(spotifyEntity()); const type = response.headers.get('content-type') ?? '';
+  if (!response.ok || !/^image\/(png|jpeg|webp)$/.test(type)) return new Response(null, { status: 404 });
+  return new Response(new Uint8Array(await boundedHABytes(response, 4 * 1024 * 1024)), { headers: { 'content-type': type, 'cache-control': 'private,max-age=300' } });
+}
+
+export async function deiseImageResponse(raw: string): Promise<Response> {
+  const url = spotifyImage(raw);
+  if (!url) return new Response(null, { status: 404 });
+  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(6000) }).catch(() => null);
+  const type = response?.headers.get('content-type') ?? '';
+  if (!response?.ok || !/^image\/(png|jpeg|webp)$/.test(type)) return new Response(null, { status: 404 });
+  return new Response(new Uint8Array(await boundedHABytes(response, 2 * 1024 * 1024)), { headers: { 'content-type': type, 'cache-control': 'private,max-age=86400' } });
+}
+
+/** One command from the wall or a phone; the caller audits it. */
+export async function deiseRunCommand(body: Cmd | null): Promise<Record<string, unknown>> {
+  const c = await client();
+  if (!c) return { ok: false, message: 'The house is not connected.' };
+  try { return await command(c, body ?? {}); }
+  catch (error) {
+    if (error instanceof Error && 'status' in error) throw error;
+    return { ok: false, message: 'Spotify did not answer. Try again in a moment.' };
+  }
+}
+
 export async function deiseMusicPanel(ctx: PanelApiCtx): Promise<Response | null> {
   if (!ctx.subPath.startsWith('/deise/')) return null;
   const sub = ctx.subPath.slice('/deise'.length);
-
-  if (ctx.method === 'GET' && sub === '/state') {
-    const c = await client();
-    if (!c) return json({ connected: false, now: null, speakers: [], lists: [], listsProblem: null, last: { speaker: lastSpeaker, list: lastList } });
-    return json(await stateOf(c));
-  }
-
-  if (ctx.method === 'GET' && sub === '/tracks') {
-    const c = await client();
-    if (!c) return json({ tracks: [], problem: 'The house is not connected.' });
-    const id = new URL(ctx.req.url).searchParams.get('list') ?? '';
-    const list = (await playlists(c).catch(() => [])).find((l) => l.id === id);
-    if (!list) return json({ tracks: [], problem: 'That playlist is not on your Spotify any more.' });
-    try { return json({ tracks: await tracksOf(c, list), problem: null }); }
-    catch { return json({ tracks: [], problem: 'The songs could not be read just now.' }); }
-  }
-
-  if (ctx.method === 'GET' && sub === '/art') {
-    const c = await client(); if (!c) return new Response(null, { status: 404 });
-    const response = await c.artwork(spotifyEntity()); const type = response.headers.get('content-type') ?? '';
-    if (!response.ok || !/^image\/(png|jpeg|webp)$/.test(type)) return new Response(null, { status: 404 });
-    return new Response(new Uint8Array(await boundedHABytes(response, 4 * 1024 * 1024)), { headers: { 'content-type': type, 'cache-control': 'private,max-age=300' } });
-  }
-
-  if (ctx.method === 'GET' && sub === '/img') {
-    const url = spotifyImage(new URL(ctx.req.url).searchParams.get('u') ?? '');
-    if (!url) return new Response(null, { status: 404 });
-    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(6000) }).catch(() => null);
-    const type = response?.headers.get('content-type') ?? '';
-    if (!response?.ok || !/^image\/(png|jpeg|webp)$/.test(type)) return new Response(null, { status: 404 });
-    return new Response(new Uint8Array(await boundedHABytes(response, 2 * 1024 * 1024)), { headers: { 'content-type': type, 'cache-control': 'private,max-age=86400' } });
-  }
-
+  if (ctx.method === 'GET' && sub === '/state') return json(await deiseReadState());
+  if (ctx.method === 'GET' && sub === '/tracks') return json(await deiseReadTracks(new URL(ctx.req.url).searchParams.get('list') ?? ''));
+  if (ctx.method === 'GET' && sub === '/art') return deiseArtResponse();
+  if (ctx.method === 'GET' && sub === '/img') return deiseImageResponse(new URL(ctx.req.url).searchParams.get('u') ?? '');
   if (ctx.method === 'POST' && sub === '/cmd') {
     const nets = wallNets() ?? '127.0.0.1,::1';
     if (!inNets(ctx.ip || '127.0.0.1', nets)) throw notFound();
     const body = await ctx.body<Cmd>();
-    const c = await client();
-    if (!c) return json({ ok: false, message: 'The house is not connected.' });
-    let result: Record<string, unknown>;
-    try { result = await command(c, body ?? {}); }
-    catch (error) {
-      if (error instanceof Error && 'status' in error) throw error;
-      result = { ok: false, message: 'Spotify did not answer. Try again in a moment.' };
-    }
+    const result = await deiseRunCommand(body);
     audit(ctx.db, WALL_ACTOR, 'music.deise', null, { action: typeof body?.action === 'string' ? body.action.slice(0, 20) : 'unknown', ok: result.ok === true });
     return json(result);
   }
-
   throw notFound();
 }

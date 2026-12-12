@@ -606,7 +606,8 @@ describe("Marauder's Map Phase 7 live layer", () => {
     expect(liveHtml).toContain('data-map-wash-room="kitchen"');
     expect(liveHtml).toContain('data-map-crop="40 40 340 390"');
     expect(liveHtml.match(/class="map-footprint"/g)).toHaveLength(6);
-    expect(liveHtml).not.toContain('light.kitchen_nonhero');
+    // THE DÉISE (Dec 12): every placed lamp is on the phone's plan, not only the hero ones.
+    expect(liveHtml).toContain('light.kitchen_nonhero');
     expect(liveHtml).not.toContain('binary_sensor.starter_kitchen_motion');
     expect(liveHtml).toContain('class="map-temp-chip" aria-hidden="true">71°');
     expect(liveHtml).toContain('map-door-leaf');
@@ -659,10 +660,9 @@ describe("Marauder's Map Phase 7 live layer", () => {
     const leverHtml = renderToStaticMarkup(MapDeviceControl({
       device: state.devices.find((device) => device.kind === 'switch')!,
     }));
-    expect(leverHtml).toContain('map-lever');
-    expect(leverHtml).toContain('map-lever-arm');
-    expect(leverHtml).toContain('map-lever-knob');
-    expect(leverHtml).not.toContain('map-candle-flame');
+    // THE DÉISE (Dec 12): a smart plug is a lamp plugged in, drawn as a candle (as on the wall), not a lever.
+    expect(leverHtml).not.toContain('map-lever');
+    expect(leverHtml).toContain('map-candle-flame');
     const candleHtml = renderToStaticMarkup(MapDeviceControl({
       device: state.devices[0]!,
     }));
