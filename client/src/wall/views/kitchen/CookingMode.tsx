@@ -19,9 +19,13 @@ export function CookingMode({ recipe, onDone }: { recipe: Recipe; onDone: () => 
     return () => { setCooking(false); window.clearInterval(timer); };
   }, []);
 
-  const total = recipe.steps.length;
-  const words = recipe.steps[step] ?? '';
-  const seconds = stepSeconds(words);
+  // A card written with only its ingredients (Erik, Dec 13: every recipe gets Cook this) cooks as one page:
+  // the ingredients to tick off, and the card's notes.
+  const bare = recipe.steps.length === 0;
+  const steps = bare ? ['This card lists only the ingredients. Tick each one off on the left as it goes in.'] : recipe.steps;
+  const total = steps.length;
+  const words = steps[step] ?? '';
+  const seconds = bare ? null : stepSeconds(words);
   const label = `${recipe.title} · step ${step + 1}`;
   const running = timers.find((t) => t.label === label);
   const now = Date.now();
@@ -62,8 +66,8 @@ export function CookingMode({ recipe, onDone }: { recipe: Recipe; onDone: () => 
         </aside>
         <section className="wall-cook-step" aria-live="polite">
           <div className="wall-cook-count">
-            <span>Step {step + 1} of {total}</span>
-            <div className="wall-cook-dots" aria-hidden="true">{recipe.steps.map((_, n) => <i key={n} className={n < step ? 'is-done' : n === step ? 'is-on' : ''} />)}</div>
+            <span>{bare ? 'Ingredients only' : `Step ${step + 1} of ${total}`}</span>
+            <div className="wall-cook-dots" aria-hidden="true">{steps.map((_, n) => <i key={n} className={n < step ? 'is-done' : n === step ? 'is-on' : ''} />)}</div>
           </div>
           <div className="wall-cook-card">
             <p>{words}</p>

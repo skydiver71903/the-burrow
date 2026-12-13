@@ -136,7 +136,7 @@ export function WallRecipes({ visible, onCook }: { panel: WallPanel; visible: bo
             {open.steps.length > 3 ? <span className="wall-kr-more">+ {open.steps.length - 3} more steps</span> : null}
             <div className="wall-kr-acts">
               {said ? <p className="wall-kr-said" role="status">{said}</p> : null}
-              <button type="button" className="wall-kr-cook" disabled={open.steps.length === 0} onClick={() => onCook(open)}>▶ Cook this <small>screen stays on</small></button>
+              <button type="button" className="wall-kr-cook" onClick={() => onCook(open)}>▶ Cook this <small>screen stays on</small></button>
               <div className="wall-kr-two">
                 <button type="button" className="wall-kr-act" disabled={open.ingredients.length === 0} onClick={() => void toGroceries()}>+ Add to groceries</button>
                 <button type="button" className="wall-kr-act" onClick={() => void toDinner()}>Make it tonight's dinner</button>
