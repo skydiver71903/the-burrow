@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
+  type DeisePet,
   api,
   formatStudiedToday,
   isRefusal,
@@ -862,6 +863,8 @@ function PeopleArea() {
           onOpen={openEdit}
         />
       </div>
+
+      <AdminPets />
 
       <section className="card ad-card ad-guest-section" aria-labelledby="ad-guests-heading">
         <div className="ad-guest-head">
@@ -2231,4 +2234,98 @@ function deviceName(userAgent: string | null): string {
 
 function message(error: unknown): string {
   return error instanceof Error ? error.message : 'The Keeper\'s Desk did not answer.';
+}
+
+/**
+ * THE DÉISE (Erik, 2026-12-12): the family's animals — Whiskey and the cats. Family without logins: each gets a card
+ * on Family Cards and, with a birthday, a birthday on the family calendar. Add, change a birthday, or remove here.
+ */
+type PetDraft = { name: string; kind: DeisePet['kind']; pronoun: DeisePet['pronoun']; birthday: string };
+const BLANK_PET: PetDraft = { name: '', kind: 'cat', pronoun: 'she', birthday: '' };
+
+function AdminPets() {
+  const [pets, setPets] = useState<DeisePet[] | null>(null);
+  const [draft, setDraft] = useState<PetDraft | null>(null);
+  const [editing, setEditing] = useState<{ id: string; draft: PetDraft } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState('');
+  useEffect(() => { api.pets().then((r) => setPets(r.pets)).catch(() => setPets([])); }, []);
+
+  async function run(work: () => Promise<{ pets: DeisePet[] }>, done: string) {
+    if (busy) return;
+    setBusy(true);
+    try { const r = await work(); setPets(r.pets); setSaid(done); setDraft(null); setEditing(null); }
+    catch (error) { setSaid(error instanceof Error ? error.message : 'That did not save.'); }
+    finally { setBusy(false); }
+  }
+  const fields = (d: PetDraft, set: (d: PetDraft) => void) => (
+    <div className="ad-fields">
+      <Field label="Name"><input value={d.name} required maxLength={40} onChange={(e) => { const v = e.currentTarget.value; set({ ...d, name: v }); }} /></Field>
+      <Field label="Kind">
+        <select value={d.kind} onChange={(e) => { const v = e.currentTarget.value as PetDraft['kind']; set({ ...d, kind: v }); }}>
+          <option value="dog">Dog</option><option value="cat">Cat</option><option value="other">Other</option>
+        </select>
+      </Field>
+      <Field label="He or she">
+        <select value={d.pronoun} onChange={(e) => { const v = e.currentTarget.value as PetDraft['pronoun']; set({ ...d, pronoun: v }); }}>
+          <option value="he">he</option><option value="she">she</option>
+        </select>
+      </Field>
+      <Field label="Birthday (or gotcha day)"><input type="date" value={d.birthday} onChange={(e) => { const v = e.currentTarget.value; set({ ...d, birthday: v }); }} /></Field>
+    </div>
+  );
+  const body = (d: PetDraft) => ({ name: d.name, kind: d.kind, pronoun: d.pronoun, birthday: d.birthday || null });
+
+  return (
+    <section className="card ad-card ad-guest-section" aria-labelledby="ad-pets-heading">
+      <div className="ad-guest-head">
+        <div>
+          <p className="label">Family without a login</p>
+          <h2 id="ad-pets-heading">The animals</h2>
+          <p>Each gets a family card, and a birthday on the family calendar.</p>
+        </div>
+        <button className="ad-button ad-button-primary btn" type="button" disabled={busy || draft !== null} onClick={() => { setDraft(BLANK_PET); setEditing(null); setSaid(''); }}>
+          Add an animal
+        </button>
+      </div>
+      {said ? <p className="ad-notice" aria-live="polite">{said}</p> : null}
+      {draft ? (
+        <form className="ad-form" onSubmit={(e) => { e.preventDefault(); void run(() => api.addPet(body(draft)), `${draft.name.trim()} is in the family.`); }}>
+          {fields(draft, setDraft)}
+          <div className="ad-actions">
+            <button className="ad-button ad-button-primary btn" type="submit" disabled={busy}>Add</button>
+            <button className="ad-button btn" type="button" disabled={busy} onClick={() => setDraft(null)}>Cancel</button>
+          </div>
+        </form>
+      ) : null}
+      {pets === null ? <p>Looking…</p> : pets.length === 0 && !draft ? <p>No animals yet.</p> : (
+        <ul className="ad-pets">
+          {pets.map((pet) => editing?.id === pet.id ? (
+            <li key={pet.id}>
+              <form className="ad-form" onSubmit={(e) => { e.preventDefault(); void run(() => api.changePet(pet.id, body(editing.draft)), 'Saved.'); }}>
+                {fields(editing.draft, (d) => setEditing({ id: pet.id, draft: d }))}
+                <div className="ad-actions">
+                  <button className="ad-button ad-button-primary btn" type="submit" disabled={busy}>Save</button>
+                  <button className="ad-button btn" type="button" disabled={busy} onClick={() => setEditing(null)}>Cancel</button>
+                  <button className="ad-button btn" type="button" disabled={busy} onClick={() => { if (window.confirm(`Take ${pet.name} off the family cards and the calendar?`)) void run(() => api.removePet(pet.id), `${pet.name} is off the cards.`); }}>Remove</button>
+                </div>
+              </form>
+            </li>
+          ) : (
+            <li key={pet.id}>
+              <button className="ad-pet" type="button" disabled={busy} onClick={() => { setEditing({ id: pet.id, draft: { name: pet.name, kind: pet.kind, pronoun: pet.pronoun, birthday: pet.birthday ?? '' } }); setDraft(null); setSaid(''); }}>
+                <span aria-hidden="true">{petGlyph(pet.kind)}</span>
+                <b>{pet.name}</b>
+                <small>{pet.kind === 'other' ? '' : pet.kind} · {pet.birthday ? new Date(`${pet.birthday}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : 'no birthday yet'}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function petGlyph(kind: DeisePet['kind']): string {
+  return kind === 'dog' ? '🐕' : kind === 'cat' ? '🐈' : '🐾';
 }

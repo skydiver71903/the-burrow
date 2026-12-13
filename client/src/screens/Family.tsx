@@ -8,6 +8,7 @@ import {
   type Person,
   type PrayerWeek,
   type WellnessDay,
+  type DeisePet,
 } from '../api.ts';
 import { kept } from '../kept.ts';
 import { Masthead } from '../ui.tsx';
@@ -226,6 +227,9 @@ export function Family({
   seenAs?: boolean;
 }) {
   const [people, setPeople] = useState<FamilyPerson[]>(() => kept(() => api.people()) ?? []);
+  // THE DÉISE (Erik, 2026-12-12): Whiskey and the cats have cards too (no login, so no link and no letter).
+  const [pets, setPets] = useState<DeisePet[]>([]);
+  useEffect(() => { api.pets().then((r) => setPets(r.pets)).catch(() => {}); }, []);
   const [owls, setOwls] = useState<Owl[]>([]);
   const [mailboxState, setMailboxState] = useState<FamilyMailboxState>(() => {
     const box = kept(() => api.mailbox());
@@ -295,6 +299,18 @@ export function Family({
             </article>
           );
         })}
+        {pets.map((pet) => (
+          <article className="fcard fc-pet" key={pet.id} aria-label={`${pet.name}'s family card`}>
+            <div className="portrait">
+              <div className="glyph">{pet.kind === 'dog' ? '🐕' : pet.kind === 'cat' ? '🐈' : '🐾'}</div>
+            </div>
+            <h3>{pet.name}</h3>
+            <p className="yr">{pet.kind === 'dog' ? 'Our dog' : pet.kind === 'cat' ? 'One of our cats' : 'One of the family'}</p>
+            <dl>
+              <div><dt>Birthday</dt><dd>{formatBirthday(pet.birthday)}</dd></div>
+            </dl>
+          </article>
+        ))}
       </div>
     </div>
   );

@@ -41,6 +41,7 @@ import { laneFiles, laneList, unclaimedFiles, withLaneFields } from '../../lib/l
 import type { TextNormalization } from '../../lib/text.ts';
 import type { BurrowModule, Ctx, ExportFile, RestorePeople, ViewCtx } from '../../module.ts';
 import * as countdowns from './countdowns.ts';
+import * as pets from './pets.ts';
 import * as wallEvents from './wall-events.ts';
 import * as wallWrite from './write/index.ts';
 import { ensureFeeds, feedRow, viewFeed } from './feeds.ts';
@@ -207,6 +208,7 @@ function exportCalendar(db: DB, text?: TextNormalization): ExportFile[] {
   return [
     ...(wallEvents.READY ? wallEvents.exportWallEvents(db, text) : []),
     ...(countdowns.READY ? countdowns.exportCountdowns(db, text) : []),
+    ...(pets.READY ? pets.exportPets(db, text) : []),
   ];
 }
 
@@ -217,11 +219,13 @@ function exportCalendar(db: DB, text?: TextNormalization): ExportFile[] {
 function restoreCalendar(db: DB, files: readonly ExportFile[], people: RestorePeople, text: TextNormalization): void {
   const events = laneFiles(files, wallEvents, wallEvents.FILES);
   const counts = laneFiles(files, countdowns, countdowns.FILES);
-  const unknown = unclaimedFiles(files, [events, counts]);
+  const animals = laneFiles(files, pets, pets.FILES);
+  const unknown = unclaimedFiles(files, [events, counts, animals]);
   if (unknown.length) throw new Error(`calendar export holds files no reader knows: ${unknown.map(({ path }) => path).join(', ')}`);
   db.transaction(() => {
     if (wallEvents.READY) wallEvents.restoreWallEvents(db, events, people, text);
     if (countdowns.READY) countdowns.restoreCountdowns(db, counts, people, text);
+    if (pets.READY) pets.restorePets(db, animals, people, text);
   })();
 }
 
@@ -238,6 +242,7 @@ export const calendar: BurrowModule = {
     ...laneList(countdowns, countdowns.MIGRATIONS),
     // THE DÉISE: the subscribed calendars (iCloud links and the two venues).
     { name: 'calendar/090_deise_subscriptions.sql', sql: readFileSync(join(import.meta.dir, 'deise-subscriptions.sql'), 'utf8') },
+    ...(pets.READY ? pets.MIGRATIONS : []),
   ],
   routes: [
     { method: 'GET', path: '/state', scope: 'calendar:read', handler: (ctx) => stateView(ctx.db, nowMs(), { viewerId: actorPerson(ctx.actor) }) },
@@ -258,6 +263,7 @@ export const calendar: BurrowModule = {
     { method: 'POST', path: '/feeds/:id/resume', scope: 'calendar:write', admin: true, handler: resumeFeed },
     { method: 'POST', path: '/feeds/:id/sync', scope: 'calendar:write', admin: true, handler: syncNow },
     ...laneList(countdowns, countdowns.ROUTES),
+    ...laneList(pets, pets.ROUTES),
     ...laneList(wallWrite, wallWrite.ROUTES),
   ],
   widget: todayFor,

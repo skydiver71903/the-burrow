@@ -95,6 +95,9 @@ describe('the server speaks exactly the shared contract', () => {
       '/api/m/calendar/today',
       '/api/m/calendar/keeper',
       '/api/m/calendar/feeds/${id}/${action}',
+      // THE DÉISE: the family's animals (calendar/pets.ts).
+      '/api/m/calendar/pets',
+      '/api/m/calendar/pets/${encodeURIComponent(id',
     ]);
     expect([...new Set(paths)].sort()).toEqual([...mounted].sort());
   });

@@ -108,9 +108,15 @@ const BIRTHDAY_FEEDS = new Set(['erik', 'fionna', 'max']);
  * on the 28th in other years. Countdowns read without these: they count birthdays themselves.
  */
 export function birthdayRecords(db: DB, from: string, to: string): EventRecord[] {
-  const people = db.query<{ id: string; name: string; slug: string; birthday: string | null }, []>(
-    "SELECT id, name, slug, birthday FROM users WHERE role <> 'guest' AND disabled_at IS NULL AND birthday IS NOT NULL",
-  ).all();
+  const people = [
+    ...db.query<{ id: string; name: string; slug: string; birthday: string | null }, []>(
+      "SELECT id, name, slug, birthday FROM users WHERE role <> 'guest' AND disabled_at IS NULL AND birthday IS NOT NULL",
+    ).all(),
+    // THE DÉISE: the family's animals too (Whiskey and the cats), on the family calendar.
+    ...db.query<{ id: string; name: string; slug: string; birthday: string | null }, []>(
+      "SELECT id, name, 'family' AS slug, birthday FROM deise_pets WHERE birthday IS NOT NULL",
+    ).all(),
+  ];
   const out: EventRecord[] = [];
   const first = Number(from.slice(0, 4));
   const last = Number(to.slice(0, 4));

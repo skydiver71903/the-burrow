@@ -7202,3 +7202,14 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 }
 .wall-settings-list a::after { content: "›"; margin-left: auto; color: var(--accent-ink); font-size: 22px; }
 .wall-settings-list a:hover, .wall-settings-list a:focus-visible { border-color: var(--line); }
+
+/* THE DÉISE (Erik, 2026-12-12): Admin → People & secrets → The animals. */
+.ad-pets { display: grid; gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
+.ad-pet {
+  display: flex; align-items: baseline; gap: var(--sp-3); width: 100%; min-height: 44px; padding: var(--sp-2) var(--sp-3);
+  background-color: var(--surface); color: var(--ink); border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.ad-pet b { font-weight: 600; }
+.ad-pet small { margin-left: auto; color: var(--ink-2); }
+.ad-pets .ad-form { padding: var(--sp-3); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); }

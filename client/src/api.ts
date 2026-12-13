@@ -104,6 +104,9 @@ export type WellnessDay = {
 };
 
 /** The complete `/api/people` row; session and picker people are intentionally smaller. */
+/** THE DÉISE: one of the family's animals. */
+export type DeisePet = { id: string; name: string; kind: 'dog' | 'cat' | 'other'; pronoun: 'he' | 'she'; birthday: string | null; sort: number };
+
 export type FamilyPerson = Person & {
   slug: string;
   birthday: string | null;
@@ -3051,6 +3054,12 @@ export const api = {
       body: JSON.stringify({ userId }),
     }),
   people: () => call<FamilyPerson[]>('/api/people'),
+  /** THE DÉISE: the family's animals (Family Cards; birthdays on the calendar). A parent changes them. */
+  pets: () => call<{ pets: DeisePet[] }>('/api/m/calendar/pets'),
+  addPet: (pet: Omit<DeisePet, 'id' | 'sort'>) => call<{ pets: DeisePet[] }>('/api/m/calendar/pets', { method: 'POST', body: JSON.stringify(pet) }),
+  changePet: (id: string, change: Partial<Omit<DeisePet, 'id' | 'sort'>>) =>
+    call<{ pets: DeisePet[] }>(`/api/m/calendar/pets/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(change) }),
+  removePet: (id: string) => call<{ pets: DeisePet[] }>(`/api/m/calendar/pets/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   /** Everyone's seven numbers in one request. */
   prayerWeek: () => call<PrayerWeek>('/api/m/prayer/week'),
   prayers: (state: Prayer['state'] = 'active') =>
