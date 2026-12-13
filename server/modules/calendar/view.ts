@@ -139,6 +139,47 @@ export function birthdayRecords(db: DB, from: string, to: string): EventRecord[]
 }
 
 /**
+ * THE DÉISE: the eleven US federal holidays (Erik, Dec 13: "major federal holidays? can we add those to the
+ * calendar?"), worked out by rule for each year from `from` to `to`, on the family calendar. Made on each
+ * read like the birthdays, never stored. Each falls on its real date (the observed weekday off is not added).
+ */
+export function holidayRecords(from: string, to: string): EventRecord[] {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const nth = (year: number, month: number, weekday: number, n: number) => {
+    const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+    return `${year}-${pad(month)}-${pad(1 + ((weekday - first + 7) % 7) + (n - 1) * 7)}`;
+  };
+  const last = (year: number, month: number, weekday: number) => {
+    const end = new Date(Date.UTC(year, month, 0));
+    return `${year}-${pad(month)}-${pad(end.getUTCDate() - ((end.getUTCDay() - weekday + 7) % 7))}`;
+  };
+  const out: EventRecord[] = [];
+  for (let year = Number(from.slice(0, 4)); year <= Number(to.slice(0, 4)); year++) {
+    const days: [string, string][] = [
+      [`${year}-01-01`, "New Year's Day"],
+      [nth(year, 1, 1, 3), 'Martin Luther King Jr. Day'],
+      [nth(year, 2, 1, 3), "Presidents' Day"],
+      [last(year, 5, 1), 'Memorial Day'],
+      [`${year}-06-19`, 'Juneteenth'],
+      [`${year}-07-04`, 'Independence Day'],
+      [nth(year, 9, 1, 1), 'Labor Day'],
+      [nth(year, 10, 1, 2), 'Columbus Day'],
+      [`${year}-11-11`, 'Veterans Day'],
+      [nth(year, 11, 4, 4), 'Thanksgiving'],
+      [`${year}-12-25`, 'Christmas Day'],
+    ];
+    for (const [day, title] of days) {
+      if (day < from || day > to) continue;
+      out.push({
+        id: `deise-holiday-${day}`, feed_id: 'family' as CalendarFeedId, title, location: null,
+        all_day: 1, start_at: null, end_at: null, start_date: day, end_date: shiftDay(day, 1),
+      });
+    }
+  }
+  return out;
+}
+
+/**
  * `2026-02-30` does NOT fail to parse — JavaScript rolls it forward to March 2
  * and hands back a perfectly good instant. A shape check alone therefore
  * accepts days that do not exist and then answers about a different one, so the
@@ -187,7 +228,7 @@ export function eventsBetween(db: DB, from: string, to: string, zone = tz(), vie
     rows = demoCalendarEventRecords(Date.now(), zone) as EventRecord[];
   }
   // THE DÉISE: each family member's birthday on the calendar, every year, in their colour (Erik, Dec 9).
-  if (birthdays) rows = [...rows, ...birthdayRecords(db, from, to)];
+  if (birthdays) rows = [...rows, ...birthdayRecords(db, from, to), ...holidayRecords(from, to)];
 
   const events = sortEvents(
     rows
