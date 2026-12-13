@@ -139,7 +139,7 @@ export function birthdayRecords(db: DB, from: string, to: string): EventRecord[]
 }
 
 /**
- * THE DÉISE: the eleven US federal holidays (Erik, Dec 13: "major federal holidays? can we add those to the
+ * THE DÉISE: the eleven US federal holidays, and St. Patrick's Day, (Erik, Dec 13: "major federal holidays? can we add those to the
  * calendar?"), worked out by rule for each year from `from` to `to`, on the family calendar. Made on each
  * read like the birthdays, never stored. Each falls on its real date (the observed weekday off is not added).
  */
@@ -159,6 +159,7 @@ export function holidayRecords(from: string, to: string): EventRecord[] {
       [`${year}-01-01`, "New Year's Day"],
       [nth(year, 1, 1, 3), 'Martin Luther King Jr. Day'],
       [nth(year, 2, 1, 3), "Presidents' Day"],
+      [`${year}-03-17`, "St. Patrick's Day"], // not federal, but the best one of them all (Erik, Dec 13)
       [last(year, 5, 1), 'Memorial Day'],
       [`${year}-06-19`, 'Juneteenth'],
       [`${year}-07-04`, 'Independence Day'],
