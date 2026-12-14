@@ -24,7 +24,7 @@ import { wallMayReload } from './reload-rule.ts';
 import { createWallHold, WallHoldContext } from './hold.ts';
 import { FrontPage, READY as FRONT_PAGE_READY } from './front/FrontPage.tsx';
 import { CalendarSaver } from './front/CalendarSaver.tsx';
-import { setCalendarSaver } from './front/calendar-saver.ts';
+import { calendarSaverShowing, setCalendarSaver } from './front/calendar-saver.ts';
 import { openDayOn } from './views/WallDayDoor.tsx';
 import { WallFacesProvider } from './people/faces.tsx';
 import { wallPlacesOn, wallPlacesToday } from './home/places.ts';
@@ -292,7 +292,9 @@ function WallStage() {
     canReload: () => {
       // Home, Pat quiet, no unmute owed, no timer the page alone remembers, and no sheet over
       // the home board holding work in progress: the rule decides all of it (reload-rule.ts).
-      return wallMayReload(viewNow.current, patNow(), timersNow(), hold.held());
+      // THE DÉISE: the calendar screensaver, untouched, counts as home here, so a new build still reaches the wall.
+      const view = viewNow.current === 'day' && calendarSaverShowing() ? 'home' : viewNow.current;
+      return wallMayReload(view, patNow(), timersNow(), hold.held());
     },
     reloadedFor: readReloadedFor,
     now: Date.now,
