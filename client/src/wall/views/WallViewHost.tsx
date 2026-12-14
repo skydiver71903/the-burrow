@@ -22,6 +22,7 @@ import { isCooking } from './kitchen/timers.ts';
 import { WallNote } from '../note/WallNote.tsx';
 import { WallMusic } from '../music/WallMusic.tsx';
 import { wallNoteUse } from '../note/use.ts';
+import { calendarSaverShowing, setCalendarSaver } from '../front/calendar-saver.ts';
 import '../wall-views.css';
 
 /** The /api/panel blocks each door hosts, from the contract. */
@@ -81,11 +82,12 @@ export function useWallAutoView({ view, setView, patActive }: WallAutoViewArgs):
       go: (next) => go.current(next, null),
       // The note board stays while it is written on and for 90 s after its last line (ISC-116).
       // THE DÉISE: cooking mode holds the wall until Done cooking (a recipe open never times out).
-      stay: (shown) => (shown === 'note' ? wallNoteUse().stayFor() : shown === 'kitchen' && isCooking() ? 60 * 60_000 : 0),
+      // THE DÉISE: the month calendar as the screensaver stays until someone touches the wall.
+      stay: (shown) => (shown === 'note' ? wallNoteUse().stayFor() : shown === 'kitchen' && isCooking() ? 60 * 60_000 : shown === 'day' && calendarSaverShowing() ? 60 * 60_000 : 0),
     });
     auto.current = controller;
     shareWallZone(controller);
-    const touch = () => controller.touch();
+    const touch = () => { setCalendarSaver(false); controller.touch(); };
     const events = ['pointerdown', 'touchstart', 'keydown', 'wheel'] as const;
     for (const name of events) window.addEventListener(name, touch, { capture: true, passive: true });
     return () => {

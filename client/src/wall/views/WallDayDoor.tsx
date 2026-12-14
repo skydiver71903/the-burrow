@@ -35,8 +35,8 @@ export const WALL_DAY_PAGES = [
  * THE DÉISE: the page THE DAY opens on next time, when something asks for one
  * (a tap on the header's weather asks for Weather). Read once, then forgotten.
  */
-let askedPage: 'weather' | null = null;
-export function openDayOn(page: 'weather'): void { askedPage = page; }
+let askedPage: 'weather' | 'month' | null = null;
+export function openDayOn(page: 'weather' | 'month'): void { askedPage = page; }
 function takeAskedPage(): WallDayPage | null { const page = askedPage; askedPage = null; return page; }
 /** The Week page (run ISA wall-kit F2, lane C), between Today and Month once its lane is on. */
 export const WALL_WEEK_PAGE = { id: 'week', label: 'Week' } as const;
