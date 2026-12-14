@@ -276,7 +276,7 @@ export function resolveMapDogTarget(
         ));
       return {
         room: room.id,
-        roomLabel: den ? 'between the Living Room and the Dining Room' : `the ${room.label}`,
+        roomLabel: den ? 'between the Living Room and the Dining Room' : theRoom(room.label).replace(/^The /, 'the '),
         floor: floor.floor,
         ...position,
         mode: dogs.mode,
@@ -570,6 +570,14 @@ const scribbleFurniture = (floor: 1 | 2, id: string) => {
   if (!furniture) throw new Error(`Missing Map scribble furniture: ${id}`);
   return furniture;
 };
+/** THE DÉISE: "The Yard" keeps its own "The" (not "The The Yard"); every other room gets one. */
+export function theRoom(label: string): string {
+  return /^the /i.test(label) ? label : `The ${label}`;
+}
+function cropArea(crop: { w: number; h: number } | undefined): number {
+  return crop ? crop.w * crop.h : 0;
+}
+
 // dx/dz shift a scribble from its room's center in metres; the text starts at
 // its anchor and runs right, so a room name shifts left to sit centred.
 const scribbleRoom = (id: keyof typeof MAP_PLAN.rooms, dx = 0, dz = 0) => ({
@@ -1113,7 +1121,9 @@ export function FloorPlan({
           </svg>
         )}
 
-        {floor.rooms.flatMap((room) => {
+        {/* THE DÉISE: biggest first, so a room sits over the yard that wraps the house (a tap on the Living Room
+            opened The Yard, Erik Dec 14); each tap lands on the smallest room under the finger. */}
+        {[...floor.rooms].sort((a, b) => cropArea(roomArt[b.id]?.crop) - cropArea(roomArt[a.id]?.crop)).flatMap((room) => {
           const crop = roomArt[room.id]?.crop;
           if (!crop) return [];
           return [(
@@ -1338,7 +1348,7 @@ export function MapCameraModalView({
             type="button"
             onClick={onRoomOpen}
           >
-            Open the {roomLabel} room
+            Open {theRoom(roomLabel).replace(/^The /, 'the ')} room
           </button>
         ) : null}
       </section>
@@ -1490,7 +1500,7 @@ export function MapRoomFlapShell({
         >
           Fold ×
         </button>
-        <h2 id="map-room-flap-title">The {roomLabel}</h2>
+        <h2 id="map-room-flap-title">{theRoom(roomLabel)}</h2>
         <div
           ref={planRef}
           className={`map-room-flap-plan${planClassName ? ` ${planClassName}` : ''}`}
