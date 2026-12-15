@@ -105,7 +105,7 @@ export type WellnessDay = {
 
 /** The complete `/api/people` row; session and picker people are intentionally smaller. */
 /** THE DÉISE: one of the family's animals. */
-export type DeisePet = { id: string; name: string; kind: 'dog' | 'cat' | 'other'; pronoun: 'he' | 'she'; birthday: string | null; sort: number };
+export type DeisePet = { id: string; name: string; kind: 'dog' | 'cat' | 'other'; pronoun: 'he' | 'she'; birthday: string | null; sort: number; photo?: string | null };
 
 export type FamilyPerson = Person & {
   slug: string;
@@ -3056,6 +3056,10 @@ export const api = {
   people: () => call<FamilyPerson[]>('/api/people'),
   /** THE DÉISE: the family's animals (Family Cards; birthdays on the calendar). A parent changes them. */
   pets: () => call<{ pets: DeisePet[] }>('/api/m/calendar/pets'),
+  /** THE DÉISE: each person's family-card photo (user id → picture id); a parent sets anyone's, each person their own. */
+  portraits: () => call<{ portraits: Record<string, string> }>('/api/m/calendar/portraits'),
+  setPortrait: (userId: string, photo: string | null) =>
+    call<{ portraits: Record<string, string> }>(`/api/m/calendar/portraits/${encodeURIComponent(userId)}`, { method: 'PUT', body: JSON.stringify({ photo }) }),
   addPet: (pet: Omit<DeisePet, 'id' | 'sort'>) => call<{ pets: DeisePet[] }>('/api/m/calendar/pets', { method: 'POST', body: JSON.stringify(pet) }),
   changePet: (id: string, change: Partial<Omit<DeisePet, 'id' | 'sort'>>) =>
     call<{ pets: DeisePet[] }>(`/api/m/calendar/pets/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(change) }),

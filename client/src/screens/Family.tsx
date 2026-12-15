@@ -11,6 +11,7 @@ import {
   type DeisePet,
 } from '../api.ts';
 import { kept } from '../kept.ts';
+import { portraitUrl } from '../portrait.ts';
 import { Masthead } from '../ui.tsx';
 import { owlCornerCopy } from './Owlery.tsx';
 
@@ -230,6 +231,8 @@ export function Family({
   // THE DÉISE (Erik, 2026-12-12): Whiskey and the cats have cards too (no login, so no link and no letter).
   const [pets, setPets] = useState<DeisePet[]>([]);
   useEffect(() => { api.pets().then((r) => setPets(r.pets)).catch(() => {}); }, []);
+  const [portraits, setPortraits] = useState<Record<string, string>>({});
+  useEffect(() => { api.portraits().then((r) => setPortraits(r.portraits)).catch(() => {}); }, []);
   const [owls, setOwls] = useState<Owl[]>([]);
   const [mailboxState, setMailboxState] = useState<FamilyMailboxState>(() => {
     const box = kept(() => api.mailbox());
@@ -266,7 +269,7 @@ export function Family({
                 }}
               />
               <div className="portrait">
-                <div className="glyph">{p.glyph}</div>
+                {portraits[p.id] ? <img className="fc-photo" src={portraitUrl(portraits[p.id]!)} alt="" /> : <div className="glyph">{p.glyph}</div>}
               </div>
               <h3>{p.name}</h3>
               <p className="yr">{familyLine(p, people)}</p>
@@ -302,7 +305,7 @@ export function Family({
         {pets.map((pet) => (
           <article className="fcard fc-pet" key={pet.id} aria-label={`${pet.name}'s family card`}>
             <div className="portrait">
-              <div className="glyph">{pet.kind === 'dog' ? '🐕' : pet.kind === 'cat' ? '🐈' : '🐾'}</div>
+              {pet.photo ? <img className="fc-photo" src={portraitUrl(pet.photo)} alt="" /> : <div className="glyph">{pet.kind === 'dog' ? '🐕' : pet.kind === 'cat' ? '🐈' : '🐾'}</div>}
             </div>
             <h3>{pet.name}</h3>
             <p className="yr">{pet.kind === 'dog' ? 'Our dog' : pet.kind === 'cat' ? 'One of our cats' : 'One of the family'}</p>

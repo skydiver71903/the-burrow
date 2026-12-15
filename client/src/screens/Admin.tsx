@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   type DeisePet,
+  type FamilyPerson,
   api,
   formatStudiedToday,
   isRefusal,
@@ -27,6 +28,7 @@ import {
 } from '../api.ts';
 import { afterSave, edited, editedField, readSince, saveLanded, shown, shownFields, type Edit, type FieldEdits } from '../draft.ts';
 import { kept } from '../kept.ts';
+import { portraitUrl, uploadPortrait } from '../portrait.ts';
 import { Masthead, plural } from '../ui.tsx';
 import { Icon } from '../icons.tsx';
 import { GuidedSettings } from '../GuidedSettings.tsx';
@@ -865,6 +867,8 @@ function PeopleArea() {
       </div>
 
       <AdminPets />
+
+      <AdminPortraits />
 
       <section className="card ad-card ad-guest-section" aria-labelledby="ad-guests-heading">
         <div className="ad-guest-head">
@@ -2318,6 +2322,88 @@ function AdminPets() {
                 <b>{pet.name}</b>
                 <small>{pet.kind === 'other' ? '' : pet.kind} · {pet.birthday ? new Date(`${pet.birthday}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : 'no birthday yet'}</small>
               </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/**
+ * THE DÉISE (Erik, Dec 14: "a photo for everyone… everyone in the family and or animal"): one row per person
+ * and animal, with the photo their family card shows, to choose from the phone's library or camera, or take off.
+ */
+function AdminPortraits() {
+  const [people, setPeople] = useState<FamilyPerson[] | null>(null);
+  const [portraits, setPortraits] = useState<Record<string, string>>({});
+  const [pets, setPets] = useState<DeisePet[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [said, setSaid] = useState('');
+  useEffect(() => {
+    api.people().then(setPeople).catch(() => setPeople([]));
+    api.portraits().then((r) => setPortraits(r.portraits)).catch(() => {});
+    api.pets().then((r) => setPets(r.pets)).catch(() => {});
+  }, []);
+
+  async function choose(who: { kind: 'person' | 'pet'; id: string; name: string }, file: File | null) {
+    if (!file || busy) return;
+    setBusy(who.id); setSaid('');
+    try {
+      const media = await uploadPortrait(file);
+      if (who.kind === 'person') setPortraits((await api.setPortrait(who.id, media)).portraits);
+      else setPets((await api.changePet(who.id, { photo: media })).pets);
+      setSaid(`${who.name}'s photo is on the family card.`);
+    } catch (error) { setSaid(error instanceof Error ? error.message : 'That photo did not save.'); }
+    finally { setBusy(null); }
+  }
+  async function takeOff(who: { kind: 'person' | 'pet'; id: string; name: string }) {
+    if (busy) return;
+    setBusy(who.id); setSaid('');
+    try {
+      if (who.kind === 'person') setPortraits((await api.setPortrait(who.id, null)).portraits);
+      else setPets((await api.changePet(who.id, { photo: null })).pets);
+      setSaid(`${who.name}'s photo is off.`);
+    } catch (error) { setSaid(error instanceof Error ? error.message : 'That did not save.'); }
+    finally { setBusy(null); }
+  }
+
+  const rows = [
+    ...(people ?? []).map((p) => ({ kind: 'person' as const, id: p.id, name: p.name, glyph: p.glyph, photo: portraits[p.id] ?? null })),
+    ...pets.map((p) => ({ kind: 'pet' as const, id: p.id, name: p.name, glyph: petGlyph(p.kind), photo: p.photo ?? null })),
+  ];
+  return (
+    <section className="card ad-card ad-guest-section" aria-labelledby="ad-portraits-heading">
+      <div className="ad-guest-head">
+        <div>
+          <p className="label">Family cards</p>
+          <h2 id="ad-portraits-heading">Photos</h2>
+          <p>A photo for each family card, people and animals. Pick one from the phone or take one.</p>
+        </div>
+      </div>
+      {said ? <p className="ad-notice" aria-live="polite">{said}</p> : null}
+      {people === null ? <p>Looking…</p> : (
+        <ul className="ad-portraits">
+          {rows.map((who) => (
+            <li key={`${who.kind}:${who.id}`} className="ad-portrait">
+              <span className="ad-portrait-face" aria-hidden="true">
+                {who.photo ? <img src={portraitUrl(who.photo)} alt="" /> : <span>{who.glyph}</span>}
+              </span>
+              <b>{who.name}</b>
+              <span className="ad-portrait-actions">
+              <label className="ad-button btn ad-portrait-pick" aria-disabled={busy !== null}>
+                {busy === who.id ? 'Saving…' : who.photo ? 'Change photo' : 'Add photo'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={busy !== null}
+                  onChange={(e) => { const input = e.currentTarget; const file = input.files?.[0] ?? null; input.value = ''; void choose(who, file); }}
+                />
+              </label>
+              {who.photo ? (
+                <button className="ad-portrait-off" type="button" disabled={busy !== null} onClick={() => void takeOff(who)}>Take the photo off</button>
+              ) : null}
+              </span>
             </li>
           ))}
         </ul>

@@ -7213,3 +7213,16 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 .ad-pet b { font-weight: 600; }
 .ad-pet small { margin-left: auto; color: var(--ink-2); }
 .ad-pets .ad-form { padding: var(--sp-3); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); }
+
+/* THE DÉISE (Dec 14): photos on the family cards, and the Admin list to set them. */
+.fcard .portrait .fc-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.ad-portraits { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.ad-portrait { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px dotted var(--line-soft); }
+.ad-portrait b { flex: 1; min-width: 8ch; }
+.ad-portrait-face { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-3); border: 1px solid var(--line-soft); font-size: 28px; flex: none; }
+.ad-portrait-face img { width: 100%; height: 100%; object-fit: cover; }
+.ad-portrait-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.ad-portrait-off { border: 0; background: none; padding: 4px; color: var(--accent-ink); text-decoration: underline; font: inherit; font-size: 14px; cursor: pointer; }
+.ad-portrait-pick { position: relative; overflow: hidden; cursor: pointer; }
+.ad-portrait-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ad-portrait-pick[aria-disabled="true"] { opacity: .6; pointer-events: none; }

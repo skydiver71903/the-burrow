@@ -181,6 +181,16 @@ export function referencedMedia(db: DB, mods?: readonly { id: string }[]): strin
       .map(({ name }) => name),
   );
   const ids = new Set<string>();
+  // THE DÉISE: the family cards' photos, people and animals (server/modules/calendar/pets.ts).
+  if ((!active || active.has('calendar')) && tables.has('deise_portraits')) {
+    for (const r of db.query<{ m: string }, []>('SELECT media_id AS m FROM deise_portraits').all()) ids.add(r.m);
+  }
+  if ((!active || active.has('calendar')) && tables.has('deise_pets')) {
+    const cols = db.query<{ name: string }, []>("SELECT name FROM pragma_table_info('deise_pets')").all();
+    if (cols.some((c) => c.name === 'photo')) {
+      for (const r of db.query<{ m: string }, []>('SELECT photo AS m FROM deise_pets WHERE photo IS NOT NULL').all()) ids.add(r.m);
+    }
+  }
   // THE DÉISE: a recipe's card photo (server/modules/recipes).
   if ((!active || active.has('recipes')) && tables.has('recipes')) {
     for (const r of db.query<{ photo: string }, []>('SELECT photo FROM recipes WHERE photo IS NOT NULL').all()) ids.add(r.photo);
