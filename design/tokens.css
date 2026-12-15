@@ -231,6 +231,23 @@
   --parch-stain: rgba(90,110,140,.08);
 }
 
+/* ---------------- THE DÉISE: holiday frame colours (client/src/wall/frames) ---------------- */
+/* The same in every theme: lights, confetti, shamrocks and bunting, painted on the wall's ground. */
+:root {
+  --fest-red:         #ff4d4d;
+  --fest-gold:        #f0cf6b;
+  --fest-gold-deep:   #c9a227;
+  --fest-champagne:   #f7e3a1;
+  --fest-silver:      #e2e8f0;
+  --fest-white:       #f7f9fc;
+  --fest-green:       #3cbf6a;
+  --fest-green-deep:  #25a052;
+  --fest-green-light: #6fd38e;
+  --fest-blue:        #5aa8ff;
+  --fest-orange:      #ff8a3d;
+  --fest-cord:        #1f4a2c;
+}
+
 /* ---------------- HALLOWEEN ---------------- */
 /* A season changes these values and nothing else. Adding Christmas, Easter
    or a birthday takeover means adding one more block of exactly this shape. */

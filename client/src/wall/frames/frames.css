@@ -1,0 +1,39 @@
+/* THE DÉISE: the holiday frames (frames.ts). Behind every card, in the strip of ground round the edge. */
+.wall-frame { position: absolute; inset: 0; z-index: 0; overflow: clip; pointer-events: none; }
+.wall-frame > * { position: absolute; }
+
+.wall-frame-cord { left: 20px; top: 13px; right: 20px; bottom: 20px; border: 3px solid var(--fest-cord); border-radius: 10px; }
+.wall-frame-bulb { width: 16px; height: 24px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; box-shadow: 0 0 12px 4px color-mix(in srgb, currentColor 60%, transparent); }
+
+.wall-frame-bit { box-shadow: 0 0 8px color-mix(in srgb, currentColor 55%, transparent); }
+.wall-frame-dot { width: 12px; height: 12px; border-radius: 50%; }
+.wall-frame-dash { width: 18px; height: 5px; border-radius: 3px; }
+.wall-frame-fleck { width: 7px; height: 7px; border-radius: 50%; }
+.wall-frame-stick { width: 5px; height: 16px; border-radius: 3px; }
+
+.wall-frame-words { left: 0; right: 0; text-align: center; font-family: var(--wall-serif); font-weight: 700; color: var(--fest-gold); white-space: nowrap; }
+.wall-frame-words-top { top: 0; font-size: 22px; line-height: 26px; letter-spacing: .3em; }
+.wall-frame-words-bottom { bottom: 6px; font-size: 24px; line-height: 30px; letter-spacing: .24em; }
+.wall-frame-irish { font-style: italic; letter-spacing: .06em; }
+
+.wall-frame-shamrock { width: 30px; height: 30px; }
+.wall-frame-shamrock svg { display: block; }
+
+.wall-frame-flag { top: 0; width: 0; height: 0; border-left: 20px solid transparent; border-right: 20px solid transparent; border-top: 26px solid currentColor; }
+.wall-frame-star { font: 20px/26px system-ui, sans-serif; }
+.wall-frame-burst { width: 140px; height: 140px; }
+.wall-frame-burst > span {
+  position: absolute; left: 69px; top: 10px; width: 3px; height: 44px; border-radius: 2px;
+  background: currentColor; box-shadow: 0 0 8px currentColor; transform-origin: 1.5px 60px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wall-frame-t0 { animation: wall-frame-twinkle 2.4s ease-in-out infinite; }
+  .wall-frame-t1 { animation: wall-frame-twinkle 2.4s ease-in-out -.8s infinite; }
+  .wall-frame-t2 { animation: wall-frame-twinkle 2.4s ease-in-out -1.6s infinite; }
+  .wall-frame-shamrock { animation: wall-frame-sway 4s ease-in-out infinite; }
+  .wall-frame-burst { animation: wall-frame-pop 2.6s ease-out infinite; }
+}
+@keyframes wall-frame-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes wall-frame-sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes wall-frame-pop { 0% { transform: scale(.2); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }

@@ -24,6 +24,7 @@ import { wallMayReload } from './reload-rule.ts';
 import { createWallHold, WallHoldContext } from './hold.ts';
 import { FrontPage, READY as FRONT_PAGE_READY } from './front/FrontPage.tsx';
 import { CalendarSaver } from './front/CalendarSaver.tsx';
+import { HolidayFrame } from './frames/HolidayFrame.tsx';
 import { calendarSaverShowing, setCalendarSaver } from './front/calendar-saver.ts';
 import { openDayOn } from './views/WallDayDoor.tsx';
 import { WallFacesProvider } from './people/faces.tsx';
@@ -344,6 +345,8 @@ function WallStage() {
         data-season={season.name}
         style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
       >
+        {/* THE DÉISE: the holiday frame round the edge, behind everything (frames.ts). */}
+        <HolidayFrame day={houseDay(now)} />
         {view === 'home'
           ? (
             <HomeBoard
