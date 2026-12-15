@@ -3,11 +3,32 @@
  * Christmas lights"; mockups approved the same night: "Love it. All looks great."). Only the strip of
  * ground outside the cards changes; the frame sits behind everything and catches no taps.
  */
-export type HolidayFrame = 'christmas' | 'newyear' | 'stpatricks' | 'july4';
+export type HolidayFrame = 'christmas' | 'newyear' | 'stpatricks' | 'july4' | 'memorial' | 'halloween' | 'thanksgiving';
 
-/** Which frame a house day (YYYY-MM-DD) wears, if any. */
+const pad = (n: number) => String(n).padStart(2, '0');
+/** Day of the month of a year's last Monday in May / fourth Thursday in November. */
+function memorialDay(year: number): number {
+  const end = new Date(Date.UTC(year, 5, 0));
+  return end.getUTCDate() - ((end.getUTCDay() - 1 + 7) % 7);
+}
+function thanksgiving(year: number): number {
+  const first = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+  return 1 + ((4 - first + 7) % 7) + 21;
+}
+
+/**
+ * Which frame a house day (YYYY-MM-DD) wears, if any. Added Dec 14 (Erik): flags for Memorial Day weekend
+ * (Saturday to Monday), pumpkins the week before Halloween, turkeys from the Monday of Thanksgiving week to
+ * the Sunday after.
+ */
 export function frameFor(day: string): HolidayFrame | null {
   const md = day.slice(5);
+  const year = Number(day.slice(0, 4));
+  const memorial = memorialDay(year);
+  if (md >= `05-${pad(memorial - 2)}` && md <= `05-${pad(memorial)}`) return 'memorial';
+  if (md >= '10-24' && md <= '10-31') return 'halloween';
+  const turkey = thanksgiving(year);
+  if (md >= `11-${pad(turkey - 3)}` && md <= `11-${pad(turkey + 3)}`) return 'thanksgiving';
   if (md >= '12-01' && md <= '12-26') return 'christmas';
   if (md >= '12-27' || md <= '01-02') return 'newyear';
   if (md >= '03-10' && md <= '03-17') return 'stpatricks';

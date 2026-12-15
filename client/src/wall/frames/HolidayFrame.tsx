@@ -15,6 +15,9 @@ export function HolidayFrame({ day }: { day: string }) {
       {frame === 'newyear' ? <NewYear year={newYearOf(day)} /> : null}
       {frame === 'stpatricks' ? <Shamrocks /> : null}
       {frame === 'july4' ? <July4 /> : null}
+      {frame === 'memorial' ? <Flags /> : null}
+      {frame === 'halloween' ? <Pumpkins /> : null}
+      {frame === 'thanksgiving' ? <Turkeys /> : null}
     </div>
   );
 }
@@ -100,6 +103,77 @@ function July4() {
           {Array.from({ length: 12 }, (_, i) => <span key={i} style={{ transform: `rotate(${i * 30}deg)` }} />)}
         </span>
       ))}
+    </>
+  );
+}
+
+/** Memorial Day: little flags round the edge, waving gently. */
+function Flags() {
+  const flags = ring(70, 19).filter((p) => !(p.side === 'bottom' && Math.abs(p.x - STAGE_W / 2) < 200));
+  return (
+    <>
+      {flags.map((p) => (
+        <span key={p.i} className="wall-frame-flagpole" style={{ left: px(p.x - 17), top: px(p.y - 11), animationDelay: `${-(p.i % 6) * 0.5}s` }}>
+          <span className="wall-frame-flagpole-canton" />
+        </span>
+      ))}
+      <span className="wall-frame-words wall-frame-words-bottom">REMEMBER &amp; HONOR</span>
+    </>
+  );
+}
+
+/** Halloween: jack-o'-lanterns, glowing. */
+function Pumpkins() {
+  const pumpkins = ring(62, 18).filter((p) => !(p.side === 'bottom' && Math.abs(p.x - STAGE_W / 2) < 200));
+  return (
+    <>
+      {pumpkins.map((p) => (
+        <span key={p.i} className="wall-frame-pumpkin" style={{ left: px(p.x - 16), top: px(p.y - 15), animationDelay: `${-(p.i % 7) * 0.37}s` }}>
+          <svg viewBox="0 0 32 30" width="32" height="30">
+            <path d="M16 6 Q17 2 20 1" stroke="var(--fest-green-deep)" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            <ellipse cx="10" cy="18" rx="8" ry="10" fill="var(--fest-orange)" />
+            <ellipse cx="22" cy="18" rx="8" ry="10" fill="var(--fest-orange)" />
+            <ellipse cx="16" cy="18" rx="8" ry="11" fill="var(--fest-pumpkin)" />
+            {p.i % 2 === 0 ? (
+              <g fill="var(--fest-candle)">
+                <path d="M9 15 L12 12 L13 16 Z" /><path d="M23 15 L20 12 L19 16 Z" />
+                <path d="M9 21 Q16 27 23 21 L20 22 L18 20 L16 22 L14 20 L12 22 Z" />
+              </g>
+            ) : null}
+          </svg>
+        </span>
+      ))}
+      <span className="wall-frame-words wall-frame-words-bottom wall-frame-spooky">HAPPY HALLOWEEN</span>
+    </>
+  );
+}
+
+const LEAVES = ['var(--fest-orange)', 'var(--fest-red)', 'var(--fest-gold)', 'var(--fest-brown)'];
+
+/** Thanksgiving: turkeys, with autumn leaves between. */
+function Turkeys() {
+  const spots = ring(48, 19).filter((p) => !(p.side === 'bottom' && Math.abs(p.x - STAGE_W / 2) < 220));
+  return (
+    <>
+      {spots.map((p) => (p.i % 2 === 0 ? (
+        <span key={p.i} className="wall-frame-turkey" style={{ left: px(p.x - 17), top: px(p.y - 16), animationDelay: `${-(p.i % 5) * 0.4}s` }}>
+          <svg viewBox="0 0 34 32" width="34" height="32">
+            <g>
+              <ellipse cx="17" cy="14" rx="15" ry="12" fill="var(--fest-red)" />
+              <ellipse cx="17" cy="15" rx="12" ry="9.5" fill="var(--fest-orange)" />
+              <ellipse cx="17" cy="16" rx="9" ry="7" fill="var(--fest-gold)" />
+            </g>
+            <ellipse cx="17" cy="21" rx="7" ry="8" fill="var(--fest-brown)" />
+            <circle cx="17" cy="12" r="4" fill="var(--fest-brown)" />
+            <path d="M17 13 L19.5 14.5 L17 15.5 Z" fill="var(--fest-gold)" />
+            <path d="M16 15 Q15 18 16.5 19" stroke="var(--fest-red)" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+            <circle cx="16" cy="11" r="0.9" fill="var(--fest-ink)" />
+          </svg>
+        </span>
+      ) : (
+        <span key={p.i} className="wall-frame-leaf" style={{ left: px(p.x - 7), top: px(p.y - 7), background: LEAVES[p.i % 4], transform: `rotate(${(p.i * 41) % 360}deg)` }} />
+      )))}
+      <span className="wall-frame-words wall-frame-words-bottom">HAPPY THANKSGIVING</span>
     </>
   );
 }

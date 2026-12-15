@@ -27,13 +27,31 @@
   background: currentColor; box-shadow: 0 0 8px currentColor; transform-origin: 1.5px 60px;
 }
 
+/* Memorial Day: a flag of red and white stripes with a blue canton. */
+.wall-frame-flagpole {
+  width: 34px; height: 22px; border-radius: 2px; transform-origin: 0 50%;
+  background: repeating-linear-gradient(180deg, var(--fest-red) 0 3.14px, var(--fest-white) 3.14px 6.28px);
+  box-shadow: 0 2px 6px var(--wall-shade-2);
+}
+.wall-frame-flagpole-canton { position: absolute; left: 0; top: 0; width: 15px; height: 12px; background: var(--fest-navy); }
+.wall-frame-pumpkin { width: 32px; height: 30px; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--fest-orange) 60%, transparent)); }
+.wall-frame-pumpkin svg, .wall-frame-turkey svg { display: block; }
+.wall-frame-spooky { color: var(--fest-orange); }
+.wall-frame-turkey { width: 34px; height: 32px; }
+.wall-frame-leaf { width: 14px; height: 14px; border-radius: 0 70% 0 70%; opacity: .9; }
+
 @media (prefers-reduced-motion: no-preference) {
+  .wall-frame-flagpole { animation: wall-frame-wave 3s ease-in-out infinite; }
+  .wall-frame-turkey { animation: wall-frame-sway 3.2s ease-in-out infinite; }
+  .wall-frame-pumpkin { animation: wall-frame-flicker 2.6s ease-in-out infinite; }
   .wall-frame-t0 { animation: wall-frame-twinkle 2.4s ease-in-out infinite; }
   .wall-frame-t1 { animation: wall-frame-twinkle 2.4s ease-in-out -.8s infinite; }
   .wall-frame-t2 { animation: wall-frame-twinkle 2.4s ease-in-out -1.6s infinite; }
   .wall-frame-shamrock { animation: wall-frame-sway 4s ease-in-out infinite; }
   .wall-frame-burst { animation: wall-frame-pop 2.6s ease-out infinite; }
 }
+@keyframes wall-frame-wave { 0%, 100% { transform: skewY(-4deg) scaleX(.96); } 50% { transform: skewY(4deg) scaleX(1); } }
+@keyframes wall-frame-flicker { 0%, 100% { opacity: 1; } 40% { opacity: .78; } 55% { opacity: .95; } 70% { opacity: .82; } }
 @keyframes wall-frame-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @keyframes wall-frame-sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
 @keyframes wall-frame-pop { 0% { transform: scale(.2); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }

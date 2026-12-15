@@ -28,3 +28,28 @@ describe('THE DÉISE: the holiday frames', () => {
     }
   });
 });
+
+describe('THE DÉISE: the later frames (Dec 14)', () => {
+  test('Memorial Day weekend, Saturday to Monday', () => {
+    // 2027: Memorial Day is Monday May 31.
+    expect(frameFor('2027-05-28')).toBeNull();
+    expect(frameFor('2027-05-29')).toBe('memorial');
+    expect(frameFor('2027-05-31')).toBe('memorial');
+    expect(frameFor('2027-06-01')).toBeNull();
+  });
+  test('Halloween week', () => {
+    expect(frameFor('2027-10-23')).toBeNull();
+    expect(frameFor('2027-10-24')).toBe('halloween');
+    expect(frameFor('2027-10-31')).toBe('halloween');
+    expect(frameFor('2027-11-01')).toBeNull();
+  });
+  test('Thanksgiving week, Monday to the Sunday after', () => {
+    // 2027: Thanksgiving is Thursday Nov 25; 2026: Nov 26.
+    expect(frameFor('2027-11-21')).toBeNull();
+    expect(frameFor('2027-11-22')).toBe('thanksgiving');
+    expect(frameFor('2027-11-28')).toBe('thanksgiving');
+    expect(frameFor('2027-11-29')).toBeNull();
+    expect(frameFor('2026-11-29')).toBe('thanksgiving');
+    expect(frameFor('2026-11-30')).toBeNull();
+  });
+});
