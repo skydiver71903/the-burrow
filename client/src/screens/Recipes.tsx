@@ -7,6 +7,7 @@
  * the form to check before saving (server/modules/recipes/read.ts).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { api, recipePhotoUrl, type Recipe, type RecipeBook, type RecipeIngredient, type RecipeInput, type RecipeKind } from '../api.ts';
 import { Masthead } from '../ui.tsx';
 import '../recipes.css';
@@ -103,6 +104,9 @@ function OneRecipe({ id, onBack, onEdit, onGone }: { id: string; onBack: () => v
       setSaid(error instanceof Error ? error.message : 'The grocery list did not answer.');
     }
   };
+  // THE DÉISE (Erik, Dec 16): the full-size card opens over the page with a Close, not as a bare picture the
+  // Home Screen app had no way back from.
+  const [big, setBig] = useState(false);
   const remove = async () => {
     if (!recipe || !window.confirm(`Take "${recipe.title}" out of the recipe book? This can't be undone.`)) return;
     try { await api.removeRecipe(recipe.id); onGone(); } catch (error) { setProblem(error instanceof Error ? error.message : 'It did not come out.'); }
@@ -117,11 +121,12 @@ function OneRecipe({ id, onBack, onEdit, onGone }: { id: string; onBack: () => v
           <h2>{recipe.title}</h2>
           <p className="recipes-meta">{[recipe.time_note, recipe.serves ? `serves ${recipe.serves}` : null].filter(Boolean).join(' · ')}</p>
           {recipe.photo ? (
-            <a className="recipes-photo-link" href={recipePhotoUrl(recipe.photo, false)} target="_blank" rel="noreferrer">
+            <button type="button" className="recipes-photo-link" onClick={() => setBig(true)}>
               <img className="recipes-photo" src={recipePhotoUrl(recipe.photo, false)} alt={`The original card for ${recipe.title}`} />
               <span>Tap to see the card full size</span>
-            </a>
+            </button>
           ) : null}
+          {big && recipe.photo ? <CardViewer src={recipePhotoUrl(recipe.photo, false)} title={recipe.title} onClose={() => setBig(false)} /> : null}
           {recipe.ingredients.length ? (
             <>
               <h3>Ingredients</h3>
@@ -292,5 +297,26 @@ function EditRecipe({ id, reader, onCancel, onSaved }: { id: string | null; read
         <button type="button" className="recipes-main recipes-save" disabled={busy || reading} onClick={() => void save()}>{busy ? 'Saving…' : id ? 'Save the changes' : 'Looks right · Save to the recipe book'}</button>
       </div>
     </div>
+  );
+}
+
+/** THE DÉISE: the recipe card full size, over the page. Close, a tap outside the picture, or Escape goes back. */
+function CardViewer({ src, title, onClose }: { src: string; title: string; onClose: () => void }) {
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', key);
+    const was = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', key); document.body.style.overflow = was; };
+  }, [onClose]);
+  // On the page's own body, above the tab bar and the blackboard corner, whatever stacking the screen sits in.
+  return createPortal(
+    <div className="recipes-viewer" role="dialog" aria-modal="true" aria-label={`The card for ${title}`} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <button type="button" className="recipes-viewer-close" onClick={onClose} aria-label="Close the card">✕ Close</button>
+      <div className="recipes-viewer-pic" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+        <img src={src} alt={`The original card for ${title}`} />
+      </div>
+    </div>,
+    document.body,
   );
 }
