@@ -244,3 +244,17 @@
   .wmf *, .wmf *::before { animation: none !important; }
   .wmf-print { opacity: .85; }
 }
+
+/* THE DÉISE (Erik, Dec 18: "something else to say hey I'm being used"): a speaker that's playing glows
+   candle-gold behind its gramophone and sends out a slow ripple, like sound leaving it. */
+.wmf-media.is-playing::before,
+.wmf-media.is-playing::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+.wmf-media.is-playing::before { inset: -2px; background: radial-gradient(circle, color-mix(in srgb, var(--candle) 55%, transparent) 0 40%, color-mix(in srgb, var(--candle) 18%, transparent) 58%, transparent 72%); }
+.wmf-media.is-playing::after { inset: 12px; border: 3px solid var(--candle); opacity: 0; }
+.wmf-media.is-playing .wmf-gramophone > svg .wmf-bell { filter: drop-shadow(0 0 4px var(--candle)); }
+@media (prefers-reduced-motion: no-preference) {
+  .wmf-media.is-playing::before { animation: wmf-play-glow 2.4s ease-in-out infinite; }
+  .wmf-media.is-playing::after { animation: wmf-play-ripple 2.4s ease-out infinite; }
+}
+@keyframes wmf-play-glow { 0%, 100% { opacity: .65; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes wmf-play-ripple { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.55); } }

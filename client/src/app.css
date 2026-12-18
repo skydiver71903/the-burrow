@@ -7226,3 +7226,17 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 .ad-portrait-pick { position: relative; overflow: hidden; cursor: pointer; }
 .ad-portrait-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .ad-portrait-pick[aria-disabled="true"] { opacity: .6; pointer-events: none; }
+
+/* THE DÉISE (Dec 18): a playing speaker on the phone's house map glows and ripples, as on the wall. */
+.map-device-playing .map-gramophone::before,
+.map-device-playing .map-gramophone::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+.map-device-playing .map-gramophone::before { inset: -8px; background: radial-gradient(circle, color-mix(in srgb, var(--candle) 55%, transparent) 0 40%, color-mix(in srgb, var(--candle) 18%, transparent) 58%, transparent 72%); }
+.map-device-playing .map-gramophone::after { inset: 2px; border: 3px solid var(--candle); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .map-device-playing .map-gramophone::before { animation: map-play-glow 2.4s ease-in-out infinite; }
+  .map-device-playing .map-gramophone::after { animation: map-play-ripple 2.4s ease-out infinite; }
+}
+.map-still .map-device-playing .map-gramophone::before,
+.map-still .map-device-playing .map-gramophone::after { animation: none; }
+@keyframes map-play-glow { 0%, 100% { opacity: .65; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes map-play-ripple { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.6); } }
