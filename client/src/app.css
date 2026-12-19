@@ -7240,3 +7240,16 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 .map-still .map-device-playing .map-gramophone::after { animation: none; }
 @keyframes map-play-glow { 0%, 100% { opacity: .65; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
 @keyframes map-play-ripple { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.6); } }
+
+/* THE DÉISE (Dec 18): the shell's Back on the phone, at the top of every page a tap led to (App.tsx ShellBack). */
+.shell-back { display: flex; padding: max(8px, env(safe-area-inset-top)) 14px 0; }
+.shell-back-button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px;
+  border-radius: 24px; border: 1px solid var(--on-bg-3); background: none; color: var(--on-bg);
+  font: inherit; font-size: 17px; cursor: pointer;
+}
+.shell-back-button span { font-size: 26px; line-height: 1; margin-top: -3px; }
+@media (min-width: 1100px) { .shell-back { display: none; } }
+/* A page already showing its own way back (a person's card, an opened letter, a recipe, the task editor) keeps that
+   one alone, so there are never two. */
+.main:has(.fc-back, .ow-back, .recipes-back, .tasks-bar) > .shell-back { display: none; }

@@ -14,7 +14,7 @@ import {
 import { Icon } from './icons.tsx';
 import { TrinityKnot } from './ui.tsx';
 import { identify, currentVisit, onRefusedCopy } from './kept.ts';
-import { install, push, popped, ownReturn, back, restamp, showingAlready } from './navigation.ts';
+import { install, push, popped, ownReturn, back, restamp, showingAlready, stepBack, useStepBack } from './navigation.ts';
 import { regionRef, PageMark, EarlierCopyLine } from './page-region.tsx';
 import {
   BAR_LABELS,
@@ -511,7 +511,10 @@ export function App() {
           </div>
         </aside>
 
-        <div className="main perch-clearance" ref={regionRef}><Fragment key={screenKey}>{screen}</Fragment></div>
+        <div className="main perch-clearance" ref={regionRef}>
+          <ShellBack path={path} nav={visibleNav} go={go} />
+          <Fragment key={screenKey}>{screen}</Fragment>
+        </div>
         <PageMark visit={currentVisit()} />
       </div>
 
@@ -792,4 +795,28 @@ function safeSegment(value: string): string {
   } catch {
     return value;
   }
+}
+
+/**
+ * THE DÉISE (Erik, Dec 18: "make the universal change there is a way back if I'm clicking into something"). The
+ * Home Screen app has no browser Back, so on the phone every page a tap led to, and every letter, album or photo
+ * opened inside a page, gets "‹ <where it goes>" at the top. On the bar's own pages (Today, Calendar, Kitchen,
+ * To Do) it shows only while something is opened there. It walks the app's own history; a page opened straight
+ * from the Home Screen goes back to Today.
+ */
+function ShellBack({ path, nav, go }: { path: string; nav: readonly NavItem[]; go: (href: string) => void }) {
+  const { previous, opened } = useStepBack();
+  const root = (MOBILE_PINNED_HREFS as readonly string[]).includes(path);
+  if (root && !opened) return null;
+  if (path.startsWith('/panel')) return null;
+  const to = opened ? path : previous ?? '/';
+  const item = nav.find((n) => n.href === to);
+  const label = opened ? 'Back' : to === '/' ? 'Today' : item ? navLabel(item) : 'Back';
+  return (
+    <div className="shell-back touch-only">
+      <button type="button" className="shell-back-button" onClick={() => stepBack('/', go)}>
+        <span aria-hidden="true">‹</span> {label}
+      </button>
+    </div>
+  );
 }

@@ -1,3 +1,4 @@
+import { goInApp } from '../navigation.ts';
 import { DogsGlyph } from '../wall/map/glyphs.tsx';
 import '../wall/map/wall-map-dogs.css';
 import {
@@ -863,7 +864,7 @@ export function MapDeviceControl({
         if (device.kind === 'camera') onCameraOpen?.(device);
         if (device.kind === 'media') {
           // THE DÉISE: an Echo opens the music page (Erik's Spotify), not the Burrow's Sonos card.
-          if (DEISE_ECHOS.has(device.entity_id)) { window.location.assign('/music?from=map'); return; }
+          if (DEISE_ECHOS.has(device.entity_id)) { goInApp('/music'); return; }
           if (hasRemote) onRemoteOpen?.(device);
           else onMediaOpen?.(device);
         }

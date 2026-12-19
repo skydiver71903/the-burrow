@@ -17,7 +17,6 @@ import '../deise-music-phone.css';
 export function DeiseMusicPhone() {
   // Set before the store's first read (on subscribe, after this render). Never at import: the wall shares the bundle.
   useDeiseMusicSource('portal');
-  const [fromMap] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('from') === 'map');
   const v = useDeiseMusic();
   const now = useTick(1000);
   const s = v.state;
@@ -64,9 +63,6 @@ export function DeiseMusicPhone() {
 
   return (
     <main className="pm-page">
-      {/* THE DÉISE (Erik, Dec 18): opened from a speaker on the house map, Music leads back to the map; the
-          Home Screen app has no browser Back. */}
-      {fromMap ? <a className="pm-back" href="/map">‹ Back to the map</a> : null}
       <Masthead title="Music" sub="Your Spotify · the Echos" />
 
       <section className="pm-card pm-now" aria-label="Now playing">

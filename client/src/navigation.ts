@@ -173,6 +173,55 @@ function place(token: string, index: number, url: string): void {
   positions.set(index, token);
   const known = entries.get(token);
   remember(token, { url, index, offset: known?.offset ?? 0 });
+  tellStep();
+}
+
+// ── THE DÉISE: the shell's own Back (Erik, Dec 18: "make the universal change there is a way back if I'm clicking
+// into something"). The Home Screen app has no browser Back, so the phone shell shows one wherever a tap took you. ──
+const stepListeners = new Set<() => void>();
+function tellStep(): void { for (const listen of stepListeners) listen(); }
+
+/** Where the shell's Back goes: the page before this one in the app (path only), or null when this is the first. */
+export function previousPath(): string | null {
+  if (!current) return null;
+  const token = positions.get(current.index - 1);
+  const entry = token ? entries.get(token) : undefined;
+  if (!entry) return null;
+  try { return new URL(entry.url, window.location.href).pathname; } catch { return null; }
+}
+
+/** Something opened inside this page (a letter, an album, a photo) that the browser's Back would close. */
+export function openedNow(): boolean { return showing.length > 0; }
+
+/** The shell's Back: the app's own previous entry when there is one (closing an opened thing, or the page before);
+ *  else `fallback`. */
+export function stepBack(fallback: string, go: (href: string) => void): void {
+  const h = usableHistory();
+  if (h && previousPath() !== null) {
+    appStarted = true;
+    h.back();
+    return;
+  }
+  go(fallback);
+}
+
+/** Go to an app page the way a tapped link does (a history entry the shell's Back returns from). */
+export function goInApp(href: string): void {
+  if (goTo) goTo(href); else window.location.assign(href);
+}
+
+/** Re-renders when the app's history moves (a page, an opened thing, a Back). */
+export function useStepBack(): { previous: string | null; opened: boolean } {
+  const read = () => ({ previous: typeof window === 'undefined' ? null : previousPath(), opened: openedNow() });
+  const [state, setState] = useState(read);
+  useEffect(() => {
+    const update = () => { window.setTimeout(() => setState((was) => { const next = read(); return was.previous === next.previous && was.opened === next.opened ? was : next; }), 0); };
+    stepListeners.add(update);
+    window.addEventListener('popstate', update);
+    update();
+    return () => { stepListeners.delete(update); window.removeEventListener('popstate', update); };
+  }, []);
+  return state;
 }
 
 /** Everything above `index` is gone from the browser's list once a new entry is pushed there. */
@@ -648,7 +697,9 @@ function applyLevels(h: History, at: EntryState, target: readonly Held[]): boole
     }
   });
   showing = showing.filter((kind) => !closing.includes(kind));
+  tellStep();
   for (const kind of opened) if (!showing.includes(kind)) showing.push(kind);
+  tellStep();
   if (refused.length > 0) dropLevels(h, at.entry, at.index, refused);
   return closing.length > 0 || opened.length > 0;
 }
@@ -868,6 +919,7 @@ function openLevel(kind: OpenedKind, value: OpenedIdentity, before: number | nul
   current = { token, index };
   positions.set(index, token);
   if (!showing.includes(kind)) showing.push(kind);
+  tellStep();
 }
 
 function queueOpen(kind: OpenedKind, value: OpenedIdentity): void {
@@ -914,6 +966,7 @@ function closeLevel(kind: OpenedKind, before: number | null): void {
   const levels = showing.length - at;
   const above = showing.slice(at + 1);
   showing = showing.slice(0, at);
+  tellStep();
   const h = usableHistory();
   if (!h || !current) return;
   const parentIndex = current.index - levels;
@@ -955,6 +1008,7 @@ export function useOpened<T extends OpenedIdentity>(kind: OpenedKind, value: T |
     return () => {
       if (openers.get(kind) === opener) openers.delete(kind);
       showing = showing.filter((item) => item !== kind);
+      tellStep();
       applying.delete(kind);
       openValues.delete(kind);
       dropQueued(kind);
@@ -1015,6 +1069,7 @@ export function forgetOpened(kind: OpenedKind): void {
   const gone = held.slice(at).map((item) => item.kind);
   dropLevels(h, current.token, current.index, gone);
   showing = showing.filter((item) => !gone.includes(item));
+  tellStep();
   for (const item of gone) applying.delete(item);
 }
 
