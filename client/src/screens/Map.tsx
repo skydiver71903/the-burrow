@@ -863,7 +863,7 @@ export function MapDeviceControl({
         if (device.kind === 'camera') onCameraOpen?.(device);
         if (device.kind === 'media') {
           // THE DÉISE: an Echo opens the music page (Erik's Spotify), not the Burrow's Sonos card.
-          if (DEISE_ECHOS.has(device.entity_id)) { window.location.assign('/music'); return; }
+          if (DEISE_ECHOS.has(device.entity_id)) { window.location.assign('/music?from=map'); return; }
           if (hasRemote) onRemoteOpen?.(device);
           else onMediaOpen?.(device);
         }

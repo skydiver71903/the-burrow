@@ -74,3 +74,10 @@
 .pm-song.is-on .pm-songno { color: var(--surface-2); }
 .pm-songtitle { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pm-empty { margin: 10px 0 0; font-size: 16px; color: var(--ink-2); }
+
+/* THE DÉISE (Dec 18): the way back to the house map, painted on the ground above the masthead. */
+.pm-back {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; margin: 4px 0 -8px;
+  border-radius: 24px; border: 1px solid var(--on-bg-3); color: var(--on-bg); align-self: flex-start;
+  font-size: 17px; text-decoration: none;
+}
