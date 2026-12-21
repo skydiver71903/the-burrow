@@ -18,11 +18,11 @@ import { useWallHold } from '../hold.ts';
 import { useTimersInHeader } from '../timers/Timers.tsx';
 import { useTimersStartLocal } from "../timers/Timers.tsx";
 import { WALL_IDLE_MS } from '../views/auto-view.ts';
-import { sendTimerStart, type TimerSend } from './calls.ts';
+import { startWallTimer, type TimerSend } from './calls.ts';
 import { CLOSED, timerAnswer, timerTap, type TimerSheetState, type TimerTap } from './flow.ts';
 import { TimerButtonView, TimerSheetView } from './TimerSheet.tsx';
 
-export function TimerStartControl({ send = sendTimerStart }: { send?: TimerSend }) {
+export function TimerStartControl({ send = startWallTimer }: { send?: TimerSend }) {
   const beside = useTimersInHeader();
   const startLocal = useTimersStartLocal();
   const [state, setState] = useState<TimerSheetState>(CLOSED);
@@ -51,7 +51,8 @@ export function TimerStartControl({ send = sendTimerStart }: { send?: TimerSend 
     sending.current = true;
     void send(asked).then((answer) => {
       sending.current = false;
-      if (answer.ok) startLocal(asked);
+      // THE DÉISE: the wall's own timer is started by `send` itself; the voice road's copy only when it went to the house.
+      if (answer.ok && send !== startWallTimer) startLocal(asked);
       setState((current) => timerAnswer(current, answer));
     });
   };

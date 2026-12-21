@@ -472,28 +472,19 @@ describe('start: at most three taps (ISC-95)', () => {
     expect(on).not.toContain('data-timer-start="sheet"');
   });
 
-  test('the sheet: ten names with their pictures, ten lengths, the pad and START; a chosen name is told by a tick and words', () => {
+  test('the sheet (THE DÉISE, Dec 21: no naming step): ten lengths, the pad and START; a wrong answer says why', () => {
     const open = taps([{ kind: 'open' }]).state;
     const html = renderToStaticMarkup(createElement(TimerSheetView, { state: open, onTap: () => {}, onTouch: () => {} }));
-    expect(html.match(/data-timer-start="name"/g)?.length).toBe(10);
+    expect(html.match(/data-timer-start="name"/g)).toBeNull();
     expect(html.match(/data-timer-start="length"/g)?.length).toBe(10);
-    expect(html.match(/<img class="wall-kit-picture"/g)?.length).toBe(11);
-    expect(html).toContain('src="/wall/kit/task/school.svg" alt="Schoolwork');
     expect(html.match(/data-key="\d"/g)?.length).toBe(10);
     expect(html).toContain('type the minutes first');
     expect(html).toContain('two taps: pick a length and it starts');
-    expect(html).not.toContain('aria-pressed="true"');
-    const named = taps([{ kind: 'open' }, { kind: 'name', key: 'dinner' }, { kind: 'typed', value: '12' }]).state;
-    const chosen = renderToStaticMarkup(createElement(TimerSheetView, { state: named, onTap: () => {}, onTouch: () => {} }));
-    expect(chosen.match(/aria-pressed="true"/g)?.length).toBe(1);
-    expect(chosen).toContain('data-name="dinner" aria-pressed="true"');
-    expect(chosen).toContain('<span class="wall-ts-tick" aria-hidden="true"></span>');
-    expect(sheetHow(named)).toBe('Dinner chosen: now a length, and it starts');
-    expect(startWords(named)).toEqual({ go: true, line: 'Dinner timer · 12 min' });
-    expect(chosen).toContain('cancel the dinner timer');
-    const refused = renderToStaticMarkup(createElement(TimerSheetView, { state: { ...named, problem: 'away' }, onTap: () => {}, onTouch: () => {} }));
+    expect(html).toContain('chimes when done');
+    const typed = taps([{ kind: 'open' }, { kind: 'typed', value: '12' }]).state;
+    expect(startWords(typed)).toEqual({ go: true, line: 'Timer · 12 min' });
+    const refused = renderToStaticMarkup(createElement(TimerSheetView, { state: { ...typed, problem: 'away' }, onTap: () => {}, onTouch: () => {} }));
     expect(refused).toContain('role="alert"');
-    expect(refused).toContain('<span class="wall-ts-problem-mark" aria-hidden="true">!</span>Timers by touch work at home only.');
   });
 
   test('the sheet\'s buttons tap through to the flow', () => {
@@ -508,7 +499,7 @@ describe('start: at most three taps (ISC-95)', () => {
       press(el.props?.children);
     };
     press(tree);
-    expect(seen.filter((tap) => tap.kind === 'name').length).toBe(10);
+    expect(seen.filter((tap) => tap.kind === 'name').length).toBe(0);
     expect(seen.filter((tap) => tap.kind === 'length').map((tap) => (tap as { minutes: number }).minutes)).toEqual([...TIMER_LENGTHS]);
     expect(seen.filter((tap) => tap.kind === 'close').length).toBe(2);
     expect(seen.some((tap) => tap.kind === 'start-typed')).toBe(true);

@@ -153,3 +153,10 @@
 .wall-ts-start[data-go="true"] > b { font-size: 44px; letter-spacing: .2em; }
 .wall-ts-start[data-go="true"]:disabled { opacity: .7; }
 .wall-ts-hint { margin: 10px 0 0; font-size: 22px; line-height: 1.25; color: var(--ink-2); text-align: center; }
+
+/* THE DÉISE (Dec 21): with no naming step, the lengths fill the left side: bigger buttons, bigger dials. */
+.wall-ts-lengths { gap: 22px 15px; margin-top: 22px; }
+.wall-ts-lengths .wall-ts-length { height: 300px; gap: 14px; }
+.wall-ts-lengths .wall-ts-dial { width: 104px; height: 104px; }
+.wall-ts-lengths .wall-ts-length b { font-size: 72px; }
+.wall-ts-lengths .wall-ts-length small { font-size: 30px; }

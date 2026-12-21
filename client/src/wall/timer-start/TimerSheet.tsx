@@ -92,10 +92,9 @@ export function startWords(state: TimerSheetState): { go: boolean; line: string 
   return { go: true, line: `${name ? `${name} timer` : 'Timer'} · ${minutes} min` };
 }
 
-/** The voice line under START: the timer by its name, as Pat knows it. */
-export function voiceLine(state: TimerSheetState): ReactNode {
-  const name = nameWord(state.name);
-  return <>It rings out loud, and Garvan knows it:<br />“Hey Garvan, cancel the {name ? `${name.toLowerCase()} ` : ''}timer”</>;
+/** The line under START: where the timer shows and how it's stopped (THE DÉISE: the wall's own timer). */
+export function voiceLine(_state: TimerSheetState): ReactNode {
+  return <>It counts down at the top of the wall and chimes when done. Tap it there to stop it.</>;
 }
 
 export function TimerSheetView({ state, onTap, onTouch }: TimerSheetViewProps) {
@@ -120,22 +119,9 @@ export function TimerSheetView({ state, onTap, onTouch }: TimerSheetViewProps) {
         </div>
         <div className="wall-ts-body">
           <div className="wall-ts-left">
-            <div className="wall-ts-step"><i>1</i>Name it <em>if you like</em></div>
-            <div className="wall-ts-grid" data-timer-start="names">
-              {TIMER_NAME_CHOICES.map((choice) => {
-                const on = state.name === choice.key;
-                return (
-                  <button key={choice.key} type="button" className="wall-ts-name" data-timer-start="name" data-name={choice.key} aria-pressed={on} disabled={resting} onClick={() => onTap({ kind: 'name', key: choice.key })}>
-                    <KitPicture place={choice.picture.place} name={choice.picture.name} on="card" size={66} />
-                    <b>{choice.word}</b>
-                    {on ? <span className="wall-ts-tick" aria-hidden="true" /> : null}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="wall-ts-gap" />
-            <div className="wall-ts-step"><i>2</i>How long <em data-timer-start="length-hint">{lengthHint(state)}</em></div>
-            <div className="wall-ts-grid" data-timer-start="lengths">
+            {/* THE DÉISE (Erik, Dec 21): no naming step ("really just the name section can go away"); a length starts it. */}
+            <div className="wall-ts-step">How long <em data-timer-start="length-hint">{lengthHint(state)}</em></div>
+            <div className="wall-ts-grid wall-ts-lengths" data-timer-start="lengths">
               {TIMER_LENGTHS.map((minutes) => {
                 const { value, unit } = lengthParts(minutes);
                 return (
