@@ -1,4 +1,5 @@
 import { goInApp } from '../navigation.ts';
+import { TreeGlyph, isChristmasTree } from '../wall/map/glyphs.tsx';
 import { DogsGlyph } from '../wall/map/glyphs.tsx';
 import '../wall/map/wall-map-dogs.css';
 import {
@@ -802,7 +803,7 @@ export function MapDeviceControl({
   const drawn: MapDevice['kind'] = device.kind === 'switch' ? 'light' : device.kind;
   const className = [
     'map-device',
-    `map-device-${drawn}`,
+    (device.kind === 'switch' || device.kind === 'light') && isChristmasTree(device.display_name) ? 'map-device-tree' : `map-device-${drawn}`,
     active ? 'map-device-active' : '',
   ].filter(Boolean).join(' ');
   const isToggle = device.kind === 'light' || device.kind === 'switch';
@@ -810,7 +811,11 @@ export function MapDeviceControl({
   const hasRemote = device.kind === 'media'
     && !!device.extra?.remote
     && !!onRemoteOpen;
-  const content = <MapDeviceGlyph kind={drawn} />;
+  // THE DÉISE (Dec 20): the Christmas tree is a lamp drawn as a tree, as on the wall.
+  const tree = (device.kind === 'switch' || device.kind === 'light') && isChristmasTree(device.display_name);
+  const content = tree
+    ? <TreeGlyph state={device.state === 'on' ? 'on' : device.state === 'off' ? 'off' : 'na'} />
+    : <MapDeviceGlyph kind={drawn} />;
   const deviceStyle: MapPosition = fan
     ? {
       ...position(devicePosition.x, devicePosition.y),

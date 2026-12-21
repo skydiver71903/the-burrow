@@ -1,0 +1,22 @@
+/* THE DÉISE (Dec 20): the Christmas tree, a lamp drawn as a tree (glyphs.tsx TreeGlyph). Shape tells the state:
+   lit = star rays and glowing bulbs; asleep = hollow bulbs; out of reach = dashed. */
+.wmf-gl.wmf-tree { position: relative; display: block; width: 34px; height: 44px; margin: -11px -8px 0; pointer-events: none; }
+.wmf-gl.wmf-tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wmf-tree-body { fill: var(--fest-green-deep); stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+.wmf-tree-trunk { fill: var(--fest-brown); stroke: var(--ink); stroke-width: 2.2; }
+.wmf-tree-star { fill: var(--surface); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+.wmf-tree-rays { stroke: var(--candle); stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.wmf-tree-bulb { fill: var(--surface); stroke: var(--ink); stroke-width: 1.4; }
+.wmf-tree.is-on .wmf-tree-star { fill: var(--candle); }
+.wmf-tree.is-on .wmf-tree-b0 { fill: var(--fest-red); }
+.wmf-tree.is-on .wmf-tree-b1 { fill: var(--fest-gold); }
+.wmf-tree.is-on .wmf-tree-b2 { fill: var(--fest-blue); }
+.wmf-tree-halo { position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(circle, var(--candle-halo) 0 45%, transparent 70%); }
+.wmf-tree.is-na { opacity: .6; }
+.wmf-tree.is-na .wmf-tree-body { fill: none; stroke-dasharray: 6 5; }
+@media (prefers-reduced-motion: no-preference) {
+  .wmf-tree.is-on .wmf-tree-bulb { animation: wmf-tree-twinkle 2.2s ease-in-out infinite; }
+  .wmf-tree.is-on .wmf-tree-b1 { animation-delay: -.7s; }
+  .wmf-tree.is-on .wmf-tree-b2 { animation-delay: -1.4s; }
+}
+@keyframes wmf-tree-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }

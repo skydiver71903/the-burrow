@@ -21,7 +21,7 @@
 import type { CSSProperties, ReactElement } from 'react';
 import type { MapDevice } from '../../api.ts';
 import { WALL_MAP_DRAW_MS, WALL_MAP_WIPE_MS, type WallMapFloorProps, type WallMapInk } from './contract.ts';
-import { CandleGlyph, EyeGlyph, GramophoneGlyph, PendingRing, PrintGlyph, type CandleState } from './glyphs.tsx';
+import { CandleGlyph, TreeGlyph, isChristmasTree, EyeGlyph, GramophoneGlyph, PendingRing, PrintGlyph, type CandleState } from './glyphs.tsx';
 import { RIBBON_REACH_X, RIBBON_REACH_Y, canvasTransform, labelBox, layoutFloor, markBox, meets, ribbonTailBoxes, type Box, type FloorMark, type RoomLabel } from './marks.ts';
 import { PLAN_INK, type PlanInkShape } from './plan-ink.ts';
 import { STILL_TONES, WAVER, strokeWidth } from './plan-still.ts';
@@ -290,8 +290,9 @@ export function WallMapFloor(props: WallMapFloorProps): ReactElement {
             aria-busy={isBusy || undefined}
             disabled={disabled}
             onClick={() => press(mark)}>
-            {mark.kind === 'lamp' ? <CandleGlyph state={(device.state === 'on' ? 'on' : device.state === 'off' ? 'off' : 'na') as CandleState} />
+            {mark.kind === 'lamp' && !isChristmasTree(device.display_name) ? <CandleGlyph state={(device.state === 'on' ? 'on' : device.state === 'off' ? 'off' : 'na') as CandleState} />
               // THE DÉISE: every switch in this house is a lamp on a smart plug, so it burns as a candle
+              : (mark.kind === 'switch' || mark.kind === 'lamp') && isChristmasTree(device.display_name) ? <TreeGlyph state={(device.state === 'on' ? 'on' : device.state === 'off' ? 'off' : 'na') as CandleState} />
               : mark.kind === 'switch' ? <CandleGlyph state={(device.state === 'on' ? 'on' : device.state === 'off' ? 'off' : 'na') as CandleState} />
               : mark.kind === 'camera' ? <EyeGlyph open={device.state !== 'unavailable'} />
               : <GramophoneGlyph playing={device.state === 'playing'} />}

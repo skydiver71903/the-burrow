@@ -86,7 +86,8 @@ export const DEISE_PLACEMENTS: Readonly<Record<string, Placement>> = Object.from
   ['switch.side_board_socket', 'dining', 1, 548, 192],
   ['switch.dinning_room_window_socket', 'dining', 1, 655, 252],
   ['switch.dinning_room_piano_socket', 'dining', 1, 339, 262],
-  ['switch.dinning_room_arch_socket', 'dining', 1, 560, 328],
+  // the Arch light moved upstairs (Erik, Dec 20): the guest room, the middle of its east wall
+  ['switch.dinning_room_arch_socket', 'guest', 2, 668, 429],
   ['switch.living_room_corner_light_socket', 'living', 1, 648, 612],
   ['switch.living_room_stairs_socket', 'living', 1, 400, 455],
   ['media_player.family_tv', 'living', 1, 648, 520],
@@ -109,6 +110,30 @@ export const DEISE_PLACEMENTS: Readonly<Record<string, Placement>> = Object.from
   y: Number(((100 + (sy - 55) * 1.45) / 1067 * 100).toFixed(2)),
 }]));
 
+/** The sketch's units to canvas percent, as DEISE_PLACEMENTS spells its spots. */
+function sketchSpot(room: string, floor: 1 | 2, sx: number, sy: number): Placement {
+  return {
+    room, floor,
+    x: Number(((200 + (sx - 325) * 1.45) / 1067 * 100).toFixed(2)),
+    y: Number(((100 + (sy - 55) * 1.45) / 1067 * 100).toFixed(2)),
+  };
+}
+
+/**
+ * THE DÉISE: spots for devices known by their name, whatever id Home Assistant gives them. The Christmas tree
+ * (Erik, Dec 20): in the living room just above the stairs candle, drawn as a tree, a lamp like the rest.
+ */
+const DEISE_NAMED_PLACEMENTS: readonly { name: RegExp; spot: Placement }[] = [
+  { name: /christmas\s*tree/i, spot: sketchSpot('living', 1, 400, 418) },
+];
+
+function namedPlacement(state: HAState): Placement | undefined {
+  const name = typeof state.attributes.friendly_name === 'string' ? state.attributes.friendly_name : state.entity_id.replaceAll('_', ' ');
+  return DEISE_NAMED_PLACEMENTS.find((p) => p.name.test(name))?.spot;
+}
+
+/** The Arch light's spot after the move upstairs, for the one-time move of the box's own row. */
+export const ARCH_LIGHT_ID = 'switch.dinning_room_arch_socket';
 
 const ROOM_BY_ID: ReadonlyMap<string, MapRoom> = new Map(
   ROOMS.map((room) => [room.id, room]),
@@ -241,6 +266,8 @@ export function houseDisplayName(state: HAState): string {
   const named = DEISE_NAMES[state.entity_id];
   if (named) return named;
   const friendlyName = state.attributes.friendly_name;
+  // THE DÉISE (Dec 20): the tree is "Christmas tree" in the app, however its plug spells it
+  if (typeof friendlyName === 'string' && /christmas\s*tree/i.test(friendlyName)) return 'Christmas tree';
   if (typeof friendlyName === 'string' && friendlyName.trim()) {
     // a smart plug's name says "Socket"; the Map names the lamp
     return friendlyName.trim().replace(/\s+socket$/i, '').replace(/\s{2,}/g, ' ');
@@ -295,6 +322,7 @@ export function seedMapEntities(
       if (!kind) continue;
       result.eligible += 1;
       const guessed = DEISE_PLACEMENTS[state.entity_id]
+        ?? namedPlacement(state)
         ?? (kind === 'camera'
           ? cameraPlacement(state.entity_id)
             ?? areaPlacement(entityAreas.get(state.entity_id), state.entity_id)

@@ -56,6 +56,8 @@ import {
 import { roomsWithSomeone } from './presence.ts';
 import { AREAS, ROOMS } from './rooms.ts';
 import {
+  ARCH_LIGHT_ID,
+  DEISE_PLACEMENTS,
   houseDisplayName,
   mapSeedAreas,
   seedMapEntities,
@@ -1704,6 +1706,15 @@ export const map: BurrowModule = {
       name: 'map/012_wall_expansion',
       sql: 'SELECT 1;', // Wall expansion placement runs in this ledger transaction.
       run: migrateWallExpansionPlacements,
+    },
+    {
+      // THE DÉISE (Erik, Dec 20): the Arch light moved upstairs, to the middle of the guest room's east wall.
+      name: 'map/013_deise_arch_light_upstairs',
+      sql: `UPDATE map_entities
+               SET room = '${DEISE_PLACEMENTS[ARCH_LIGHT_ID]!.room}', floor = ${DEISE_PLACEMENTS[ARCH_LIGHT_ID]!.floor},
+                   x = ${DEISE_PLACEMENTS[ARCH_LIGHT_ID]!.x}, y = ${DEISE_PLACEMENTS[ARCH_LIGHT_ID]!.y},
+                   room_x = NULL, room_y = NULL, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+             WHERE entity_id = '${ARCH_LIGHT_ID}';`,
     },
   ],
 

@@ -6,6 +6,7 @@
  * No colour lives here: every fill and stroke is a class the floor's CSS gives a token.
  */
 import { type ReactElement } from 'react';
+import './tree-glyph.css';
 
 /** The footprint, the mockup's PRINT path (viewBox 0 0 9 15). */
 export const PRINT_PATH = 'M4.5 0.8c1.8 0 3 1.7 3 3.9 0 1.7-.9 2.8-1.6 3.4-.5.5-.9 1-.9 1.9h-1c0-.9-.4-1.4-.9-1.9C2.4 7.5 1.5 6.4 1.5 4.7c0-2.2 1.2-3.9 3-3.9zM3.4 11.2h2.2c.5 0 .9.4.9 1s-.6 2-2 2-2-1.4-2-2 .4-1 .9-1z';
@@ -29,6 +30,35 @@ function Smoke({ left }: { left: number }): ReactElement {
       <svg viewBox="0 0 22 36"><path d="M11 34c-6-6 6-10 0-16s6-10 0-16" /></svg>
     </span>
   );
+}
+
+/**
+ * THE DÉISE (Erik, Dec 20): the Christmas tree in the living room, a lamp drawn as a tree. Lit = the star shines
+ * with rays and the bulbs glow; asleep = no rays and the bulbs are hollow; out of reach = dashed.
+ */
+export function TreeGlyph({ state }: { state: CandleState }): ReactElement {
+  return (
+    <span className={`wmf-gl wmf-tree is-${state}`} aria-hidden="true">
+      {state === 'on' ? <span className="wmf-tree-halo" /> : null}
+      <svg viewBox="0 0 46 60">
+        {state === 'on' ? <path className="wmf-tree-rays" d="M23 -8v-5M13 -2l-4 -3M33 -2l4 -3" /> : null}
+        <path className="wmf-tree-star" d="M23 0l2.4 5 5.4.6-4 3.7 1.1 5.4-4.9-2.7-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" />
+        <path className="wmf-tree-body" d="M23 10L33 24h-5l9 12h-6l10 13H5l10-13H9l9-12h-5z" />
+        <rect className="wmf-tree-trunk" x="19" y="49" width="8" height="8" rx="1.5" />
+        <circle className="wmf-tree-bulb wmf-tree-b0" cx="19" cy="21" r="2.4" />
+        <circle className="wmf-tree-bulb wmf-tree-b1" cx="27" cy="29" r="2.4" />
+        <circle className="wmf-tree-bulb wmf-tree-b2" cx="16" cy="34" r="2.4" />
+        <circle className="wmf-tree-bulb wmf-tree-b0" cx="30" cy="41" r="2.4" />
+        <circle className="wmf-tree-bulb wmf-tree-b1" cx="21" cy="43" r="2.4" />
+        <circle className="wmf-tree-bulb wmf-tree-b2" cx="12" cy="45" r="2.4" />
+      </svg>
+    </span>
+  );
+}
+
+/** The house's Christmas tree, by its name on the map. */
+export function isChristmasTree(name: string | null | undefined): boolean {
+  return /christmas\s*tree/i.test(name ?? '');
 }
 
 /** One lamp: a candle. Lit = flame and rays; asleep = snuffed wick and a puff of smoke; out of reach = dashed. */
