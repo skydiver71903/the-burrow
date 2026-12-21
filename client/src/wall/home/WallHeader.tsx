@@ -9,9 +9,6 @@ import type { MapDevice } from '../../api.ts';
 import { HeaderRoomGate, useHeaderRoom } from '../weather/HeaderRoom.tsx';
 import { TimerControl } from '../timer-start/TimerControl.tsx';
 import { TrinityKnot } from '../../ui.tsx';
-import { KitchenTimerPills } from '../views/kitchen/KitchenTimerPills.tsx';
-import { useSyncExternalStore } from 'react';
-import { kitchenTimers, subscribeKitchenTimers } from '../views/kitchen/timers.ts';
 
 export type WallHeaderProps = {
   now: Date;
@@ -67,12 +64,10 @@ export function WallHeader(props: WallHeaderProps) {
 function WallHeaderRow({ now, lost, weather, details, onWeather, places = [], devices, onHouse }: WallHeaderProps) {
   const clock = houseClock(now);
   const room = useHeaderRoom();
-  // THE DÉISE: a cooking timer from a recipe takes room in the row too, so the date shortens as for the house's timers.
-  const cookingTimers = useSyncExternalStore(subscribeKitchenTimers, kitchenTimers, kitchenTimers).length > 0;
   const timers = room.timers;
   const weatherOn = places.includes('weather') && room.weather && !(lost && timers);
   const dateUnder = weatherOn && timers && !lost;
-  const insideOn = !timers && !cookingTimers && !lost && insideReading(devices) !== null;
+  const insideOn = !timers && !lost && insideReading(devices) !== null;
   return (
     <header className="wall-header" data-wall-card="header">
       <div className="wall-brand">
@@ -89,11 +84,10 @@ function WallHeaderRow({ now, lost, weather, details, onWeather, places = [], de
       {weatherOn ? <div className="wall-place" data-place="weather"><HeaderWeather weather={weather} now={now} details={details} onOpen={onWeather} /></div> : null}
       {/* THE DÉISE: the thermostat's inside temperature, while no timer needs the row's room. */}
       {insideOn ? <InsideTemp devices={devices} onOpen={onHouse} /> : null}
-      {/* THE DÉISE: cooking timers started from a recipe, beside the date while any runs. */}
-      <KitchenTimerPills />
+      {/* THE DÉISE (Dec 21): the wall's timers now show in the TIMER button itself (timer-start/TimerSheet.tsx). */}
       <div className="wall-when">
         {dateUnder ? null : !insideOn
-          ? <div className="wall-date">{timers || cookingTimers ? houseShortDate(now) : clock.date}</div>
+          ? <div className="wall-date">{timers ? houseShortDate(now) : clock.date}</div>
           : <div className="wall-date">{/* THE DÉISE: the weekday over the day and month, so the inside temperature has room */}
               <span className="wall-date-day">{clock.date.split(' ')[0]}</span> <span className="wall-date-rest">{clock.date.split(' ').slice(1).join(' ')}</span>
             </div>}

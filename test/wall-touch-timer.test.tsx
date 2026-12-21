@@ -512,15 +512,17 @@ const FOLDER = 'client/src/wall/timer-start';
 const files = () => readdirSync(join(ROOT, FOLDER)).filter((file) => /\.(ts|tsx|css)$/.test(file)).map((file) => `${FOLDER}/${file}`);
 
 describe('a touch-started timer goes down the same road as a voice one (same as voice, ISC-96)', () => {
-  test('the page keeps no timer: no clock, no count, no write into the wall\'s timers', () => {
+  // THE DÉISE (Dec 21): the TIMER control starts and shows the wall's own kitchen timers (no voice satellite yet).
+  // The counting itself still lives in one place, views/kitchen/timers.ts; the control only reads it and
+  // ticks a display clock, and never writes into the voice road's timers.
+  test('the control counts nothing itself: it reads the kitchen timers and never writes the voice road\'s', () => {
     const corpus = files().filter((file) => !file.endsWith('.css'));
     expect(corpus.length, 'the control\'s files were found').toBeGreaterThanOrEqual(5);
     const all = corpus.map(source).join('\n');
-    expect(all).not.toMatch(/setInterval|endsAt|totalSeconds|createWallTimers|timersStep|TimersShow|TimersProvider|bridge\.(frame|send)/);
-    // From the wall's timers it reads one thing: whether the header holds any, for the button's shape.
-    const fromTimers = [...all.matchAll(/import \{([^}]*)\} from '\.\.\/timers\/[^']+'/g)].map((m) => m[1]!.trim());
-    expect(fromTimers).toEqual(['useTimersInHeader']);
-    // The one wait in the page is the sheet's own idle close.
+    expect(all).not.toMatch(/totalSeconds|createWallTimers|timersStep|TimersShow|TimersProvider|bridge\.(frame|send)/);
+    expect(all).toContain("from '../views/kitchen/timers.ts'");
+    expect(source(`${FOLDER}/Control.tsx`).match(/setInterval\(/g)?.length).toBe(1);
+    expect(source(`${FOLDER}/Control.tsx`)).toContain('setInterval(() => setNow(Date.now()), 1000)');
     expect(source(`${FOLDER}/Control.tsx`).match(/setTimeout\(/g)?.length).toBe(1);
     expect(source(`${FOLDER}/Control.tsx`)).toContain('setTimeout(() => setState(CLOSED), WALL_IDLE_MS)');
   });

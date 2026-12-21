@@ -21,6 +21,47 @@ import { NumberPad } from '../kit/NumberPad.tsx';
 import { problemWords, typedMinutes, type TimerSheetState, type TimerTap } from './flow.ts';
 import { lengthParts, nameWord, TIMER_LENGTHS, TIMER_NAME_CHOICES, TYPED_DIGITS, TYPED_MAX_MINUTES } from './presets.ts';
 import './wall-timer-start.css';
+import { timerWords, type KitchenTimer } from '../views/kitchen/timers.ts';
+
+/**
+ * THE DÉISE (Erik, Dec 21): while timers run, the TIMER button *is* the timer. It shows the one that ends
+ * soonest, counting down, with "+1 more" when others run; a finished one shows DONE until tapped (or for two
+ * minutes), then the next one takes its place. A tap opens the sheet with them all; a tap on DONE dismisses it.
+ */
+export function soonestTimer(timers: readonly KitchenTimer[]): KitchenTimer | null {
+  const done = timers.filter((t) => t.rang).sort((a, b) => a.endsAt - b.endsAt);
+  if (done.length) return done[0]!;
+  return [...timers].sort((a, b) => a.endsAt - b.endsAt)[0] ?? null;
+}
+
+export function TimerCountdownButton({ timers, now, onOpen, onDone }: {
+  timers: readonly KitchenTimer[];
+  now: number;
+  onOpen: (stage: HTMLElement | null) => void;
+  onDone: (id: string) => void;
+}) {
+  const shown = soonestTimer(timers)!;
+  const more = timers.length - 1;
+  const done = shown.rang || shown.endsAt <= now;
+  return (
+    <button
+      type="button"
+      className={`wall-ts-button wall-ts-count${done ? ' is-done' : ''}`}
+      data-timer-start="button"
+      aria-label={done ? `${shown.label} is done. Tap to clear it` : `${shown.label}: ${timerWords(shown, now)} left${more ? `, and ${more} more` : ''}. Tap to see the timers`}
+      onClick={(event) => {
+        const stage = event.currentTarget.closest<HTMLElement>('[data-wall="stage"]');
+        if (done) onDone(shown.id); else onOpen(stage);
+      }}
+    >
+      <KitPicture place="mark" name="timer" on="ground" size={46} />
+      <span className="wall-ts-count-words">
+        <b>{done ? 'DONE' : timerWords(shown, now)}</b>
+        <small>{done ? 'tap to clear' : more ? `+${more} more` : shown.label}</small>
+      </span>
+    </button>
+  );
+}
 
 /** The header's button: wide while the header has no timers, round beside them. */
 export function TimerButtonView({ beside, onOpen }: { beside: boolean; onOpen: (stage: HTMLElement | null) => void }) {
@@ -69,6 +110,13 @@ export type TimerSheetViewProps = {
   onTap: (tap: TimerTap) => void;
   /** Any touch on the sheet: the idle wait and the wall's hold start again. */
   onTouch: () => void;
+  /** THE DÉISE: the wall's running timers; with any, the sheet opens on their list. */
+  running?: readonly KitchenTimer[];
+  /** THE DÉISE: "Add another timer" was tapped: the lengths and pad show. */
+  adding?: boolean;
+  now?: number;
+  onAdd?: () => void;
+  onStop?: (id: string) => void;
 };
 
 /** The words at the top: what two taps do, what a chosen name does, or what is happening. */
@@ -97,9 +145,10 @@ export function voiceLine(_state: TimerSheetState): ReactNode {
   return <>It counts down at the top of the wall and chimes when done. Tap it there to stop it.</>;
 }
 
-export function TimerSheetView({ state, onTap, onTouch }: TimerSheetViewProps) {
+export function TimerSheetView({ state, onTap, onTouch, running = [], adding = true, now = Date.now(), onAdd, onStop }: TimerSheetViewProps) {
   const start = startWords(state);
   const resting = state.sending;
+  const listing = running.length > 0 && !adding;
   return (
     <div className="wall-ts" data-timer-start="layer">
       <button type="button" className="wall-ts-scrim" data-timer-start="scrim" data-no-press="" aria-label="Close the timer sheet" onClick={() => onTap({ kind: 'close' })} />
@@ -107,8 +156,8 @@ export function TimerSheetView({ state, onTap, onTouch }: TimerSheetViewProps) {
         <div className="wall-ts-head">
           <h1 className="wall-ts-title">
             <KitPicture place="mark" name="timer" on="card" size={60} />
-            <span>Start a timer</span>
-            {state.problem
+            <span>{listing ? 'Timers' : 'Start a timer'}</span>
+            {listing ? <em aria-live="polite">{running.length === 1 ? 'one running' : `${running.length} running`} · the soonest shows at the top of the wall</em> : state.problem
               ? <em className="wall-ts-problem" role="alert" data-timer-start="problem"><span className="wall-ts-problem-mark" aria-hidden="true">!</span>{problemWords(state.problem)}</em>
               : <em data-timer-start="how" aria-live="polite">{sheetHow(state)}</em>}
           </h1>
@@ -117,6 +166,25 @@ export function TimerSheetView({ state, onTap, onTouch }: TimerSheetViewProps) {
             Close
           </button>
         </div>
+        {listing ? (
+          <div className="wall-ts-running" data-timer-start="running">
+            <ul>
+              {[...running].sort((a, b) => a.endsAt - b.endsAt).map((t) => {
+                const done = t.rang || t.endsAt <= now;
+                return (
+                  <li key={t.id} className={done ? 'is-done' : undefined}>
+                    <b>{done ? 'Done' : timerWords(t, now)}</b>
+                    <span>{t.label}</span>
+                    <button type="button" className="wall-ts-stop" onClick={() => onStop?.(t.id)}>{done ? 'Clear' : 'Stop'}</button>
+                  </li>
+                );
+              })}
+            </ul>
+            <button type="button" className="wall-ts-add" data-timer-start="add" onClick={() => onAdd?.()}>
+              <i aria-hidden="true">+</i> Add another timer
+            </button>
+          </div>
+        ) : (
         <div className="wall-ts-body">
           <div className="wall-ts-left">
             {/* THE DÉISE (Erik, Dec 21): no naming step ("really just the name section can go away"); a length starts it. */}
@@ -151,6 +219,7 @@ export function TimerSheetView({ state, onTap, onTouch }: TimerSheetViewProps) {
             <p className="wall-ts-hint">{voiceLine(state)}</p>
           </div>
         </div>
+        )}
       </section>
     </div>
   );
