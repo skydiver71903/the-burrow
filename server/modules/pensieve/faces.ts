@@ -30,6 +30,7 @@ import type { Ctx, ExportFile, PanelApiCtx, RestorePeople, Route, ViewCtx } from
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { faceResponse } from './bytes.ts';
+import { getMedia } from '../../media.ts';
 import { immichConfig } from './immich.ts';
 import { uuid } from './items.ts';
 import { familyPerson, requireParent } from './mapping.ts';
@@ -169,6 +170,19 @@ export function wallFaceSrc(userId: string, personId: string): string {
   return `/api/panel/m/pensieve/face/${encodeURIComponent(userId)}?v=${personId.slice(0, 8)}`;
 }
 
+/**
+ * THE DÉISE (Erik, Dec 22: "I want to be able to choose photos for everyone"): the Déise has no Immich, so the
+ * photo library knows no faces. A person's family-card photo (Admin → Photos, or the Faces page's "Choose a
+ * photo"; `deise_portraits`, server/modules/calendar/pets.ts) is their face on the wall, ahead of a library face.
+ */
+export function portraitOf(db: DB, userId: string): string | null {
+  try {
+    return db.query<{ m: string }, [string]>('SELECT media_id AS m FROM deise_portraits WHERE user_id = ?').get(userId)?.m ?? null;
+  } catch {
+    return null; // the calendar module (and its table) is off
+  }
+}
+
 // ── the wall ─────────────────────────────────────────────────────────────────
 
 /** The wall panel's `people`, in family order (ISC-10, ISC-12). */
@@ -178,11 +192,12 @@ export function panelPeople(ctx: ViewCtx): WallPersonView[] | undefined {
   return members(ctx.db).map((member) => {
     const row = rows.get(member.id);
     const face = knownFace(ctx.db, row?.personId ?? null);
+    const portrait = portraitOf(ctx.db, member.id);
     return {
       id: member.id,
       name: nameFor(ctx.db, member.id, member.name, null),
       names: namesOf(member, row?.names),
-      face: face ? wallFaceSrc(member.id, face) : demo ? wallFaceSrc(member.id, '00000000') : null,
+      face: portrait ? wallFaceSrc(member.id, portrait) : face ? wallFaceSrc(member.id, face) : demo ? wallFaceSrc(member.id, '00000000') : null,
     };
   });
 }
@@ -198,6 +213,11 @@ export function facesPanelApi({ db, req, ip, method, subPath }: PanelApiCtx): Pa
   }
   if (!inNets(ip, process.env.BURROW_WALL_NETS)) return null;
   const member = familyPerson(db, match[1]);
+  const portrait = member ? portraitOf(db, member.id) : null;
+  if (portrait) {
+    const { row, bytes } = getMedia(db, portrait);
+    return new Response(new Uint8Array(bytes), { headers: { 'content-type': row.mime, 'cache-control': 'private, max-age=86400' } });
+  }
   const face = member ? knownFace(db, faceRows(db).get(member.id)?.personId ?? null) : null;
   if (!face) throw notFound('no such face');
   return faceResponse(db, face, req.signal);
@@ -220,6 +240,8 @@ export type FacesPage = {
     photo: string | null;
     /** The chosen face for a signed-in phone, or null. */
     face: string | null;
+    /** THE DÉISE: their family-card photo's media id, or null. Shown ahead of a library face. */
+    portrait: string | null;
   }[];
   /** The faces the photo library knows, by the name the family uses. */
   library: { id: string; name: string; face: string }[];
@@ -233,13 +255,15 @@ function facesPage(db: DB, viewerId: string): FacesPage {
     people: members(db).map((member) => {
       const row = rows.get(member.id);
       const photo = knownFace(db, row?.personId ?? null);
+      const portrait = portraitOf(db, member.id);
       return {
         id: member.id,
         name: nameFor(db, member.id, member.name, viewerId),
         names: namesOf(member, row?.names),
         first_name_only: firstNameOnly(member, row?.names),
         photo,
-        face: photo ? `/api/m/pensieve/person/${photo}/face` : null,
+        face: portrait ? `/api/media/${portrait}` : photo ? `/api/m/pensieve/person/${photo}/face` : null,
+        portrait,
       };
     }),
     library: library.map((person) => ({ id: person.id, name: person.name, face: person.face })),

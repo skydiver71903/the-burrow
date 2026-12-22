@@ -7252,7 +7252,7 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 @media (min-width: 1100px) { .shell-back { display: none; } }
 /* A page already showing its own way back (a person's card, an opened letter, a recipe, the task editor) keeps that
    one alone, so there are never two. */
-.main:has(.fc-back, .ow-back, .recipes-back, .tasks-bar) > .shell-back { display: none; }
+.main:has(.fc-back, .ow-back, .recipes-back, .tasks-bar, .wsf-back) > .shell-back { display: none; }
 
 /* THE DÉISE (Dec 20): the Christmas tree on the phone's house map (the glyph's own CSS is tree-glyph.css). */
 .map-device-tree { display: grid; place-items: center; }

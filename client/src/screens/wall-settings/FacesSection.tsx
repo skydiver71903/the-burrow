@@ -15,7 +15,8 @@
  * themselves, from the family's own signed-in face route.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ApiError } from '../../api.ts';
+import { api, ApiError } from '../../api.ts';
+import { uploadPortrait } from '../../portrait.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
 import type { WallSettingsSectionProps } from './sections.ts';
 import { facesApi, lineFromNames, namesFromLine, type FacesPage } from './faces-api.ts';
@@ -110,28 +111,58 @@ export function NamesLine({ person, busy, onSave }: { person: Person; busy: bool
 }
 
 /** Screen 8: the faces the photo library knows, one tap to choose. */
-export function Chooser({ person, page, busy, problem, onPick, onBack }: {
+export function Chooser({ person, page, busy, problem, onPick, onBack, onPhoto }: {
   person: Person;
   page: FacesPage;
   busy: boolean;
   problem: string | null;
   onPick: (personId: string | null) => void;
   onBack: () => void;
+  /** THE DÉISE: a photo from the phone for this person, or null to take it off. */
+  onPhoto?: (file: File | null) => void;
 }) {
   const chosen = page.library.find((face) => face.id === person.photo) ?? null;
+  const shown = person.portrait ? person.face : chosen?.face ?? null;
   return (
     <section className="wsf" aria-label={`${person.name}'s face`}>
       <div className="wsf-bar">
         <BackButton label="Back to Faces" onBack={onBack} />
-        <div className="wsf-title"><h1>{person.name}'s face</h1><p>from the photo library</p></div>
+        <div className="wsf-title"><h1>{person.name}'s face</h1><p>a photo from your phone</p></div>
       </div>
       <div className="wsf-card">
         <p className="wsf-label">On the wall</p>
         <div className="wsf-preview">
-          <Ring face={chosen?.face ?? null} name={person.name} big />
+          <Ring face={shown} name={person.name} big />
           <div><span>like this:</span><time>4:30 PM</time><b>{person.name}'s practice</b></div>
         </div>
       </div>
+      {onPhoto ? (
+        <div className="wsf-card" data-face-photo="">
+          <p className="wsf-label">Their photo <em>also on their family card</em></p>
+          <div className="wsf-photo-actions">
+            <label className="wsf-btn wsf-wide" aria-disabled={busy || undefined}>
+              {person.portrait ? 'Change the photo' : 'Choose a photo'}
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                disabled={busy}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0] ?? null;
+                  event.currentTarget.value = '';
+                  if (file) onPhoto(file);
+                }}
+              />
+            </label>
+            {person.portrait ? (
+              <button type="button" className="wsf-btn wsf-wide" disabled={busy} onClick={() => onPhoto(null)}>Take the photo off</button>
+            ) : null}
+          </div>
+          <p className="wsf-names-help">Pick one from Photos or take one. A face fills the circle best: crop it close first if you can.</p>
+          {problem ? <p className="wsf-names-problem" role="alert">{problem}</p> : null}
+        </div>
+      ) : null}
+      {page.library_connected ? (
       <div className="wsf-card">
         <p className="wsf-label">Faces it knows <em>{page.library.length === 1 ? '1 person' : `${page.library.length} people`}</em></p>
         {page.library.length === 0 ? (
@@ -154,8 +185,9 @@ export function Chooser({ person, page, busy, problem, onPick, onBack }: {
           <Ring face={null} name={person.name} />
           {person.photo === null ? 'Showing the letter' : 'Use the letter'}
         </button>
-        {problem ? <p className="wsf-names-problem" role="alert">{problem}</p> : null}
+        {onPhoto ? null : problem ? <p className="wsf-names-problem" role="alert">{problem}</p> : null}
       </div>
+      ) : null}
       <p className="wsf-foot">Faces show only on the wall at home and to the family signed in.</p>
     </section>
   );
@@ -169,7 +201,7 @@ export function FacesSection({ go }: WallSettingsSectionProps) {
   const [pickProblem, setPickProblem] = useState<string | null>(null);
   const order = useRef(createAnswerOrder()).current;
   const mounted = useRef(true);
-  useEffect(() => () => { mounted.current = false; }, []);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
   /** Every answer, read or write, lands through one order: an older answer never replaces a newer one. */
   const land = async (send: () => Promise<FacesPage>): Promise<string | null> => {
@@ -200,6 +232,15 @@ export function FacesSection({ go }: WallSettingsSectionProps) {
         busy={busy}
         problem={pickProblem}
         onBack={() => { setChoosing(null); setPickProblem(null); }}
+        onPhoto={(file) => {
+          const userId = person.id;
+          setPickProblem(null);
+          void land(async () => {
+            const media = file ? await uploadPortrait(file) : null;
+            await api.setPortrait(userId, media);
+            return facesApi.page();
+          }).then((problem) => { if (mounted.current) setPickProblem(problem); });
+        }}
         onPick={(personId) => {
           const userId = person.id;
           setPickProblem(null);
@@ -223,8 +264,8 @@ export function FacesSection({ go }: WallSettingsSectionProps) {
             <div key={entry.id} className="wsf-person" data-face-person={entry.id}>
               <button type="button" className="wsf-row" disabled={busy} onClick={() => { setChoosing(entry.id); setPickProblem(null); }}>
                 <Ring face={entry.face} name={entry.name} />
-                <span className="wsf-who"><b>{entry.name}</b><span>{entry.photo ? 'Photo' : 'Letter'}</span></span>
-                <span className="wsf-btn">{entry.photo ? 'Change' : 'Choose'}</span>
+                <span className="wsf-who"><b>{entry.name}</b><span>{entry.portrait || entry.photo ? 'Photo' : 'Letter'}</span></span>
+                <span className="wsf-btn">{entry.portrait || entry.photo ? 'Change' : 'Choose'}</span>
               </button>
               <NamesLine person={entry} busy={busy} onSave={(line) => land(() => facesApi.names(entry.id, namesFromLine(line)))} />
             </div>
