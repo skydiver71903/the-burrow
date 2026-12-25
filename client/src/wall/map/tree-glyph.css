@@ -20,3 +20,22 @@
   .wmf-tree.is-on .wmf-tree-b2 { animation-delay: -1.4s; }
 }
 @keyframes wmf-tree-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* THE DÉISE (Dec 25): the star and the lantern a parent can pick for a light (glyphs.tsx). */
+.wmf-gl.wmf-star { position: relative; display: block; width: 36px; height: 36px; margin: -7px -9px 0; pointer-events: none; }
+.wmf-gl.wmf-lantern { position: relative; display: block; width: 34px; height: 44px; margin: -11px -8px 0; pointer-events: none; }
+.wmf-gl.wmf-star > svg, .wmf-gl.wmf-lantern > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wmf-star-body { fill: var(--surface); stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+.wmf-star.is-on .wmf-star-body { fill: var(--candle); }
+.wmf-star.is-na { opacity: .6; }
+.wmf-star.is-na .wmf-star-body { fill: none; stroke-dasharray: 6 5; }
+.wmf-lantern-ring, .wmf-lantern-frame { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.wmf-lantern-cap, .wmf-lantern-base { fill: var(--ink); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.wmf-lantern-glass { fill: var(--surface); stroke: var(--ink); stroke-width: 2.6; }
+.wmf-lantern.is-on .wmf-lantern-glass { fill: var(--candle-halo); }
+.wmf-lantern-flame { fill: var(--candle); stroke: var(--ink); stroke-width: 1.4; }
+.wmf-lantern.is-na { opacity: .6; }
+.wmf-lantern.is-na .wmf-lantern-glass { fill: none; stroke-dasharray: 6 5; }
+@media (prefers-reduced-motion: no-preference) {
+  .wmf-star.is-on .wmf-star-body, .wmf-lantern.is-on .wmf-lantern-flame { animation: wmf-tree-twinkle 2.6s ease-in-out infinite; }
+}

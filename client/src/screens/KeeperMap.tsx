@@ -25,6 +25,8 @@ import {
 import { edited, readSince, saveLanded, shown, type Edit } from '../draft.ts';
 import { kept } from '../kept.ts';
 import { MapDeviceGlyph } from './Map.tsx';
+import '../wall/map/wall-map-floor.css';
+import { LIGHT_ICONS, LightGlyph, lightIconOf, isChristmasTree, type LightIcon } from '../wall/map/glyphs.tsx';
 import { MapRoomFlapShell, roomDeviceCoords } from './Map.tsx';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
 import { MAP_HOUSE_BOX, houseCanvasStyle, type HouseBox } from './map-house.ts';
@@ -382,6 +384,7 @@ export function applyMapMappingPatch(
       if ('x' in patch) next.x = patch.x ?? null;
       if ('y' in patch) next.y = patch.y ?? null;
       if ('hero' in patch && patch.hero !== undefined) next.hero = patch.hero;
+      if ('icon' in patch) next.icon = patch.icon ?? null;
       if ('room_x' in patch) next.room_x = patch.room_x ?? null;
       if ('room_y' in patch) next.room_y = patch.room_y ?? null;
       if ('hidden' in patch && patch.hidden !== undefined) next.hidden = patch.hidden;
@@ -402,7 +405,7 @@ type MapDeviceActionsProps = {
   busyEntity: string | null;
   onToggleHidden: (device: MapMappingDevice) => void;
   onBeginRename: (device: MapMappingDevice) => void;
-  onToggleHero?: (device: MapMappingDevice) => void;
+  onSetIcon?: (device: MapMappingDevice, icon: LightIcon | null) => void;
   onOpenFineTune?: (device: MapMappingDevice) => void;
   onSendToDrawer?: (device: MapMappingDevice) => void;
 };
@@ -413,7 +416,7 @@ function MapDeviceActions({
   busyEntity,
   onToggleHidden,
   onBeginRename,
-  onToggleHero,
+  onSetIcon,
   onOpenFineTune,
   onSendToDrawer,
 }: MapDeviceActionsProps) {
@@ -458,6 +461,40 @@ function MapDeviceActions({
         >
           Send to drawer
         </button>
+      ) : null}
+      {onSetIcon && (device.kind === 'light' || device.kind === 'switch') ? (
+        <div className="ad-map-icons" role="group" aria-label={`Icon for ${device.display_name}`} data-map-icons={device.entity_id}>
+          <span className="ad-map-icons-label">Icon</span>
+          {LIGHT_ICONS.map((choice) => {
+            const picked = lightIconOf(device) === choice.id;
+            return (
+              <button
+                key={choice.id}
+                type="button"
+                className={`ad-map-icon${picked ? ' is-picked' : ''}`}
+                aria-pressed={picked}
+                aria-label={`Draw ${device.display_name} as ${choice.label.toLowerCase()}`}
+                title={choice.label}
+                disabled={busyEntity !== null}
+                onClick={() => onSetIcon(device, choice.id)}
+              >
+                <span className="ad-map-icon-glyph"><LightGlyph icon={choice.id} state="on" /></span>
+                <span className="ad-map-icon-name">{choice.label}</span>
+              </button>
+            );
+          })}
+          {device.icon ? (
+            <button
+              type="button"
+              className="ad-button btn btn-quiet ad-map-icon-auto"
+              disabled={busyEntity !== null}
+              onClick={() => onSetIcon(device, null)}
+              title={isChristmasTree(device.display_name) ? 'Its name says tree, so a tree' : 'A candle'}
+            >
+              By its name
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
@@ -549,7 +586,7 @@ function KeeperRoomFineTune({
   previewPosition,
   busyEntity,
   onClose,
-  onToggleHero,
+  onSetIcon,
   onReset,
   onPointerDown,
   onPointerMove,
@@ -563,7 +600,7 @@ function KeeperRoomFineTune({
   previewPosition?: MapPoint;
   busyEntity: string | null;
   onClose: () => void;
-  onToggleHero: (device: MapMappingDevice) => void;
+  onSetIcon: (device: MapMappingDevice, icon: LightIcon | null) => void;
   onReset: (device: MapMappingDevice) => void;
   onPointerDown: (event: PointerEvent<HTMLButtonElement>, device: MapMappingDevice) => void;
   onPointerMove: (event: PointerEvent<HTMLButtonElement>, device: MapMappingDevice) => void;
@@ -715,7 +752,7 @@ type KeeperMapEditorProps = {
     event: KeyboardEvent<HTMLButtonElement>,
     device: MapMappingDevice,
   ) => void;
-  onToggleHero?: (device: MapMappingDevice) => void;
+  onSetIcon?: (device: MapMappingDevice, icon: LightIcon | null) => void;
   onOpenFineTune?: (device: MapMappingDevice) => void;
   onCloseFineTune?: () => void;
   onResetRoomPosition?: (device: MapMappingDevice) => void;
@@ -787,7 +824,7 @@ export function KeeperMapEditor({
   onMarkerPointerCancel,
   onMarkerLostPointerCapture,
   onMarkerKeyDown,
-  onToggleHero = () => undefined,
+  onSetIcon = () => undefined,
   onOpenFineTune = () => undefined,
   onCloseFineTune = () => undefined,
   onResetRoomPosition = () => undefined,
@@ -1111,7 +1148,7 @@ export function KeeperMapEditor({
                     busyEntity={busyEntity}
                     onToggleHidden={onToggleHidden}
                     onBeginRename={onBeginRename}
-                    onToggleHero={onToggleHero}
+                    onSetIcon={onSetIcon}
                     onOpenFineTune={onOpenFineTune}
                     onSendToDrawer={onSendToDrawer}
                   />
@@ -1246,7 +1283,7 @@ export function KeeperMapEditor({
           previewPosition={roomPreviewPositions[fineTuneDevice.entity_id]}
           busyEntity={busyEntity}
           onClose={onCloseFineTune}
-          onToggleHero={onToggleHero}
+          onSetIcon={onSetIcon}
           onReset={onResetRoomPosition}
           onPointerDown={onRoomMarkerPointerDown}
           onPointerMove={onRoomMarkerPointerMove}
@@ -1816,14 +1853,11 @@ export function KeeperMapArea({
     );
   }
 
-  function toggleHero(device: MapMappingDevice) {
+  // THE DÉISE (Erik, Dec 25): pick how a light or plug is drawn on the map; null goes back to "by its name".
+  function setIcon(device: MapMappingDevice, icon: LightIcon | null) {
     void save(
-      { entity_id: device.entity_id, hero: device.hero === 1 ? 0 : 1 },
-      (updated) => (
-        updated.hero === 1
-          ? `${updated.display_name} is now a hero mark.`
-          : `${updated.display_name} stays inside its room.`
-      ),
+      { entity_id: device.entity_id, icon },
+      (updated) => `${updated.display_name} is drawn as ${(LIGHT_ICONS.find((choice) => choice.id === lightIconOf(updated))?.label ?? 'a candle').toLowerCase()}.`,
     );
   }
 
@@ -2107,7 +2141,7 @@ export function KeeperMapArea({
       onMarkerPointerCancel={cancelDrag}
       onMarkerLostPointerCapture={cancelDrag}
       onMarkerKeyDown={moveWithKeyboard}
-      onToggleHero={toggleHero}
+      onSetIcon={setIcon}
       onOpenFineTune={(device) => setFineTuneEntityId(device.entity_id)}
       onCloseFineTune={() => setFineTuneEntityId(null)}
       onResetRoomPosition={resetRoomPosition}

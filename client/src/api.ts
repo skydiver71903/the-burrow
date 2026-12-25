@@ -678,6 +678,8 @@ export type MapDevice = {
   x: number | null;
   y: number | null;
   hero: 0 | 1;
+  /** THE DÉISE: the icon picked at /admin → The Map (candle, tree, star, lantern), or null for "by its name". */
+  icon?: string | null;
   room_x: number | null;
   room_y: number | null;
   display_name: string;
@@ -771,6 +773,7 @@ export type MapMappingPatch = {
   x?: number | null;
   y?: number | null;
   hero?: 0 | 1;
+  icon?: 'candle' | 'tree' | 'star' | 'lantern' | null;
   room_x?: number | null;
   room_y?: number | null;
   hidden?: boolean;

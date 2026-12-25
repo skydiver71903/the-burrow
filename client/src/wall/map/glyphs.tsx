@@ -56,9 +56,64 @@ export function TreeGlyph({ state }: { state: CandleState }): ReactElement {
   );
 }
 
-/** The house's Christmas tree, by its name on the map. */
+/** THE DÉISE (Erik, Dec 25): a star, for a light picked to be one at /admin → The Map. Lit = gold with rays. */
+export function StarGlyph({ state }: { state: CandleState }): ReactElement {
+  return (
+    <span className={`wmf-gl wmf-star is-${state}`} aria-hidden="true">
+      {state === 'on' ? <span className="wmf-tree-halo" /> : null}
+      <svg viewBox="0 0 46 46">
+        {state === 'on' ? <path className="wmf-tree-rays" d="M23 -4v-6M3 8l-5-3M43 8l5-3M6 40l-4 4M40 40l4 4" /> : null}
+        <path className="wmf-star-body" d="M23 3l5.9 12.3 13.5 1.6-10 9.2 2.7 13.3L23 32.8l-12.1 6.6 2.7-13.3-10-9.2 13.5-1.6z" />
+      </svg>
+    </span>
+  );
+}
+
+/** THE DÉISE (Erik, Dec 25): a lantern, for a porch or outside light. Lit = warm glass with a flame; off = clear glass. */
+export function LanternGlyph({ state }: { state: CandleState }): ReactElement {
+  return (
+    <span className={`wmf-gl wmf-lantern is-${state}`} aria-hidden="true">
+      {state === 'on' ? <span className="wmf-tree-halo" /> : null}
+      <svg viewBox="0 0 46 60">
+        <circle className="wmf-lantern-ring" cx="23" cy="5" r="3.5" />
+        <path className="wmf-lantern-cap" d="M12 17L23 9l11 8z" />
+        <rect className="wmf-lantern-glass" x="13" y="17" width="20" height="28" rx="2" />
+        <path className="wmf-lantern-frame" d="M23 17v28M13 31h20" />
+        {state === 'on' ? <path className="wmf-lantern-flame" d="M23 23c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z" /> : null}
+        <rect className="wmf-lantern-base" x="10" y="45" width="26" height="6" rx="1.5" />
+      </svg>
+    </span>
+  );
+}
+
+export type LightIcon = 'candle' | 'tree' | 'star' | 'lantern';
+export const LIGHT_ICONS: readonly { id: LightIcon; label: string }[] = [
+  { id: 'candle', label: 'Candle' },
+  { id: 'tree', label: 'Christmas tree' },
+  { id: 'star', label: 'Star' },
+  { id: 'lantern', label: 'Lantern' },
+];
+
+/**
+ * How a light or plug is drawn: the icon a parent picked at /admin → The Map, else a tree when its name says
+ * "tree" (Erik, Dec 25: "Street light" doesn't), else the candle.
+ */
+export function lightIconOf(device: { icon?: string | null; display_name: string }): LightIcon {
+  if (device.icon === 'candle' || device.icon === 'tree' || device.icon === 'star' || device.icon === 'lantern') return device.icon;
+  return isChristmasTree(device.display_name) ? 'tree' : 'candle';
+}
+
+/** The light drawn as its icon. */
+export function LightGlyph({ icon, state }: { icon: LightIcon; state: CandleState }): ReactElement {
+  if (icon === 'tree') return <TreeGlyph state={state} />;
+  if (icon === 'star') return <StarGlyph state={state} />;
+  if (icon === 'lantern') return <LanternGlyph state={state} />;
+  return <CandleGlyph state={state} />;
+}
+
+/** THE DÉISE (Erik, Dec 25): any light or plug with the word "tree" in its name is drawn as a tree ("Street light" isn't). */
 export function isChristmasTree(name: string | null | undefined): boolean {
-  return /christmas\s*tree/i.test(name ?? '');
+  return /\btrees?\b/i.test(name ?? '');
 }
 
 /** One lamp: a candle. Lit = flame and rays; asleep = snuffed wick and a puff of smoke; out of reach = dashed. */

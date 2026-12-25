@@ -105,7 +105,13 @@ type MapEntityRow = {
   room_y: number | null;
   named_by: string | null;
   drive_by: 'adults' | 'all';
+  /** THE DÉISE: the icon a parent picked at /admin → The Map, or null for "by its name". */
+  icon?: MapIcon | null;
 };
+/** THE DÉISE (Erik, Dec 25): the icons a light or plug can be drawn as on the map. */
+export const MAP_ICONS = ['candle', 'tree', 'star', 'lantern'] as const;
+export type MapIcon = typeof MAP_ICONS[number];
+const MAP_ICON_SET = new Set<string>(MAP_ICONS);
 type MapMappingEntity = Omit<MapEntityRow, 'hidden'> & { hidden: boolean };
 type MapDevice = ReturnType<typeof mapDevice>;
 type MapCommandResult =
@@ -151,7 +157,7 @@ type MapMappingChange = Partial<
     | 'room_y'
     | 'drive_by'
   >
->;
+> & { icon?: MapIcon | null };
 
 // `server/ha.ts` owns the shared Home Assistant instance.
 export { configureHomeAssistant as configureMapHomeAssistant };
@@ -176,7 +182,7 @@ function mapEntities(db: DB, visibleOnly = false): MapEntityRow[] {
     .query<MapEntityRow, []>(
       `SELECT entity_id, room, floor, x, y, kind, display_name,
               hidden, placed_by, updated_at, hero, room_x, room_y, named_by,
-              drive_by
+              drive_by, (SELECT icon FROM map_icons i WHERE i.entity_id = map_entities.entity_id) AS icon
          FROM map_entities
         ${visibleOnly
           ? 'WHERE hidden = 0 AND room IS NOT NULL AND floor IS NOT NULL AND x IS NOT NULL AND y IS NOT NULL'
@@ -284,6 +290,16 @@ function exportMap(db: DB): ExportFile[] {
     {
       path: 'map/dog-sightings.json',
       content: JSON.stringify(dogSightings, null, 2) + '\n',
+    },
+    {
+      path: 'map/icons.json',
+      content: JSON.stringify(
+        db.query<{ entity_id: string; icon: string; updated_at: string }, []>(
+          'SELECT entity_id, icon, updated_at FROM map_icons ORDER BY entity_id',
+        ).all(),
+        null,
+        2,
+      ) + '\n',
     },
   ];
 }
@@ -568,6 +584,30 @@ function restoreMap(db: DB, files: readonly ExportFile[]): void {
         'INSERT INTO map_dog_sightings (room, at) VALUES (?, ?)',
       ).run(row.room, row.at);
     }
+
+    // THE DÉISE: the icons picked at /admin → The Map (exports from before Dec 25 have none).
+    const iconsPath = 'map/icons.json';
+    if (has(iconsPath)) {
+      const restoredEntities = new Set(
+        db.query<{ entity_id: string }, []>('SELECT entity_id FROM map_entities').all().map((row) => row.entity_id),
+      );
+      for (const [i, value] of jsonArray(read(iconsPath), iconsPath).entries()) {
+        const row = value as Record<string, unknown>;
+        if (
+          !row || typeof row !== 'object' || Array.isArray(row)
+          || !exactKeys(row, ['entity_id', 'icon', 'updated_at'])
+          || typeof row.entity_id !== 'string'
+          || !restoredEntities.has(row.entity_id)
+          || typeof row.icon !== 'string'
+          || !MAP_ICON_SET.has(row.icon)
+          || !validIso(row.updated_at)
+        ) {
+          throw new Error(`map/icons.json row ${i} is malformed`);
+        }
+        db.query('INSERT OR REPLACE INTO map_icons (entity_id, icon, updated_at) VALUES (?, ?, ?)')
+          .run(row.entity_id, row.icon, row.updated_at);
+      }
+    }
   }).immediate();
 }
 
@@ -729,6 +769,7 @@ function mapDevice(
     y: entity.y,
     display_name: entity.display_name,
     hero: entity.hero,
+    icon: entity.icon ?? null,
     room_x: entity.room_x,
     room_y: entity.room_y,
     state: haState?.state ?? 'unavailable',
@@ -1085,7 +1126,7 @@ function entity(db: DB, entityId: unknown): MapEntityRow {
     .query<MapEntityRow, [string]>(
       `SELECT entity_id, room, floor, x, y, kind, display_name,
               hidden, placed_by, updated_at, hero, room_x, room_y, named_by,
-              drive_by
+              drive_by, (SELECT icon FROM map_icons i WHERE i.entity_id = map_entities.entity_id) AS icon
          FROM map_entities
         WHERE entity_id = ?`,
     )
@@ -1311,6 +1352,7 @@ function mappingValue(
     'room_x',
     'room_y',
     'drive_by',
+    'icon',
   ]);
   const unknown = Object.keys(input).find((key) => !allowed.has(key));
   if (unknown) throw badRequest(`${unknown} cannot be changed here`);
@@ -1391,8 +1433,17 @@ function mappingValue(
     next.drive_by = input.drive_by;
   }
 
+  let iconChange: { icon: MapIcon | null } | null = null;
+  if ('icon' in input) {
+    if (current.kind !== 'light' && current.kind !== 'switch') throw badRequest('only lights and plugs can change their icon');
+    if (input.icon !== null && (typeof input.icon !== 'string' || !MAP_ICON_SET.has(input.icon))) {
+      throw badRequest(`icon must be one of ${MAP_ICONS.join(', ')}, or null`);
+    }
+    iconChange = { icon: input.icon as MapIcon | null };
+  }
+
   const supplied = Object.keys(next) as (keyof MapMappingChange)[];
-  if (!supplied.length) throw badRequest('say what should change');
+  if (!supplied.length && !iconChange) throw badRequest('say what should change');
 
   const currentMapping: MapMappingEntity = {
     ...current,
@@ -1429,6 +1480,12 @@ function mappingValue(
     db.query(
       `UPDATE map_entities SET ${assignments.join(', ')} WHERE entity_id = ?`,
     ).run(...values, current.entity_id);
+  }
+
+  if (iconChange && iconChange.icon !== (current.icon ?? null)) {
+    if (iconChange.icon === null) db.query('DELETE FROM map_icons WHERE entity_id = ?').run(current.entity_id);
+    else db.query('INSERT OR REPLACE INTO map_icons (entity_id, icon, updated_at) VALUES (?, ?, ?)').run(current.entity_id, iconChange.icon, now());
+    changed.icon = iconChange.icon;
   }
 
   const updated = entity(db, current.entity_id);
@@ -1715,6 +1772,15 @@ export const map: BurrowModule = {
                    x = ${DEISE_PLACEMENTS[ARCH_LIGHT_ID]!.x}, y = ${DEISE_PLACEMENTS[ARCH_LIGHT_ID]!.y},
                    room_x = NULL, room_y = NULL, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
              WHERE entity_id = '${ARCH_LIGHT_ID}';`,
+    },
+    {
+      // THE DÉISE (Erik, Dec 25): a parent picks how a light or plug is drawn on the map.
+      name: 'map/014_deise_icons',
+      sql: `CREATE TABLE IF NOT EXISTS map_icons (
+              entity_id  TEXT PRIMARY KEY,
+              icon       TEXT NOT NULL,
+              updated_at TEXT NOT NULL
+            );`,
     },
   ],
 

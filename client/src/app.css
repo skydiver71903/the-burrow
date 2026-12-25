@@ -7256,3 +7256,16 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 
 /* THE DÉISE (Dec 20): the Christmas tree on the phone's house map (the glyph's own CSS is tree-glyph.css). */
 .map-device-tree { display: grid; place-items: center; }
+
+/* THE DÉISE (Dec 25): the icon picker for a light or plug at /admin → The Map. */
+.ad-map-icons { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.ad-map-icons-label { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin-right: 4px; }
+.ad-map-icon {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+  min-width: 76px; min-height: 76px; padding: 8px 6px 6px; border-radius: 10px;
+  border: 2px solid var(--line-soft); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer;
+}
+.ad-map-icon.is-picked { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.ad-map-icon:disabled { cursor: wait; opacity: .7; }
+.ad-map-icon-glyph { display: grid; place-items: center; width: 40px; height: 44px; }
+.ad-map-icon-name { font-size: 12px; line-height: 1.1; }
