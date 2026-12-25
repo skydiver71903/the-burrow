@@ -643,3 +643,19 @@
 .wall-map-thermo-set button:active { background: color-mix(in srgb, var(--ink) 12%, transparent); }
 .wall-map-thermo-set button:focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 2px; }
 .wall-map-spells.is-under-thermo { top: 476px; }
+
+/* THE DÉISE (Erik, Dec 25: "it looks all funky" / "we can probably make the legend at the bottom smaller"):
+   the spells two across in 64 px tiles, the key small and at the foot of the page above the fold. */
+.wall-map-spell-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.wall-map-spell-grid .wall-map-spell { width: auto; height: 64px; margin: 0; padding: 0 12px; gap: 10px; font-size: 22px; min-width: 0; }
+.wall-map-spell-grid .wall-map-spell svg { width: 26px; height: 26px; }
+.wall-map-spell-grid .wall-map-spell span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wall-map-spell-grid .wall-map-spell i { font-size: 17px; }
+.wall-map-spell-grid .wall-map-spell-more { border-style: dashed; justify-content: space-between; font-size: 20px; }
+.wall-map-key { top: auto; bottom: 102px; }
+.wall-map-key h3 { font-size: 18px; padding-bottom: 4px; }
+.wall-map-key h3 em { font-size: 16px; }
+.wall-map-key .wall-map-rows { gap: 2px 14px; margin-top: 8px; }
+.wall-map-key .wall-map-row { height: 32px; gap: 12px; font-size: 18px; }
+.wall-map-key .wall-map-g { width: 28px; height: 32px; }
+.wall-map-key .wall-map-g > * { transform: scale(.7); }

@@ -269,22 +269,26 @@ function Spells({ spells, busy, leaving, onCast, thermostat = false }: { spells:
     const verb = mapSpellVerb(spell.entity_id);
     return verb ? [{ spell, verb }] : [];
   });
-  // THE DÉISE: with the thermostat above them the spells have room for one at a time (and none said when there are none).
-  const pages = thermostat ? Math.max(1, castable.length) : wallMapSpellPages(castable.length);
-  const per = thermostat ? 1 : pages === 1 ? 3 : 2;
+  // THE DÉISE (Erik, Dec 25: "it looks all funky"): the spells are a grid of two across, four to a page under the
+  // thermostat (eight without it). Past that, the last tile turns the page, so nothing ever runs into the key.
+  const per = thermostat ? 4 : 8;
   const [page, setPage] = useState(0);
   if (thermostat && castable.length === 0) return null;
+  const pages = castable.length <= per ? 1 : Math.ceil(castable.length / (per - 1));
   const shown = Math.min(page, pages - 1);
-  const list = castable.slice(shown * per, shown * per + per);
+  const room = pages === 1 ? per : per - 1;
+  const list = castable.slice(shown * room, shown * room + room);
   return (
     <section className={`wall-map-sec wall-map-spells${thermostat ? ' is-under-thermo' : ''}`} aria-label="Spells">
       <h3 className="wall-map-late" style={at(1.45)}><span>SPELLS</span><em>tap to cast</em></h3>
       {castable.length === 0 ? <p className="wall-map-none wall-map-late" style={at(1.6)}>No spells are on the wall today.</p> : null}
+      <div className="wall-map-spell-grid">
       {list.map(({ spell, verb }, i) => {
         const casting = busy === spell.entity_id;
         return (
           <button
-            key={spell.id}
+            // keyed by slot, not spell: turning the page swaps the words in place instead of drawing the tiles in again
+            key={`slot-${i}`}
             type="button"
             className={`wall-map-spell wall-map-late${casting ? ' is-casting' : ''}`}
             style={at(1.55 + i * .1)}
@@ -297,15 +301,16 @@ function Spells({ spells, busy, leaving, onCast, thermostat = false }: { spells:
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg>
             <span>{spell.display_name}</span>
-            <i>{casting ? 'casting…' : 'cast'}</i>
+            {casting ? <i>casting…</i> : null}
           </button>
         );
       })}
       {pages > 1 ? (
-        <button type="button" className="wall-map-spell-page wall-map-late" style={at(1.75)} onClick={() => setPage((shown + 1) % pages)}>
-          Spells {shown + 1} of {pages} · turn the page
+        <button type="button" className="wall-map-spell wall-map-spell-more wall-map-late" style={at(1.55 + list.length * .1)} onClick={() => setPage((shown + 1) % pages)}>
+          <span>{shown + 1 < pages ? 'More spells' : 'Back to the first'}</span><i>{shown + 1} of {pages} ›</i>
         </button>
       ) : null}
+      </div>
     </section>
   );
 }
