@@ -11,12 +11,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ZoneModeView } from '../client/src/api.ts';
 import type { WallView } from '../client/src/wall/contract.ts';
 import { createWallHold, WALL_HOLD_MS } from '../client/src/wall/hold.ts';
 import { createNoteUse, NOTE_RENEW_MS } from '../client/src/wall/note/use.ts';
 import { HOLD_AFTER_LINE } from '../client/src/wall/note/words.ts';
 import { createWallAutoView, WALL_IDLE_MS } from '../client/src/wall/views/auto-view.ts';
+// THE DÉISE (2026-12-25): the chores are gone; their old shape, for the fixtures below.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ZoneModeView = any;
 
 const source = (path: string) => readFileSync(join(import.meta.dir, '..', path), 'utf8');
 
@@ -126,19 +128,6 @@ describe('the idle return leaves the note board only once it is no longer writte
     expect(use.stayFor()).toBe(HOLD_AFTER_LINE);
     use.end();
     expect(use.stayFor()).toBe(0);
-  });
-
-  test('Zone Mode, started by a person, takes the wall at once, even with a finger down on the note', async () => {
-    let running: ZoneModeView | null = null;
-    const t = noteOpen(() => running ?? IDLE);
-    t.land();
-    await t.clock.advance(10_000);
-    expect(t.went).toEqual([]);
-    running = runningAt(t.clock.now());
-    // The next Zone Mode read (every 2.5 s) takes the wall to FAMILY; the board's closing finishes the line (ISC-115).
-    await t.clock.advance(2_500);
-    expect(t.went).toEqual(['family']);
-    t.auto.stop();
   });
 
   test('the shell asks the note\'s own in-use, for the note view only, and the board tells it of every line', () => {

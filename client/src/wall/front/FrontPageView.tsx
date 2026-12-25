@@ -26,7 +26,6 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefOb
 import type { CalendarCountdown } from '../../api.ts';
 import type { WallPanel } from '../contract.ts';
 import { houseDay } from '../home/header.ts';
-import { taskRings, tasksPartLine } from '../home/tasks.ts';
 import { EventPeople } from '../people/EventPeople.tsx';
 import { PersonMark } from '../people/PersonMark.tsx';
 import { useWallPeople } from '../people/faces.tsx';
@@ -230,8 +229,8 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
   const dish = dinnerOn(blocks?.grocery?.dinner, day);
   const countdown = comingCountdowns(blocks?.calendar?.countdowns, day)[0] ?? null;
   const strokes = readNote(blocks?.owlery?.note)?.strokes ?? [];
-  const board = blocks?.tasks;
-  const rings = board ? taskRings(board) : [];
+  // THE DÉISE (2026-12-25): the chore rings are gone.
+  const rings: { name: string }[] = [];
   const headline = (
     <div className="wall-front-hl">
       <span className="wall-front-headline">{lead ? leadHeadline(lead.shown.slide.year, now) : 'No Live Photos Today'}</span>

@@ -26,7 +26,6 @@ import type { WallPanel } from '../../contract.ts';
 import { useWallHold } from '../../hold.ts';
 import { DayPicker } from '../../kit/DayPicker.tsx';
 import { Keyboard } from '../../kit/Keyboard.tsx';
-import { NumberPad } from '../../kit/NumberPad.tsx';
 import { dayAfter } from '../../kit/pickers.ts';
 import { TimePicker } from '../../kit/TimePicker.tsx';
 import { EventPeople } from '../../people/EventPeople.tsx';
@@ -55,17 +54,13 @@ type Phase =
   /** `id` is the event a change or a removal was for, so Try again aims at it (an Undo's target is the add, never `target`). */
   | { kind: 'result'; answer: Answer; did: Did; id?: string };
 
-/** How often an open PIN session is kept alive while someone is using the page. */
-const TOUCH_EVERY_MS = 20_000;
 
 export function WallAddEvent({ onDone }: WallAddEventProps) {
   useWallHold(true, 'adding an event');
   const today = wallToday(Date.now());
   const [people, setPeople] = useState<WallPerson[] | null>(null);
   const [person, setPerson] = useState<WallPerson | null>(null);
-  const [pin, setPin] = useState('');
   const [pinWords, setPinWords] = useState('');
-  const [waitUntil, setWaitUntil] = useState(0);
   const [session, setSession] = useState<Session | null>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [key, setKey] = useState(() => newSheetKey());
@@ -74,11 +69,8 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
   const [phase, setPhase] = useState<Phase>({ kind: 'step', step: 'who' });
   const [note, setNote] = useState('');
   const [clock, setClock] = useState(() => Date.now());
-  const touched = useRef(0);
   const open = useRef<Session | null>(null);
   open.current = session;
-  const personIdRef = useRef<string | null>(null);
-  personIdRef.current = person?.id ?? null;
   const pinSeq = useRef(0);
   const pendingRetry = useRef<{ did: Did; id?: string } | null>(null);
 
@@ -87,65 +79,38 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
     wallCalls.people().then((answer) => { if (live) setPeople(answer.people); }, () => { if (live) setNote('The wall could not read the family. Try again in a minute.'); });
     return () => { live = false; };
   }, []);
-  // The PIN's session goes with the page. Closing it is a courtesy: it ends by itself a minute after its last use.
-  useEffect(() => () => { const s = open.current; if (s) wallCalls.close(s.token).catch(() => undefined); }, []);
   // Undo stands for ten seconds from when a saved add is shown (the mockup's bar).
   const savedId = phase.kind === 'result' && phase.did === 'add' && phase.answer.state === 'saved' ? phase.answer.id : null;
   const [undoEnds, setUndoEnds] = useState(0);
   useEffect(() => { if (savedId) setUndoEnds(Date.now() + UNDO_SECONDS * 1000); }, [savedId]);
-  // One clock for the PIN's wait and the Undo countdown, ticking only while either still runs.
+  // One clock for the Undo countdown, ticking only while it still runs.
   useEffect(() => {
-    const until = Math.max(waitUntil, undoEnds);
+    const until = undoEnds;
     if (until <= Date.now()) return;
     const timer = window.setInterval(() => {
       setClock(Date.now());
       if (Date.now() >= until) window.clearInterval(timer);
     }, 250);
     return () => window.clearInterval(timer);
-  }, [waitUntil, undoEnds]);
+  }, [undoEnds]);
 
-  /** Keeps the PIN's session open while someone works the page. */
-  const used = () => {
-    const s = open.current;
-    if (!s || Date.now() - touched.current < TOUCH_EVERY_MS) return;
-    touched.current = Date.now();
-    // A session that has already ended is found at Save, which asks for the PIN again.
-    wallCalls.touch(s.token).catch(() => undefined);
-  };
-  const edit = (next: Draft) => { used(); setDraft(next); };
+  const edit = (next: Draft) => setDraft(next);
 
-  const pinOf = async (value: string) => {
-    if (!person) return;
-    const requestedFor = person.id;
-    const seq = ++pinSeq.current;
-    const stale = () => seq !== pinSeq.current || personIdRef.current !== requestedFor;
-    setPinWords('Checking…');
-    try {
-      const answer = await wallCalls.openPin(requestedFor, value);
-      if (stale()) return;
-      setPin('');
-      if (answer.state !== 'open') {
-        setWaitUntil(Date.now() + answer.wait_seconds * 1000);
-        setPinWords(answer.state === 'wait' ? `Take a breath. Try again in ${answer.wait_seconds} seconds.` : 'That PIN did not match. Try again.');
-        return;
-      }
-      touched.current = Date.now();
-      const nextSession = { token: answer.wall_session, parent: answer.parent };
-      open.current = nextSession;
-      setSession(nextSession);
-      setPinWords('');
-      const pending = pendingRetry.current;
-      if (pending) {
-        pendingRetry.current = null;
-        void send(pending.did, pending.id, nextSession);
-        return;
-      }
-      setPhase(target ? { kind: 'choose' } : { kind: 'step', step: 'what' });
-    } catch {
-      if (stale()) return;
-      setPin('');
-      setPinWords('The wall could not reach the Déise. Try again.');
+  /** THE DÉISE (2026-12-25): no PIN; tapping a face says who is adding, and the page goes straight on. */
+  const choosePerson = (one: WallPerson) => {
+    pinSeq.current += 1;
+    setPerson(one);
+    setPinWords('');
+    const nextSession = { token: one.id, parent: one.parent };
+    open.current = nextSession;
+    setSession(nextSession);
+    const pending = pendingRetry.current;
+    if (pending) {
+      pendingRetry.current = null;
+      void send(pending.did, pending.id, nextSession);
+      return;
     }
+    setPhase(target ? { kind: 'choose' } : { kind: 'step', step: 'what' });
   };
 
   const send = async (did: Did, id = target?.id, sessionOverride?: Session) => {
@@ -200,7 +165,6 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
   const stop = step ? blocked(step, draft, today) : null;
   const next = () => {
     if (!step || stop) return;
-    used();
     if (step === 'time') { void send(target ? 'change' : 'add'); return; }
     setPhase({ kind: 'step', step: STEPS[STEPS.indexOf(step) + 1]! });
   };
@@ -225,7 +189,7 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
         </div>
         <div className="wall-add-by">
           <small>Added by</small>
-          <span>{target?.added_by?.name ?? adder ?? 'PIN first'}</span>
+          <span>{target?.added_by?.name ?? adder ?? 'tap your name'}</span>
         </div>
         <div className="wall-add-actions">
           {step && step !== 'who' ? <button type="button" className="wall-add-btn" onClick={back}>Back</button> : null}
@@ -252,7 +216,7 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
                     <div className="wall-add-faces">
                       {(people ?? []).map((one) => (
                         <button type="button" key={one.id} className={`wall-add-face${person?.id === one.id ? ' is-on' : ''}`} aria-pressed={person?.id === one.id}
-                          onClick={() => { pinSeq.current += 1; setPerson(one); setPin(''); setPinWords(''); }}>
+                          onClick={() => choosePerson(one)}>
                           <WhoMark person={one} />
                           <span>{one.name}{person?.id === one.id ? ' · picked' : ''}</span>
                         </button>
@@ -260,13 +224,8 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
                     </div>
                     {people === null ? <p className="wall-add-note">{note || 'Reading the family…'}</p> : null}
                     {!target ? <button type="button" className="wall-add-btn is-wide" onClick={showList}>Change or remove one added here</button> : null}
-                    <p className="wall-add-note">Your PIN puts your name on the event, so everyone knows who added it.</p>
+                    <p className="wall-add-note">{pinWords || 'Tapping your name puts it on the event, so everyone knows who added it.'}</p>
                   </div>
-                  {person ? (
-                    <NumberPad value={pin} onChange={(value) => { setPin(value); setPinWords(''); }} onComplete={(value) => void pinOf(value)}
-                      heading={`${person.name}, your PIN`} disabled={clock < waitUntil}
-                      note={pinWords || 'After 3 wrong PINs the pad rests for 10 seconds.'} />
-                  ) : <p className="wall-add-pick">Tap your name for your PIN.</p>}
                 </div>
               )
                 : step === 'what' ? (

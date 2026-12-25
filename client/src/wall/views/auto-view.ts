@@ -17,9 +17,14 @@
  *   the scoreboard and the takeover never disagree, however FAMILY was opened
  *   (ISC-192).
  */
-import type { ZoneModeView } from '../../api.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
-import { zoneSkew, zoneWallScreen } from '../../zone-mode.ts';
+/**
+ * THE DÉISE (2026-12-25): Zone Mode is gone with the chores. Its reader stays as a seam that never takes the
+ * wall: the read answers nothing (WallViewHost's loadZone), and nothing it reads is a takeover.
+ */
+export type ZoneModeView = { readonly zone_mode_removed: true };
+const zoneWallScreen = (_view: ZoneModeView | null, _at: number): { kind: 'normal' } => ({ kind: 'normal' });
+const zoneSkew = (_view: ZoneModeView, _now: number, skew: number): number => skew;
 import type { WallView } from '../contract.ts';
 
 /** THE DÉISE: a door untouched this long goes home: five minutes (upstream: 90 s), so a
@@ -36,7 +41,7 @@ export type WallAutoViewDeps = {
   now: () => number;
   schedule: (run: () => void, ms: number) => number;
   cancel: (timer: number) => void;
-  loadZone: () => Promise<ZoneModeView>;
+  loadZone: () => Promise<ZoneModeView | null>;
   go: (view: WallView) => void;
   /**
    * How much longer, in ms, the view on screen must stay before the idle

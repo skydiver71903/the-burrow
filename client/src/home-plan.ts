@@ -347,18 +347,6 @@ function keeperLines(
       cta: 'Open Gringotts',
     });
   }
-  const asksWaiting = widgets.tasks?.koin_asks_waiting ?? 0;
-  if (asksWaiting > 0) {
-    out.push({
-      key: 'keeper-wall',
-      icon: 'door',
-      title: 'The kitchen wall',
-      meta: `${asksWaiting} ${asksWaiting === 1 ? 'ask' : 'asks'} waiting in the shop`,
-      href: '/wall-settings/asks',
-      slot: 'any',
-      cta: 'Answer asks',
-    });
-  }
   return out;
 }
 

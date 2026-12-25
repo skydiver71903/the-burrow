@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { CalendarDayView, CalendarEvent, CalendarFeed, TasksBoard } from '../client/src/api.ts';
+import type { CalendarDayView, CalendarEvent, CalendarFeed } from '../client/src/api.ts';
 import type { WallPanel } from '../client/src/wall/contract.ts';
 import { TodayCard } from '../client/src/wall/home/TodayCard.tsx';
 import { todayCard, TODAY_BUDGET } from '../client/src/wall/home/today.ts';
@@ -26,6 +26,9 @@ import { DINNER_HUB, DISH_LETTERS, dayName, dayTile, typedDish, type DinnerPage 
 import { WALL_SETTINGS_PATH, WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
 import { DISH_MAX } from '../server/modules/grocery/dinner.ts';
 import { KIT } from '../client/src/wall/kit/kit.ts';
+// THE DÉISE (2026-12-25): the chores are gone; their old shape, for the fixtures below.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TasksBoard = any;
 
 /** The kit's dinner mark as KitPicture draws it, and a kit that holds no dinner mark. */
 const MARK = (src: string, size: number) =>
@@ -190,7 +193,7 @@ describe('ISC-93 no carry over: a day with no dinner says nothing; yesterday\'s 
                 const built = html(createElement(HomeBoard, {
                   panel, now: AT, lost: null, music: { busy: false, problem: '', onMedia: () => {} }, onDoor: () => {}, onRing: () => {}, pat: null,
                 }));
-                const earning = Boolean(tasks?.lists.some((list) => list.koin));
+                const earning = Boolean(tasks?.lists.some((list: { koin?: unknown }) => list.koin));
                 const label = `${count} events${withAllDay ? ' and an all-day one' : ''}, ${JSON.stringify(grocery)}${map ? ', with the weather' : ''}${countdowns ? ', with a countdown' : ''}${owlery?.note ? ', with a note' : owlery ? ', with no note' : ''}${wall ? ', with the wall adding' : ''}${tasks ? (earning ? ', with the girls earning Koin' : ', with nobody earning Koin') : ''}`;
                 expect(built.match(/data-place="koin"/g)?.length ?? 0, label).toBe(earning ? tasks!.lists.length : 0);
                 expect(built.includes('data-place="weather"'), label).toBe(map !== undefined);

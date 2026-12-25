@@ -117,8 +117,9 @@ export function failureOf(error: unknown): Answer | { pin: string } | { words: s
   const answer = readAnswer(failed?.body);
   if (answer) return answer;
   if (failed?.status === 403) {
-    const message = typeof failed.message === 'string' && failed.message ? failed.message : 'Enter your PIN again.';
-    return { pin: /PIN/.test(message) ? 'Your PIN timed out. Enter it again.' : `${message[0]!.toUpperCase()}${message.slice(1)}.` };
+    // THE DÉISE (2026-12-25): no PINs; a 403 is "tap who is adding" (or a change only its adder or a parent may make).
+    const message = typeof failed.message === 'string' && failed.message ? failed.message : 'Tap who is adding.';
+    return { pin: `${message[0]!.toUpperCase()}${message.slice(1)}.` };
   }
   if (typeof failed?.status !== 'number' || failed.status >= 500) return { lost: true };
   return { words: 'The wall could not reach the Déise. Nothing changed.' };

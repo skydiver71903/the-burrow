@@ -11,7 +11,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { CalendarDayView, CalendarEvent, CalendarFeed, PensieveSlide, TasksBoard, WallPerson } from '../client/src/api.ts';
+import type { CalendarDayView, CalendarEvent, CalendarFeed, PensieveSlide, WallPerson } from '../client/src/api.ts';
 import type { WallPanel } from '../client/src/wall/contract.ts';
 import { todaysPanel } from '../client/src/wall/home/reader.ts';
 import { wallMayReload } from '../client/src/wall/reload-rule.ts';
@@ -37,6 +37,9 @@ import { REST_DEFAULT as SERVER_REST, restHours as serverRest } from '../server/
 import { wallPeople } from '../server/modules/pensieve/view.ts';
 import * as night from '../client/src/screens/wall-settings/NightHoursSection.tsx';
 import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
+// THE DÉISE (2026-12-25): the chores are gone; their old shape, for the fixtures below.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TasksBoard = any;
 
 const ROOT = join(import.meta.dir, '..');
 const source = (path: string) => readFileSync(join(ROOT, path), 'utf8');

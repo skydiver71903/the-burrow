@@ -532,13 +532,14 @@ describe('withheld', () => {
 describe('query key', () => {
   test('the same path under two queries is two pages, and neither seeds the other', () => {
     openAs(STAMP.parent);
-    land('/api/m/tasks/keeper?user=girl-a', { rows: ['a'] });
-    expect(copyOf('/api/m/tasks/keeper?user=girl-b')).toBeUndefined();
-    expect(kept(() => api.tasksKeeper('girl-a'))).toEqual({ rows: ['a'] } as never);
-    land('/api/m/tasks/keeper?user=girl-b', { rows: ['b'] });
-    expect(kept(() => api.tasksKeeper('girl-b'))).toEqual({ rows: ['b'] } as never);
-    expect(kept(() => api.tasksKeeper('girl-a'))).toEqual({ rows: ['a'] } as never);
-    expect(copyOf('/api/m/tasks/keeper')).toBeUndefined();
+    // THE DÉISE: the Tasks keeper read is gone; the prayer settings read takes the same ?user= query.
+    land('/api/m/prayer/session/settings?user=girl-a', { rows: ['a'] });
+    expect(copyOf('/api/m/prayer/session/settings?user=girl-b')).toBeUndefined();
+    expect(kept(() => api.prayerSessionSettings('girl-a'))).toEqual({ rows: ['a'] } as never);
+    land('/api/m/prayer/session/settings?user=girl-b', { rows: ['b'] });
+    expect(kept(() => api.prayerSessionSettings('girl-b'))).toEqual({ rows: ['b'] } as never);
+    expect(kept(() => api.prayerSessionSettings('girl-a'))).toEqual({ rows: ['a'] } as never);
+    expect(copyOf('/api/m/prayer/session/settings')).toBeUndefined();
   });
 });
 

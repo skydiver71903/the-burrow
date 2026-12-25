@@ -23,7 +23,7 @@ import { audit } from '../../../audit.ts';
 import type { DB } from '../../../db.ts';
 import { HttpError, badRequest, json, matchPath, notFound } from '../../../lib/http.ts';
 import type { Ctx, PanelApiCtx, Route, ViewCtx } from '../../../module.ts';
-import { wallActor } from '../../tasks/pin.ts';
+import { getUser } from '../../../actor.ts';
 import { syncWindow } from '../sync.ts';
 import { dayOf, tz } from '../time.ts';
 import type { CalendarVoiceAdd, CalendarWallAdds, CalendarWallState, WallMonthEvent } from '../types.ts';
@@ -121,7 +121,16 @@ export const ROUTES: Route[] = [
   },
 ];
 
-const hasTasks = (db: DB) => db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tasks_wall_sessions'").get() !== null;
+/**
+ * THE DÉISE (Erik, 2026-12-25: the PINs are gone): who is adding at the wall is the face they tapped, sent as
+ * `x-burrow-wall-person`. Only inside BURROW_WALL_NETS (the fence above every write here); never a guest.
+ */
+function wallPerson(db: DB, req: Request): { actor: { kind: 'user'; user: NonNullable<ReturnType<typeof getUser>>; scopes: [] }; parent: boolean } {
+  const id = req.headers.get('x-burrow-wall-person');
+  const user = id && id.length <= 80 ? getUser(db, id) : null;
+  if (!user || user.disabled_at || user.role === 'guest') throw new HttpError(403, 'tap who is adding');
+  return { actor: { kind: 'user', user, scopes: [] }, parent: user.role === 'admin' };
+}
 
 /** The wall's two reads for the Add page, fenced like its writes: who may add, and what the wall added. */
 export const WALL_READ_ROUTES: readonly { method: string; path: string }[] = [
@@ -170,9 +179,7 @@ export async function writePanelApi(ctx: PanelApiCtx): Promise<Response | null> 
     const answer = await undoVoiceAdd(ctx.db, payloadId, Date.now());
     return json(answer.body, { status: answer.status });
   }
-  if (!hasTasks(ctx.db)) throw new HttpError(409, 'adding needs the family PINs', 'conflict');
-  const wall = wallActor(ctx.db, ctx.req);
-  if (wall.actor.kind !== 'user') throw notFound('no such panel route');
+  const wall = wallPerson(ctx.db, ctx.req);
   const editor = { actor: wall.actor, userId: wall.actor.user.id, parent: wall.parent };
   const params = matchPath(write!.path, ctx.subPath)!;
   if (ctx.method === 'POST') {

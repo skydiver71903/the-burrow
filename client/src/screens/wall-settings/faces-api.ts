@@ -17,7 +17,7 @@ export type FacesPage = {
     photo: string | null;
     face: string | null;
     /** THE DÉISE: their family-card photo's media id, or null. */
-    portrait: string | null;
+    portrait?: string | null;
   }[];
   library: { id: string; name: string; face: string }[];
 };

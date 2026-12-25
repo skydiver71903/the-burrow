@@ -10,8 +10,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createAnswerOrder } from '../client/src/answer-order.ts';
-import type { GroceryPanelState, MapDevice, MapPanelBlock, TasksBoard, TasksToday } from '../client/src/api.ts';
-import { createWallTaskState } from '../client/src/screens/TasksWall.tsx';
+import type { GroceryPanelState, MapDevice, MapPanelBlock } from '../client/src/api.ts';
 import { startPanelMapPolling } from '../client/src/screens/PanelMap.tsx';
 import type { WallPanel } from '../client/src/wall/contract.ts';
 import { createPanelReader } from '../client/src/wall/home/reader.ts';
@@ -348,111 +347,6 @@ test('the wall page hands THE HOUSE when its panel read was asked', () => {
   expect(host).toContain('<WallHouse panel={panel} panelAsked={panelAsked}');
 });
 
-/** A Family board snapshot: Maya's one task, done or not. */
-function familyBoard(done: boolean): TasksBoard {
-  return { lists: [{ id: 'u-maya', name: 'Maya', glyph: 'C', done: done ? 1 : 0, total: 1 }] } as unknown as TasksBoard;
-}
-const mayaDone = (board: TasksBoard | undefined) => (board as unknown as { lists: { done: number }[] } | undefined)?.lists[0]?.done;
-
-/** The Family board's controller as TasksWall wires it, every read held until the test answers it. */
-function familyRig(panelAsked: number) {
-  const reads: { resolve: (board: TasksBoard) => void; reject: (error: Error) => void }[] = [];
-  const shown: TasksBoard[] = [];
-  const problems: string[] = [];
-  const tasks = createWallTaskState<TasksBoard>({
-    read: () => new Promise<TasksBoard>((resolve, reject) => { reads.push({ resolve, reject }); }),
-    show: (board) => { shown.push(board); },
-    problem: (message) => { problems.push(message); },
-    live: () => true,
-  }, panelAsked);
-  return { tasks, reads, shown, problems, screen: () => shown.at(-1) };
-}
-
-describe('the Family board (TasksWall.tsx)', () => {
-  test('a delayed poll that saw the task unchecked never undoes the tick the post-save panel refresh showed', async () => {
-    const family = familyRig(pageMoment());
-    const poll = family.tasks.read(); // the board's poll captures the unchecked task, and is slow
-    family.tasks.mark(); // Maya ticks it off and the house saves it
-    family.tasks.fromPanel(familyBoard(true), pageMoment()); // the post-save panel refresh reaches the board
-    expect(mayaDone(family.screen())).toBe(1);
-    family.reads[0]!.resolve(familyBoard(false)); // the delayed poll arrives
-    await poll;
-    expect(mayaDone(family.screen())).toBe(1);
-  });
-
-  test('a panel snapshot asked after the poll wins whichever lands first; one asked before it never replaces it', async () => {
-    const family = familyRig(pageMoment());
-    const poll = family.tasks.read();
-    const laterPanel = pageMoment();
-    family.tasks.fromPanel(familyBoard(true), laterPanel);
-    family.reads[0]!.resolve(familyBoard(false));
-    await poll;
-    expect(mayaDone(family.screen())).toBe(1);
-
-    const earlierPanel = pageMoment();
-    const next = family.tasks.read();
-    family.reads[1]!.resolve(familyBoard(false));
-    await next;
-    expect(mayaDone(family.screen())).toBe(0);
-    family.tasks.fromPanel(familyBoard(true), earlierPanel); // asked before the poll that is showing
-    expect(mayaDone(family.screen())).toBe(0);
-  });
-
-  test('a saved tick keeps every read already out off the board, even with no panel refresh behind it', async () => {
-    const family = familyRig(pageMoment());
-    const poll = family.tasks.read();
-    family.tasks.mark();
-    const count = family.shown.length;
-    family.reads[0]!.resolve(familyBoard(false));
-    await poll;
-    expect(family.shown).toHaveLength(count);
-    const after = family.tasks.read(); // the next read, asked after the save, is shown
-    family.reads[1]!.resolve(familyBoard(true));
-    await after;
-    expect(mayaDone(family.screen())).toBe(1);
-  });
-
-  test('two of the board\'s own reads (the poll and the read when a list closes) land in either order and the newer stays', async () => {
-    const family = familyRig(pageMoment());
-    const poll = family.tasks.read();
-    const closing = family.tasks.read(true);
-    family.reads[1]!.resolve(familyBoard(true));
-    await closing;
-    family.reads[0]!.resolve(familyBoard(false));
-    await poll;
-    expect(mayaDone(family.screen())).toBe(1);
-  });
-
-  test('an older read failing after a newer answer writes no problem; the newest failing does, and a quiet one never does', async () => {
-    const family = familyRig(pageMoment());
-    const poll = family.tasks.read();
-    family.tasks.fromPanel(familyBoard(true), pageMoment());
-    family.reads[0]!.reject(new Error('offline'));
-    await poll;
-    expect(family.problems).toEqual([]);
-    const quiet = family.tasks.read(true);
-    family.reads[1]!.reject(new Error('offline'));
-    await quiet;
-    expect(family.problems).toEqual([]);
-    const last = family.tasks.read();
-    family.reads[2]!.reject(new Error('offline'));
-    await last;
-    expect(family.problems).toEqual(['offline']);
-  });
-
-  test('the wall hands the board the moment its panel read was asked', () => {
-    const familyView = readFileSync(join(import.meta.dir, '../client/src/wall/views/WallFamily.tsx'), 'utf8');
-    const host = readFileSync(join(import.meta.dir, '../client/src/wall/views/WallViewHost.tsx'), 'utf8');
-    const wall = readFileSync(join(import.meta.dir, '../client/src/screens/TasksWall.tsx'), 'utf8');
-    expect(host).toContain('<WallFamily panel={panel} panelAsked={panelAsked}');
-    expect(familyView).toContain('initialAsked={panelAsked}');
-    expect(wall).toContain('tasks.fromPanel(initial,initialAsked)');
-    expect(wall).toContain('onMarked={()=>{tasks.mark();');
-    // The board's reads all go through the ordered read; nothing else sets the board from a request.
-    expect(wall).not.toMatch(/panelTasksToday\(\)\.then/);
-  });
-});
-
 describe('THE HOUSE and the panel reader number from one page-wide count (review read 3, WallHouse.tsx:56)', () => {
   /** The real panel reader, every load held, recording what it applies and when that read was asked. */
   function panelRig() {
@@ -530,63 +424,6 @@ describe('THE HOUSE and the panel reader number from one page-wide count (review
   });
 });
 
-/** A girl's open list: one task, done or not. */
-function openList(done: boolean): TasksToday {
-  return { day: '2026-11-21', items: [{ id: 't1', done }] } as unknown as TasksToday;
-}
-const firstDone = (list: TasksToday | undefined) => (list as unknown as { items: { done: boolean }[] } | undefined)?.items[0]?.done;
-
-/** OpenWallList's list state as TasksWall wires it: the same controller, every read held. */
-function openListRig() {
-  const reads: { resolve: (list: TasksToday) => void; reject: (error: Error) => void }[] = [];
-  const shown: TasksToday[] = [];
-  const list = createWallTaskState<TasksToday>({
-    read: () => new Promise<TasksToday>((resolve, reject) => { reads.push({ resolve, reject }); }),
-    show: (value) => { shown.push(value); },
-    problem: () => {},
-    live: () => true,
-  }, 0);
-  return { list, reads, shown, screen: () => shown.at(-1) };
-}
-
-describe('a girl\'s open list (OpenWallList, TasksWall.tsx)', () => {
-  test('two list reads with no tick between them land in either order, and the older never replaces the newer', async () => {
-    const open = openListRig();
-    const poll = open.list.read(); // the 30-second poll
-    const again = open.list.read(); // the read after a failed save, or the next poll while the first is slow
-    open.reads[1]!.resolve(openList(true));
-    await again;
-    open.reads[0]!.resolve(openList(false));
-    await poll;
-    expect(firstDone(open.screen())).toBe(true);
-  });
-
-  test('a read out when a tick goes out never lands over the box while it saves, nor over the saved list', async () => {
-    const open = openListRig();
-    const before = open.list.read();
-    open.list.mark(); // the tick's write goes out
-    open.reads[0]!.resolve(openList(false));
-    await before;
-    expect(open.shown).toHaveLength(0);
-    const during = open.list.read();
-    open.list.mark(); // the save lands: the list as saved goes on screen
-    open.shown.push(openList(true));
-    open.reads[1]!.resolve(openList(false));
-    await during;
-    expect(firstDone(open.screen())).toBe(true);
-  });
-
-  test('the open list reads and writes only through its ordered state', () => {
-    const wall = readFileSync(join(import.meta.dir, '../client/src/screens/TasksWall.tsx'), 'utf8');
-    const openWallList = /export function OpenWallList[\s\S]*?\n}\n/.exec(wall)?.[0] ?? '';
-    expect(openWallList.length).toBeGreaterThan(500);
-    expect(openWallList).not.toContain('revision');
-    expect(openWallList).toContain("createWallTaskState<TasksToday>({read:()=>requestNow.current<TasksToday>('/list')");
-    expect(openWallList).toContain('write:()=>{list.mark();');
-    expect(openWallList).toContain('landed:saved=>{if(active.current){list.mark();setToday(saved);');
-    expect(openWallList.match(/setToday\(/g)).toHaveLength(1);
-  });
-});
 
 describe('THE DAY\'s grocery list (WallDay.tsx, ISC-180)', () => {
   const empty = { needs: 0, items: [] } as unknown as GroceryPanelState;

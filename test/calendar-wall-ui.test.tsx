@@ -69,10 +69,11 @@ describe('the four steps, told in words (ISC-61, ISC-119)', () => {
 });
 
 describe('the page reads a save\'s state, never its status (ISC-62, ISC-68, ISC-141)', () => {
-  test('a refusal carrying an answer is that answer; a 403 is the PIN; anything else is words', () => {
+  test('a refusal carrying an answer is that answer; a 403 asks who is adding; anything else is words', () => {
     const refused = { status: 409, message: 'x', body: { state: 'not_saved', id: 'family:b0', words: 'Not saved. A parent has not turned on adding events at the wall.' } };
     expect(failureOf(refused)).toEqual(refused.body);
-    expect(failureOf({ status: 403, message: 'open your list with your PIN' })).toEqual({ pin: 'Your PIN timed out. Enter it again.' });
+    // THE DÉISE (2026-12-25): no PINs; the server's 403 asks who is adding.
+    expect(failureOf({ status: 403, message: 'tap who is adding' })).toEqual({ pin: 'Tap who is adding.' });
     expect(failureOf({ status: 403, message: 'only the person who added it, or a parent, can change or remove it' }))
       .toEqual({ pin: 'Only the person who added it, or a parent, can change or remove it.' });
     // A lost answer (no answer at all) is not a no: digest #22, ISA line 3931.
@@ -138,11 +139,11 @@ describe('the screens', () => {
     blocks: { calendar: { date: TODAY, events: [], feeds: [], stale: false, synced_at: null, pill: null, ...(adds ? { adds: { allowed: true, left_this_hour: 10, not_sure: 0, why_not: null } } : {}) } },
   }) as unknown as WallPanel;
 
-  test('the Add page opens on Who: a PIN first, the four steps in words, and no picture but the kit\'s family mark', () => {
+  test('the Add page opens on Who: a name first, the four steps in words, and no picture but the kit\'s family mark', () => {
     expect(READY).toBe(true);
     const html = renderToStaticMarkup(createElement(WallAddEvent, { panel: panel(true), onDone: () => {} }));
     expect(html).toContain('Who is adding it?');
-    expect(html).toContain('PIN first');
+    expect(html).toContain('tap your name');
     expect(html).toContain('<b>Who</b> now');
     expect(html).toContain('<b>Time</b> next');
     expect(html).toContain('Change or remove one added here');
@@ -252,9 +253,6 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     const before = { ...wallCalls };
     Object.assign(wallCalls, {
       people: async () => ({ people: [{ id: 'u-alma', name: 'Alma', initial: 'A', parent: true }] }),
-      openPin: async () => ({ state: 'open', wall_session: 'wall-session-for-the-test', parent: true, user_id: 'u-alma' }),
-      touch: async () => ({ expires_in: 60 }),
-      close: async () => ({ ok: true }),
       ...stubs,
     });
     const root = createRoot(dom.container as unknown as HTMLElement);
@@ -273,10 +271,9 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     };
     const key = async (mark: string) => tapNode(dom.container.querySelector(`button[data-key="${mark}"]`)!);
     const text = () => dom.container.textContent;
-    /** Who (a PIN), What ("Pie"), Day (Tomorrow), Time (as it comes), then Save. */
+    /** Who (a tapped name), What ("Pie"), Day (Tomorrow), Time (as it comes), then Save. */
     const addPie = async () => {
       await tapNode(dom.container.querySelector('button.wall-add-face')!);
-      for (const digit of ['1', '2', '3', '4']) await key(digit);
       for (const mark of ['p', 'i', 'e']) await key(mark);
       await tap('Next');
       await tap('Tomorrow');
@@ -360,7 +357,7 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       await page.tap('Earlier ones');
       expect(rows()[0]).toBe('Picnic number 5');
       await page.tap('Later ones');
-      // The ninth can be picked: it opens Who for its adder's PIN.
+      // The ninth can be picked: it opens Who for its adder's name.
       await page.tap('Picnic number 9');
       expect(page.text()).toContain('Who added it, or a parent?');
       expect(page.text()).toContain('Picnic number 9');
@@ -378,9 +375,7 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     }
   });
 
-  test('switching person or starting a newer PIN request ignores the stale openPin response', async () => {
-    let resolveFirst!: (val: { state: 'open'; wall_session: string; parent: boolean; user_id: string }) => void;
-    let calls = 0;
+  test('the name tapped is who adds: tapping another face before saving sends theirs', async () => {
     const addedWith: string[] = [];
     const page = await mountAdd({
       people: async () => ({
@@ -389,79 +384,56 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
           { id: 'u-beatrix', name: 'Beatrix', initial: 'B', parent: false },
         ],
       }),
-      openPin: async (userId) => {
-        calls += 1;
-        if (calls === 1) {
-          return new Promise((r) => { resolveFirst = r; });
-        }
-        return { state: 'open', wall_session: `session-${userId}`, parent: false, user_id: userId };
-      },
-      add: async (session) => { addedWith.push(session); return saved as never; },
+      add: async (person) => { addedWith.push(person); return saved as never; },
     });
     try {
-      // Tap Alma and enter PIN (in flight), then switch to Beatrix before Alma's PIN resolves.
       await page.tapNode(page.faces()[0]!);
-      for (const d of ['1', '2', '3', '4']) await page.key(d);
+      await page.tap('Back');
       await page.tapNode(page.faces()[1]!);
-      // Resolve stale Alma PIN now -> must be ignored (stay on Who for Beatrix).
-      const { act } = await import('react');
-      await act(async () => {
-        resolveFirst({ state: 'open', wall_session: 'stale-alma', parent: true, user_id: 'u-alma' });
-        await new Promise((r) => setTimeout(r, 0));
-      });
-      expect(page.text()).toContain('Beatrix, your PIN');
-      expect(page.text()).not.toContain('Keyboard for');
-      // Enter Beatrix PIN -> uses Beatrix session.
-      for (const d of ['5', '6', '7', '8']) await page.key(d);
       for (const m of ['p', 'i', 'e']) await page.key(m);
       await page.tap('Next');
       await page.tap('Tomorrow');
       await page.tap('Next');
       await page.tap('Save');
-      expect(addedWith).toEqual(['session-u-beatrix']);
+      expect(addedWith).toEqual(['u-beatrix']);
     } finally {
       await page.done();
     }
   });
 
-  test('when Undo, remove, or change asks for a fresh PIN on expired session, entering the PIN resumes the pending operation', async () => {
-    // 1. Undo asks for a fresh PIN -> entering PIN resumes removing the just-created event.
+  test('when Undo, remove, or change is refused until someone taps who is adding, tapping a name resumes the pending operation', async () => {
+    // 1. Undo refused -> tapping a name resumes removing the just-created event.
     let undoTries = 0;
     const removed: [string, string][] = [];
-    let pinSeq = 0;
     const undoPage = await mountAdd({
-      openPin: async () => ({ state: 'open', wall_session: `sess-${++pinSeq}`, parent: true, user_id: 'u-alma' }),
       add: async () => saved as never,
       remove: async (session, id) => {
         removed.push([session, id]);
         undoTries += 1;
-        if (undoTries === 1) throw { status: 403, message: 'open your list with your PIN' };
+        if (undoTries === 1) throw { status: 403, message: 'tap who is adding' };
         return { state: 'removed', id, words: 'Removed.' };
       },
     });
     try {
       await undoPage.addPie();
       await undoPage.tap('Undo');
-      expect(undoPage.text()).toContain('Your PIN timed out. Enter it again.');
+      expect(undoPage.text()).toContain('Tap who is adding.');
       await undoPage.tapNode(undoPage.faces()[0]!);
-      for (const d of ['1', '2', '3', '4']) await undoPage.key(d);
-      expect(removed).toEqual([['sess-1', saved.id], ['sess-2', saved.id]]);
+      expect(removed).toEqual([['u-alma', saved.id], ['u-alma', saved.id]]);
       expect(undoPage.text()).toContain('Removed');
     } finally {
       await undoPage.done();
     }
 
-    // 2. Change on an existing event asks for a fresh PIN -> entering PIN resumes the PATCH with the edited draft.
+    // 2. Change refused -> tapping a name resumes the PATCH with the edited draft.
     let changeTries = 0;
-    let pinSeq2 = 0;
     const changedBodies: [string, string, unknown][] = [];
     const changePage = await mountAdd({
       added: async () => ({ events: [event] }),
-      openPin: async () => ({ state: 'open', wall_session: `c-${++pinSeq2}`, parent: true, user_id: 'u-alma' }),
       change: async (session, id, body) => {
         changedBodies.push([session, id, body]);
         changeTries += 1;
-        if (changeTries === 1) throw { status: 403, message: 'open your list with your PIN' };
+        if (changeTries === 1) throw { status: 403, message: 'tap who is adding' };
         return { state: 'changed', id, words: 'Changed.', event: { ...event, title: String((body as { title: string }).title) } };
       },
     });
@@ -469,16 +441,14 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       await changePage.tap('Change or remove one added here');
       await changePage.tap('Pancake picnic');
       await changePage.tapNode(changePage.faces()[0]!);
-      for (const d of ['1', '2', '3', '4']) await changePage.key(d);
       await changePage.tap('Change it');
       await changePage.key('s'); // "Pancake picnics"
       await changePage.tap('Next');
       await changePage.tap('Next');
       await changePage.tap('Save');
-      expect(changePage.text()).toContain('Your PIN timed out. Enter it again.');
+      expect(changePage.text()).toContain('Tap who is adding.');
       await changePage.tapNode(changePage.faces()[0]!);
-      for (const d of ['1', '2', '3', '4']) await changePage.key(d);
-      expect(changedBodies.map(([s, id]) => [s, id])).toEqual([['c-1', event.id], ['c-2', event.id]]);
+      expect(changedBodies.map(([s, id]) => [s, id])).toEqual([['u-alma', event.id], ['u-alma', event.id]]);
       expect(changePage.text()).toContain('Changed');
       expect(changePage.text()).toContain('Pancake picnics');
     } finally {

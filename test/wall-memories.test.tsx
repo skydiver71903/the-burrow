@@ -12,7 +12,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { PensievePanelBlock, PensieveSlide, PensieveWallDay, PensieveWallYearDay, ZoneModeView } from '../client/src/api.ts';
+import type { PensievePanelBlock, PensieveSlide, PensieveWallDay, PensieveWallYearDay } from '../client/src/api.ts';
 import { PensieveWallPane, PensieveWallSection } from '../client/src/screens/PensieveWall.tsx';
 import type { WallView } from '../client/src/wall/contract.ts';
 import { PhotoCard } from '../client/src/wall/home/PhotoCard.tsx';
@@ -27,6 +27,9 @@ import type { TimersNow } from '../client/src/wall/timers/Timers.tsx';
 import { createWallAutoView, WALL_IDLE_MS, WALL_ZONE_POLL_MS } from '../client/src/wall/views/auto-view.ts';
 import { WallViewHost } from '../client/src/wall/views/WallViewHost.tsx';
 import { installTinyDom } from './fixtures/tiny-dom.ts';
+// THE DÉISE (2026-12-25): the chores are gone; their old shape, for the fixtures below.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ZoneModeView = any;
 
 const ROOT = resolve(import.meta.dir, '..');
 const source = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -476,14 +479,7 @@ describe('F3 · the wall\'s rules (ISC-14, ISC-15, ISC-16, ISC-19, ISC-33, ISC-3
     expect(h.went).toEqual(['home', 'home']);
     h.auto.stop();
 
-    let zone = IDLE;
-    const z = harness(() => zone);
-    await flush();
-    z.at('memories');
-    zone = runningAt(z.now());
-    await z.advance(2 * WALL_ZONE_POLL_MS);
-    expect(z.shown()).toBe('family');
-    z.auto.stop();
+    // THE DÉISE: Zone Mode is gone with the chores, so nothing else takes the wall from the viewer.
     // And the shell closes the viewer on every change of view, the idle return and Zone Mode included.
     const shell = source('client/src/wall/WallPage.tsx');
     expect(shell).toMatch(/const setView = useCallback\(\(next: WallView[^)]*\) => \{[\s\S]*?setMemories\(null\);[\s\S]*?setViewState\(next\);/);

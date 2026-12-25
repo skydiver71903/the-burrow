@@ -13,7 +13,6 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createApp } from '../server/app.ts';
-import { seedTasks } from '../server/modules/tasks/seed.ts';
 import { issueSecrets, seed } from '../server/seed.ts';
 
 const ROOT = resolve(import.meta.dir, '..');
@@ -223,7 +222,6 @@ async function startTempServer(tmpDir: string): Promise<{ url: string; stop: () 
   const dbPath = join(tmpDir, 'verify-wall.sqlite');
   const app = createApp(dbPath);
   seed(app.db);
-  seedTasks(app.db);
   await issueSecrets(app.db);
 
   const server = Bun.serve({

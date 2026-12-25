@@ -24,12 +24,7 @@ import {
 import { CalendarDayBody } from './CalendarToday.tsx';
 import '../home.css';
 import { MusicHomeCard } from './Music.tsx';
-import { TasksTodayCard } from './Tasks.tsx';
 import { PensieveHomeRow } from './PensieveHome.tsx';
-import { ZoneHome } from './ZoneMode.tsx';
-
-/** THE DÉISE: Zone Mode (timed chore zones for the kids) is off (Erik, Dec 10); its code stays. */
-const ZONE_ON = false;
 import { footprint, kept, keptPage, recordFootprint } from '../kept.ts';
 
 type Props = { me: Person; go: (href: string) => void };
@@ -40,7 +35,6 @@ const NOT_SURE = 'Not sure right now';
 export function Home({ me, go }: Props) {
   const [widgets, setWidgets] = useState<HomeWidgets | null>(() => keptPage(() => api.home())?.value.widgets ?? null);
   const [people, setPeople] = useState<FamilyPerson[]>(() => kept(() => api.people()) ?? []);
-  const [zoneCountdown, setZoneCountdown] = useState<'morning' | 'evening' | 'anytime' | null>(null);
   const [withheld, setWithheld] = useState<ReadonlySet<string>>(() => keptPage(() => api.home())?.withheld ?? NONE);
   const [homeFailed, setHomeFailed] = useState(false);
   const now = new Date();
@@ -86,14 +80,17 @@ export function Home({ me, go }: Props) {
       {plan && widgets ? (
         <div className="home-cols">
           <div className="home-left">
-            {ZONE_ON && widgets.tasks ? <ZoneHome key={me.id} me={me} tasks={widgets.tasks} onGirlCountdown={setZoneCountdown} /> : null}
             <HomeUpNext plan={plan} go={go} />
             <HomeYoursToday plan={plan} go={go} />
             <HomeDoneFold plan={plan} go={go} />
             <HomeKeepers items={plan.keepers} go={go} />
           </div>
           <div className="home-right">
-            {widgets.tasks ? <TasksTodayCard key={me.id} initial={widgets.tasks} phoneTitle="Tasks" hideZones={zoneCountdown} /> : null}
+            {widgets.todo ? (
+              <button type="button" className="todo-home" onClick={() => go('/todo')}>
+                <b>To Do</b><span>{widgets.todo.open === 0 ? 'Nothing to do' : `${widgets.todo.open} ${widgets.todo.open === 1 ? 'job' : 'jobs'} on the list`}</span>
+              </button>
+            ) : null}
             {widgets.music ? (
               <MusicHomeCard initial={widgets.music} go={go} measure={(el) => recordFootprint('today.music', el)} />
             ) : withheld.has('widgets.music') ? (

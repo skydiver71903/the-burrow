@@ -11,7 +11,6 @@ import {
 } from './modules/scriptorium/index.ts';
 import { did, now, slugify } from './lib/ids.ts';
 import { setSecret } from './auth.ts';
-import { seedTasks } from './modules/tasks/seed.ts';
 
 function repoRoot(): string {
   return resolve(import.meta.dir, '..');
@@ -173,7 +172,6 @@ export function seedUsers(db: DB): void {
         .run(pronoun ?? 'her', u.called ?? null, userId(u.name));
     }
   }
-  seedTasks(db);
 }
 
 // Whole descriptions, notes, needs and answers intentionally trim outer whitespace;

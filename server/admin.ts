@@ -427,7 +427,7 @@ function scopeOptions() {
   labels.set('weather:keeper', 'Weather · the wall\'s forecast (acts for a Keeper)');
   labels.set('clock:keeper', 'Clock · the wall\'s time (acts for a Keeper)');
   labels.set('pensieve:keeper', "Pensieve · who is who in the photos (acts for a Keeper)");
-  labels.set('tasks:keeper', "Tasks · keeper's desk (acts for a Keeper); never Déise Koin's gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone");
+  labels.set('todo:keeper', 'To Do · the house list (acts for a Keeper)');
   labels.set('map:keeper', "The Marauder's Map · keeper's desk (acts for a Keeper)");
   return mintableScopes().map((scope) => ({
     scope, label: labels.get(scope)!, family_only: FAMILY_ONLY_MODULES.has(scope.split(':')[0]),

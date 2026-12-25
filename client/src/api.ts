@@ -10,8 +10,7 @@ import {
   admit, arrived, captured, capturing, carriesOwnCredential, documentRetired, identityEpoch, refused, sending, sessionWriteEnded,
   settled, setRefresher, ticket, unreachable, wrote, type Sending,
 } from './kept.ts';
-import type { TasksKeeperPayload, TasksRecordPayload, SavedTask } from '../../server/modules/tasks/index.ts';
-import type { TaskRule } from '../../shared/tasks-words.ts';
+import type { TodoItem, TodoPerson, TodoState } from '../../server/modules/todo/index.ts';
 import type { ChristmasPanelBlock, ChristmasWidget, SeasonPayload } from '../../shared/christmas.ts';
 /** THE DÉISE: one news tab as the wall's /api/panel read carries it (server/modules/news). */
 export type NewsSectionView = {
@@ -38,9 +37,7 @@ export type WeatherPanelBlock = {
   credit: string;
 };
 
-export type { TasksKeeperPayload, TasksFamilyPayload, TasksRecordPayload, SavedTask } from '../../server/modules/tasks/index.ts';
-import type { ZoneModeView, ZoneSettings, ZoneControlResponse } from '../../server/modules/tasks/index.ts';
-export type { ZoneModeView, ZoneSettings, ZoneControlResponse } from '../../server/modules/tasks/index.ts';
+export type { TodoItem, TodoPerson, TodoState } from '../../server/modules/todo/index.ts';
 export type AnkiStatus = {
   state: 'not_connected' | 'offline' | 'ok';
   url?: string;
@@ -1549,30 +1546,6 @@ export type MarginsWidget = {
     written_at: string;
   } | null;
 };
-export type TaskPart = 'anytime' | 'morning' | 'afternoon' | 'evening';
-export type TaskItem = {
-  id: string; name: string; picture: string; part: TaskPart; day: string;
-  done: boolean; state: 'done' | 'sent_back' | 'to_do';
-  steps: { id: string; name: string; done: boolean }[]; note: string | null;
-  habit: boolean; streak: number | null; your_turn: boolean; repeat: string;
-  /** What a tick pays her now in whole Déise Koin (wall beats F9, ISC-121); null when it pays nothing or she does not earn. Her own list only, never the board. */
-  pays?: number | null;
-  /** A habit another module keeps (the Remembrall task): it ticks itself, and tapping it opens this page. */
-  href?: string;
-};
-export type TasksToday = { day: string; current_part: TaskPart; user_id: string; read_aloud: boolean; items: TaskItem[] };
-/**
- * A child's Déise Koin on the wall's board (run ISA wall-kit F9, ISC-79, ISC-80, ISC-88, ISC-152):
- * her balance (below zero when she owes), what her open requests hold, and her newest row only when it is an earn.
- */
-export type TasksKoinBoard = { balance: number; waiting: number; newest: { seq: number; kind: 'earn'; amount: number } | null };
-/** `koin` is lane G's: absent until it ships, null for someone who does not earn. */
-export type TasksBoard = { day: string; current_part: TaskPart; lists: { id: string; name: string; glyph: string; items: (Omit<TaskItem, 'streak'> & { flame: boolean })[]; koin?: TasksKoinBoard | null }[] };
-export type TaskInput = { name: string; picture?: string; parts?: number; rule?: TaskRule | string; who?: string[]; mode?: 'each' | 'turns'; steps?: (string | { id: string; name: string })[]; habit?: boolean; worth?: number | null; start_person?: string };
-export type TaskMark = { task_id: string; user_id?: string; part?: TaskPart; day?: string; done: boolean };
-export type TaskPardon = { task_id: string; user_id: string; day: string };
-export type TaskSendBack = Omit<TaskMark, 'done'> & { step_id?: string; note?: string };
-export type TaskVoice = { state: string; tts_live: boolean; audio?: string; message?: string };
 export type TaskWallOpen = { state: 'open'; wall_session: string; expires_in: number; parent: boolean; user_id: string } | { state: 'wrong_pin' | 'wait'; wait_seconds: number };
 
 export type TypingTier = 'home' | 'letters' | 'words' | 'sentences' | 'passages';
@@ -2242,7 +2215,7 @@ export type HomeWidgets = {
   training?: TrainingWidget | null;
   devotions?: DevotionsWidget;
   school?: SchoolWidget | null;
-  tasks?: TasksToday & { koin_asks_waiting?: number };
+  todo?: { open: number };
   grocery?: GroceryWidget;
   margins?: MarginsWidget;
   calendar?: CalendarDayView;
@@ -3355,40 +3328,12 @@ export const api = {
       `/api/m/margins/notes/${encodeURIComponent(id)}/unhide`,
       { method: 'POST' },
     ),
-  tasksToday: () => call<TasksToday>('/api/m/tasks/today'),
-  tasksRequest: <T,>(path: string, method='GET', body?: unknown) => call<T>(`/api/m/tasks${path}`, {method,...(body === undefined ? {} : {body:JSON.stringify(body)})}),
-  async tasksAudio(path: string, signal: AbortSignal, wallSession?: string): Promise<Blob> {
-    const expected=wallSession?'/api/panel/m/tasks/tasks/':'/api/m/tasks/tasks/';
-    if(!path.startsWith(expected)||!path.endsWith('/audio')||path.includes('?')||path.includes('#'))throw new Error('That voice address is not a task.');
-    const sent=sending(path,'GET',wallSession?{'X-Burrow-Wall-Session':wallSession}:{});
-    if(!sent)return never<Blob>();
-    const response=await fetch(path,{signal,credentials:'same-origin',headers:wallSession?{'X-Burrow-Wall-Session':wallSession}:{}});
-    if(!admitted(sent,response))return never<Blob>();
-    if(!response.ok)throw new ApiError(response.status,'Daddy’s voice could not be played.');
-    return response.blob();
-  },
-  tasksKeeper: (user: string) => call<TasksKeeperPayload>(`/api/m/tasks/keeper?user=${encodeURIComponent(user)}`),
-  tasksRecord: (user: string) => call<TasksRecordPayload>(`/api/m/tasks/record?user=${encodeURIComponent(user)}`),
-  addTask: (input: TaskInput) => call<SavedTask>('/api/m/tasks/tasks', {method:'POST', body:JSON.stringify(input)}),
-  patchTask: (id: string, input: Partial<TaskInput>) => call<SavedTask>(`/api/m/tasks/tasks/${encodeURIComponent(id)}`, {method:'PATCH', body:JSON.stringify(input)}),
-  assignTask: (id: string, input: Pick<TaskInput, 'who' | 'mode' | 'start_person'>) => call<SavedTask>(`/api/m/tasks/tasks/${encodeURIComponent(id)}/assign`, {method:'POST', body:JSON.stringify(input)}),
-  archiveTask: (id: string) => call<{ok: boolean}>(`/api/m/tasks/tasks/${encodeURIComponent(id)}/archive`, {method:'POST'}),
-  markTask: (input: TaskMark) => call<TasksToday>('/api/m/tasks/marks', {method:'POST', body:JSON.stringify(input)}),
-  stepTask: (input: TaskMark & {step_id: string}) => call<TasksToday>('/api/m/tasks/steps', {method:'POST', body:JSON.stringify(input)}),
-  sendBackTask: (input: TaskSendBack) => call<TasksToday>('/api/m/tasks/send-backs', {method:'POST', body:JSON.stringify(input)}),
-  pardonTask: (input: TaskPardon) => call<{ok: boolean}>('/api/m/tasks/pardons', {method:'POST', body:JSON.stringify(input)}),
-  undoTaskPardon: (input: TaskPardon) => call<{ok: boolean}>('/api/m/tasks/pardons', {method:'DELETE', body:JSON.stringify(input)}),
-  setTaskPin: (user: string, pin: string) => call<{ok: boolean}>(`/api/m/tasks/people/${encodeURIComponent(user)}/pin`, {method:'POST', body:JSON.stringify({pin})}),
-  setTaskReadAloud: (user: string, read_aloud: boolean) => call<{ok: boolean}>(`/api/m/tasks/people/${encodeURIComponent(user)}`, {method:'PATCH', body:JSON.stringify({read_aloud})}),
-  narrateTask: (id: string) => call<TaskVoice>(`/api/m/tasks/tasks/${encodeURIComponent(id)}/narration`, {method:'POST'}),
-  // ── Zone Mode (Phase 48) ──
-  zoneMode: () => call<ZoneModeView>('/api/m/tasks/zone-mode'),
-  zoneControl: (action: 'start' | 'stop' | 'restart' | 'extend') => call<ZoneControlResponse>(`/api/m/tasks/zone-mode/${action}`, {method:'POST'}),
-  zoneUnlock: () => call<ZoneControlResponse>('/api/m/tasks/zone-mode/unlock', {method:'POST'}),
-  // A parent marks a girl done (C47): every zone of hers still open, as that parent.
-  zoneGirlDone: (userId: string) => call<ZoneControlResponse>(`/api/m/tasks/zone-mode/girls/${encodeURIComponent(userId)}/done`, {method:'POST'}),
-  zoneSettings: () => call<ZoneSettings>('/api/m/tasks/zone-mode/settings'),
-  saveZoneSettings: (body: Partial<ZoneSettings>) => call<ZoneSettings>('/api/m/tasks/zone-mode/settings', {method:'PATCH', body:JSON.stringify(body)}),
+  // THE DÉISE (2026-12-25): the house's To Do list.
+  todo: () => call<TodoState>('/api/m/todo/'),
+  addTodo: (text: string, user_id: string | null) => call<TodoItem>('/api/m/todo/items', { method: 'POST', body: JSON.stringify({ text, user_id }) }),
+  changeTodo: (id: string, change: { text?: string; user_id?: string | null; done?: boolean }) =>
+    call<TodoItem>(`/api/m/todo/items/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(change) }),
+  removeTodo: (id: string) => call<{ ok: true }>(`/api/m/todo/items/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   // ── The Typing Tutor ──
   typingLessons: () =>
     call<{ lessons: TypingLesson[]; passages: TypingLesson[] }>(
@@ -3746,12 +3691,11 @@ export const api = {
   panelRecipeDinner: (id: string) => call<{ day: string; dish: string }>(`/api/panel/m/recipes/recipe/${encodeURIComponent(id)}/dinner`, { method: 'POST', body: '{}' }),
   panelGroceryState: () =>
     call<GroceryPanelState>('/api/panel/m/grocery/state'),
-  panelTasksToday: () => call<TasksBoard>('/api/panel/m/tasks/today'),
-  /** The login-free wall reads the session; its controls go through `tasksWall` with a parent's wall session. */
-  panelZoneMode: () => call<ZoneModeView>('/api/panel/m/tasks/zone-mode'),
-  openTasksWall: (user_id: string, pin: string) => call<TaskWallOpen>('/api/panel/m/tasks/open', {method:'POST',body:JSON.stringify({user_id,pin})}),
-  // Callers hold the session only in page memory. This helper never persists it.
-  tasksWall: <T,>(path: string, wall_session: string, method='GET', body?: unknown) => call<T>(`/api/panel/m/tasks${path}`, {method,headers:{...(body === undefined ? {} : {'content-type':'application/json'}),'X-Burrow-Wall-Session':wall_session},...(body === undefined ? {} : {body:JSON.stringify(body)})}),
+  panelTodo: () => call<TodoState>('/api/panel/m/todo/state'),
+  panelAddTodo: (text: string, user_id: string | null) =>
+    call<TodoItem>('/api/panel/m/todo/items', { method: 'POST', body: JSON.stringify({ text, user_id }) }),
+  panelTodoDone: (id: string, done: boolean) =>
+    call<TodoItem>(`/api/panel/m/todo/items/${encodeURIComponent(id)}/done`, { method: 'POST', body: JSON.stringify({ done }) }),
   panelAddGroceryItem: (name: string, qty_note?: string) =>
     call<GroceryPanelItem>('/api/panel/m/grocery/items', {
       method: 'POST',
@@ -3836,7 +3780,7 @@ export const api = {
         scriptorium?: { people: PanelProgress[]; verse: { reference: string; text: string } | null };
         owlery?: OwleryPanelBlock;
         copywork?: CopyworkPanelBlock;
-        tasks?: TasksBoard;
+        todo?: TodoState;
         grocery?: GroceryPanelBlock;
         map?: MapPanelBlock;
         /** null whenever no plan is on the table, or the plan has finished. */

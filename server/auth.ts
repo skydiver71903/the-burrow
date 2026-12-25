@@ -58,7 +58,7 @@ export const KEEPER_SCOPES: readonly string[] = [
   'grocery:keeper', // Groceries — no grown-up routes today; parity.
   'recipes:keeper', // Recipes — the family recipe book; no grown-up routes today; parity.
   'calendar:keeper', // The Calendar — pause, resume, sync a feed.
-  'tasks:keeper', // Tasks — the family lists and their parent controls; never Déise Koin's gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone.
+  'todo:keeper', // To Do — the house's list (THE DÉISE, 2026-12-25)
   'map:keeper', // The Marauder's Map — the mapping and the spells.
   'music:keeper', // Music — each person's home speaker, set by a parent.
   'pensieve:keeper', // Pensieve — who is who in the photos, set by a parent.
@@ -69,7 +69,7 @@ export const KEEPER_SCOPES: readonly string[] = [
 
 export const PARENTS_ONLY_MODULES: ReadonlySet<string> = new Set();
 // Parents-only always implies family-only, including stale guest grants.
-export const FAMILY_ONLY_MODULES: ReadonlySet<string> = new Set(['music', 'pensieve', 'tasks']);
+export const FAMILY_ONLY_MODULES: ReadonlySet<string> = new Set(['music', 'pensieve', 'todo']);
 
 /** Grants a guest may retain; family-only modules never enter this lane. */
 export function familyGrants(ids: readonly string[]): string[] {

@@ -98,7 +98,8 @@ describe('another day', () => {
     expect(day).not.toContain('data-photo-open');
     expect(day).toContain('Groceries · 2 needed');
     const family = renderToStaticMarkup(createElement(WallViewHost, { view: 'family', panel: shown, reload: async () => {}, onHome: () => {}, focusPerson: null }));
-    expect(family).toContain('No task lists are on the wall today.');
+    // THE DÉISE: FAMILY is the To Do list; a list withheld as another day's is never said to be empty (it reads its own).
+    expect(family).not.toContain('Nothing to do');
   });
 
   test('another day: "none today" in the photo pane only from a read of today that has none', () => {

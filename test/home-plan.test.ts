@@ -188,7 +188,7 @@ describe('ISC-12 Yours today: only what needs her, morning before evening', () =
       copywork: { assignments: [] },
       prayer: { carrying: 0, today: { dealt: false, cards: 0, prayed: 0, done: false } },
       school: { enabled: false, admin: false, latest_grade: null },
-      tasks: { day: '2026-10-24', current_part: 'morning', user_id: 'u', read_aloud: false, items: [] },
+      todo: { open: 0 },
       map: { candles: 0, quiet: true },
       training: null,
       typing: { on_board: true, best_this_week: null, gain: null, status: 'none' },
@@ -200,7 +200,7 @@ describe('ISC-12 Yours today: only what needs her, morning before evening', () =
 
   test('the words the old home said and the new one never does, over a busy corpus', () => {
     const corpus: HomeWidgets[] = [
-      { map: { candles: 0, quiet: true }, tasks: { day: '2026-10-24', current_part: 'morning', user_id: 'u', read_aloud: false, items: [] }, typing: { on_board: true, best_this_week: null, gain: null, status: 'none' } },
+      { map: { candles: 0, quiet: true }, todo: { open: 0 }, typing: { on_board: true, best_this_week: null, gain: null, status: 'none' } },
       { devotions: READING, scriptorium: VERSES, prayer: { carrying: 7, today: { dealt: false, cards: 0, prayed: 0, done: false } }, owlery: { sealed: 3 }, grocery: { needs: 5 }, telly: TELLY_ON },
       { devotions: { ...READING, finished: true } },
     ];
@@ -283,34 +283,10 @@ describe('ISC-14 For the Keepers: admins only, and only when a parent is needed'
         grocery: { needs: 0 },
         school: { ...busy.school!, latest_grade: { ...busy.school!.latest_grade!, graded_at: '2026-09-20T12:00:00.000Z' } },
         telly: { ...TELLY_ON, now_playing: [] },
-        tasks: { day: '2026-10-24', current_part: 'morning', user_id: 'u_alex', read_aloud: false, items: [], koin_asks_waiting: 0 },
+        todo: { open: 0 },
       },
     });
     expect(day.keepers).toEqual([]);
-  });
-
-  test('ISC-2: waiting Déise Koin asks add a For the Keepers row linking to /wall-settings/asks for admins only', () => {
-    const one = planDay({
-      role: 'admin', userId: 'u_alex', now: MORNING,
-      widgets: { tasks: { day: '2026-11-25', current_part: 'morning', user_id: 'u_alex', read_aloud: false, items: [], koin_asks_waiting: 1 } },
-    });
-    expect(one.keepers).toEqual([expect.objectContaining({
-      key: 'keeper-wall',
-      icon: 'door',
-      title: 'The kitchen wall',
-      meta: '1 ask waiting in the shop',
-      href: '/wall-settings/asks',
-    })]);
-    const three = planDay({
-      role: 'admin', userId: 'u_sam', now: MORNING,
-      widgets: { tasks: { day: '2026-11-25', current_part: 'morning', user_id: 'u_sam', read_aloud: false, items: [], koin_asks_waiting: 3 } },
-    });
-    expect(three.keepers[0]!.meta).toBe('3 asks waiting in the shop');
-    const member = planDay({
-      role: 'member', userId: 'u_nora', now: MORNING,
-      widgets: { tasks: { day: '2026-11-25', current_part: 'morning', user_id: 'u_nora', read_aloud: false, items: [], koin_asks_waiting: 2 } },
-    });
-    expect(member.keepers).toEqual([]);
   });
 
   test('ISC-3: Keeper Desk includes a link to /wall-settings', () => {

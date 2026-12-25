@@ -12,7 +12,7 @@ import type { IconName } from './icons.tsx';
  */
 export const NAV_GROUPS: readonly { id: string; title: string | null; hrefs: readonly string[] }[] = [
   { id: 'today', title: null, hrefs: ['/'] },
-  { id: 'house', title: 'The house', hrefs: ['/calendar', '/map', '/music', '/tasks', '/recipes', '/grocery', '/wall-settings'] },
+  { id: 'house', title: 'The house', hrefs: ['/calendar', '/map', '/music', '/todo', '/recipes', '/grocery', '/wall-settings'] },
   { id: 'together', title: 'Together', hrefs: ['/owlery', '/pensieve', '/family'] },
 ];
 
@@ -48,7 +48,7 @@ const NAV_ICON: Record<string, IconName> = {
   '/wall-settings': 'tv',
   '/map': 'map',
   '/music': 'music',
-  '/tasks': 'broom',
+  '/todo': 'broom',
   '/grocery': 'basket',
   '/recipes': 'book',
   '/owlery': 'letter',
@@ -69,7 +69,7 @@ export function navLabel(item: Pick<NavItem, 'href' | 'label'>): string {
 /**
  * THE PHONE BAR: four places and More — five slots.
  */
-export const MOBILE_PINNED_HREFS = ['/', '/calendar', '/grocery', '/tasks'] as const;
+export const MOBILE_PINNED_HREFS = ['/', '/calendar', '/grocery', '/todo'] as const;
 
 /** One short word each, so no label is cut short on a 320px phone. */
 export const BAR_LABELS: Record<(typeof MOBILE_PINNED_HREFS)[number], string> = {
@@ -77,5 +77,5 @@ export const BAR_LABELS: Record<(typeof MOBILE_PINNED_HREFS)[number], string> = 
   '/calendar': 'Calendar',
   // THE DÉISE: the bar's third place is the Kitchen: Recipes and Groceries, side by side at the top of each.
   '/grocery': 'Kitchen',
-  '/tasks': 'To Do',
+  '/todo': 'To Do',
 };

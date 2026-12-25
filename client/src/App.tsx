@@ -40,10 +40,7 @@ import { RemembrallRouter } from './screens/remembrall/Router.tsx';
 import { oldRemembrallPath, remembrallDoor, switchedRemembrall } from './screens/remembrall/door.ts';
 import { Illuminator } from './screens/Illuminator.tsx';
 import { Map } from './screens/Map.tsx';
-import { Tasks } from './screens/Tasks.tsx';
-import { TasksKeeperArea } from './screens/TasksKeeper.tsx';
-import { TasksFamily } from './screens/TasksFamily.tsx';
-import { TasksWall } from './screens/TasksWall.tsx';
+import { Todo } from './screens/Todo.tsx';
 import { Grocery } from './screens/Grocery.tsx';
 import { Calendar } from './screens/Calendar.tsx';
 import { CalendarKeeper, canOpenCalendarKeeper } from './screens/CalendarKeeper.tsx';
@@ -96,7 +93,7 @@ export function navHrefIsActive(href: string, path: string): boolean {
       (path.startsWith('/decks/') ||
         path.startsWith('/remembrall/') ||
         path === '/illuminator')) ||
-    (['/calendar', '/tasks', '/wall-settings'].includes(href) && path.startsWith(`${href}/`))
+    (['/calendar', '/wall-settings'].includes(href) && path.startsWith(`${href}/`))
   );
 }
 
@@ -398,7 +395,6 @@ export function App() {
   }
 
   if (path === '/panel') return <Panel />;
-  if (path === '/panel/tasks') return <TasksWall />;
 
   if (me === undefined) {
     return <div className="app"><div className="weave" /></div>;
@@ -436,14 +432,10 @@ export function App() {
       <DeiseMusicPhone key={me.id} />
     ) : path === '/pensieve' && me.role !== 'guest' ? (
       <Pensieve key={me.id} />
-    ) : path === '/tasks/family' && me.role === 'admin' ? (
-      <TasksFamily key={me.id} go={go} />
-    ) : path === '/tasks/keeper' && me.role === 'admin' ? (
-      <TasksKeeperArea key={new URLSearchParams(window.location.search).get('user') ?? ''} initialUser={new URLSearchParams(window.location.search).get('user') ?? ''} onLeave={() => back('/tasks/family', go)} />
     ) : wallSettings !== null ? (
       <WallSettings key={me.id} me={me} page={wallSettings} go={go} />
-    ) : path === '/tasks' && me.role !== 'guest' ? (
-      <Tasks me={me} go={go} />
+    ) : (path === '/todo' || path === '/tasks') && me.role !== 'guest' ? (
+      <Todo key={me.id} me={me} />
     ) : path === '/grocery' ? (
       <Grocery me={me} go={go} />
     ) : path === '/recipes' && me.role !== 'guest' ? (

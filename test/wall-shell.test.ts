@@ -8,13 +8,15 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createAnswerOrder } from '../client/src/answer-order.ts';
-import type { MapDevice, MapPanelBlock, TasksBoard } from '../client/src/api.ts';
+import type { MapDevice, MapPanelBlock } from '../client/src/api.ts';
 import type { WallDoor, WallPanel, WallViewHostProps } from '../client/src/wall/contract.ts';
 import { createPanelReader } from '../client/src/wall/home/reader.ts';
-import { TasksCard } from '../client/src/wall/home/TasksCard.tsx';
 import { createWallHouseMap } from '../client/src/wall/views/WallHouse.tsx';
 import { WallViewHost } from '../client/src/wall/views/WallViewHost.tsx';
 import { runWallMedia } from '../client/src/wall/WallPage.tsx';
+// THE DÉISE (2026-12-25): the chores are gone; their old shape, for the fixtures below.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TasksBoard = any;
 
 const flush = async () => { for (let i = 0; i < 8; i += 1) await Promise.resolve(); };
 
@@ -39,7 +41,7 @@ function tasksPanel(done: number): WallPanel {
   const items = [0, 1, 2, 3].map((i) => ({ id: `t${i}`, done: i < done })) as unknown as TasksBoard['lists'][number]['items'];
   return { today: '2026-11-22T15:00:00Z', blocks: { tasks: { day: '2026-11-22', current_part: 'morning', lists: [{ id: 'u-eli', name: 'Eli', glyph: '', items }] } } } as unknown as WallPanel;
 }
-const doneOf = (panel: WallPanel | undefined) => panel?.blocks.tasks?.lists[0]?.items.filter((item) => item.done).length;
+const doneOf = (panel: WallPanel | undefined) => (panel?.blocks as { tasks?: TasksBoard } | undefined)?.tasks?.lists[0]?.items.filter((item: { done: boolean }) => item.done).length;
 
 describe('ISC-19 saved tick: the read after a save goes out at once', () => {
   test('saved tick: a reload asked while a poll is in flight reads now, shows its answer, and the older poll never replaces it', async () => {
@@ -142,9 +144,12 @@ describe('ISC-197 cold start: a door opened before the house has answered', () =
   });
 
   test('cold start: when the first panel arrives the same door shows it', () => {
-    const html = host('family', tasksPanel(2));
+    // THE DÉISE: FAMILY is the To Do list; the panel's todo block is drawn at once.
+    const panel = { today: '2026-12-25T15:00:00Z', blocks: { todo: { items: [{ id: 't1', text: 'Shovel the driveway', user_id: 'u-eli', done_at: null, created_at: '2026-12-25T14:00:00Z' }], people: [{ id: 'u-eli', name: 'Eli', portrait: null }] } } } as unknown as WallPanel;
+    const html = host('family', panel);
+    expect(html).toContain('Shovel the driveway');
     expect(html).toContain('Eli');
-    expect(html).not.toContain('No task lists are on the wall today');
+    expect(html).not.toContain('Nothing to do');
   });
 });
 
@@ -172,7 +177,6 @@ describe('ISC-198 layers: nothing inside a door paints above Pat or a done card'
     expect(sheets.length).toBeGreaterThan(10);
     const numbers = sheets.flatMap((name) => [...source(`client/src/${name}`).matchAll(/z-index:\s*(\d+)/g)].map((m) => Number(m[1])));
     expect(Math.max(...numbers)).toBeGreaterThanOrEqual(100);
-    expect(source('client/src/tasks.css')).toMatch(/\.tasks-overlay \{[^}]*z-index: 100;/);
   });
 
   test('layers: Pat and the timers are drawn on the stage after the door host, never inside it', () => {
@@ -187,53 +191,5 @@ describe('ISC-198 layers: nothing inside a door paints above Pat or a done card'
     // stage, the memories viewer's and then Pat's and the timers', is its sibling and paints over it.
     expect(stage).not.toContain('</WallViewHost>');
     expect(stage.slice(host, pat)).toContain('/>');
-  });
-});
-
-describe('ISC-17 tasks card: every roster up to twelve lists fits the home card', () => {
-  const DENSE = '.wall-tasks:is([data-rows="3"], [data-rows="4"])';
-  const n = (value: string | null): number => {
-    expect(value).not.toBeNull();
-    return parseFloat(value!);
-  };
-
-  test('tasks card: seven to twelve lists sit in three rows inside the card, names at 32 px, from the stylesheet\'s own numbers', () => {
-    const css = source('client/src/wall/wall.css');
-    const card = rule(css, '.wall-tasks');
-    const [padY, padX] = prop(rule(css, '.wall-card'), 'padding')!.split(/\s+/).map(parseFloat) as [number, number];
-    const contentHeight = n(prop(card, 'height')) - 2 * padY;
-    const contentWidth = n(prop(card, 'width')) - 2 * padX;
-    // The label's line: its larger type (the part of the day) at the label's line height.
-    const labelLineHeight = parseFloat(/\/([\d.]+)/.exec(prop(rule(css, '.wall-label'), 'font')!)![1]!);
-    const label = n(prop(rule(css, '.wall-label em'), 'font-size')) * labelLineHeight;
-    const girls = rule(css, `${DENSE} .wall-girls`);
-    const [rowGap, columnGap] = prop(girls, 'gap')!.split(/\s+/).map(parseFloat) as [number, number];
-    const ring = rule(css, `${DENSE} .wall-ring`);
-    const name = n(prop(rule(css, `${DENSE} .wall-girl b`), 'font-size'));
-    const count = rule(css, `${DENSE} .wall-girl-count`);
-    const girl = n(prop(ring, 'height')) + n(prop(ring, 'margin-bottom'))
-      + name * n(prop(rule(css, '.wall-girl b'), 'line-height'))
-      + n(prop(count, 'font-size')) * n(prop(count, 'line-height'));
-    const foot = rule(css, '.wall-tasks-foot');
-    const footHeight = n(prop(foot, 'margin-top')) + n(prop(foot, 'padding-top')) + n(prop(foot, 'border-top'))
-      + n(prop(foot, 'font-size')) * n(prop(rule(css, `${DENSE} .wall-tasks-foot`), 'line-height'));
-    const rows = 3;
-    expect(label + n(prop(girls, 'margin-top')) + rows * girl + (rows - 1) * rowGap + footHeight).toBeLessThanOrEqual(contentHeight);
-    // ISC-3: a child's name at 32 px or more, no text under 20 px; ISC-4: a ring's button at least 64 by 64.
-    expect(name).toBeGreaterThanOrEqual(32);
-    expect(n(prop(count, 'font-size'))).toBeGreaterThanOrEqual(20);
-    expect(girl).toBeGreaterThanOrEqual(64);
-    // Ten to twelve lists go four across, so they still make three rows, and a ring fits its column.
-    expect(prop(rule(css, '.wall-tasks[data-rows="4"] .wall-girls'), 'grid-template-columns')).toBe('repeat(4, minmax(0, 1fr))');
-    expect((contentWidth - 3 * columnGap) / 4).toBeGreaterThanOrEqual(n(prop(ring, 'width')));
-  });
-
-  test('tasks card: the card names its rows from its lists, so seven to nine read 3 and ten to twelve read 4', () => {
-    const rowsFor = (count: number) => {
-      const lists = Array.from({ length: count }, (_, i) => ({ id: `u${i}`, name: `Girl ${i}`, glyph: '', items: [] }));
-      const html = renderToStaticMarkup(createElement(TasksCard, { board: { day: '2026-11-22', current_part: 'morning', lists } as unknown as TasksBoard, onRing: () => {} }));
-      return /data-rows="(\d+)"/.exec(html)?.[1];
-    };
-    expect([6, 7, 9, 10, 12].map(rowsFor)).toEqual(['2', '3', '3', '4', '4']);
   });
 });

@@ -43,9 +43,6 @@ type Counts = Record<string, number>;
 export const NOT_IN_THE_EXPORT: Record<string, string> = {
   grocery_anylist: "which wall grocery item is which item on the family's AnyList list; AnyList holds its own items, and the next sync re-matches open items by name",
   deise_cal_events: 'a copy of the family\'s subscribed calendars (iCloud links, the venues), re-read within minutes of a restart',
-  tasks_pins: 'secret PIN hashes; a restore requires parents to set new wall PINs',
-  tasks_wall_sessions: 'secret short-lived wall sessions; never export or restore a login',
-  tasks_pin_attempts: 'transient ten-second wrong-PIN wait state',
   anki_publication: 'transient retry cursor; boot enqueues a full reconcile from durable notes and deck_members',
   music_recents: 'Transient last 30 Déise-started plays per person, not a listening history.',
   music_last_room: 'Transient last destination; the durable home speaker survives restore.',
@@ -404,16 +401,8 @@ const NOTE_CARRIED: Record<string, readonly string[]> = {
  * databases does not prove the exporter carries it.
  */
 const CARRIED_COLUMNS: Record<string, readonly string[]> = {
-  tasks_tasks: ['id','name','picture','parts','rule','anchor','mode','who','steps','habit','worth','turn_anchor','turn_offset','archived_at','created_at'],
-  tasks_versions: ['seq','task_id','day','definition'],
-  tasks_events: ['seq','task_id','version_seq','user_id','day','part','kind','step_id','done','note','by_person','actor','at'],
-  tasks_pardons: ['task_id','user_id','day','by_person','at'],
-  tasks_people: ['user_id','read_aloud'],
-  tasks_meta: ['key','value'],
-  // Déise Koin (wall beats Skylight F9): tasks/koin.json carries every column of the three tables, people by name.
-  tasks_koin: ['seq','user_id','kind','amount','task_id','day','part','round','event_seq','item_id','item_name','request_key','decides','reason','by_person','actor','via','at'],
-  tasks_koin_people: ['user_id','earns','set_by','set_at'],
-  tasks_koin_items: ['id','name','picture','price','archived_at','created_at','updated_at'],
+  // THE DÉISE: the To Do list (todo/items.json), people by name.
+  todo_items: ['id','text','user_id','done_at','created_by','created_at','updated_at'],
   ...GUIDED_COLUMNS,
   users: ['name', 'role', 'auth_kind', 'glyph', 'birthday', 'blurb', 'username', 'disabled_at', 'pronoun', 'called'],
   decks: ['slug', 'name', 'description', 'learn_in_order'],
@@ -785,20 +774,15 @@ export function cardlessReviewDifferences(a: DB, b: DB, sides: Sides = LIVE_AND_
 }
 
 /** Independent database comparison, not the module's export or restore reader. */
-function taskRowsOf(db:DB,table:string,columns:string[]):Map<string,Fields> {
+function todoRowsOf(db:DB,table:string,columns:string[]):Map<string,Fields> {
   const people=new Map(db.query<{id:string;name:string},[]>('SELECT id,name FROM users').all().map(p=>[p.id,p.name]));
   const name=(id:string)=>people.get(id)??`missing:${id}`;
   const rows=db.query<Row,[]>(`SELECT ${columns.map(c=>`"${c}"`).join(',')} FROM "${table}"`).all().map(source=>{
     const row={...source};
-    for(const key of ['user_id','by_person','set_by'])if(typeof row[key]==='string')row[key]=name(row[key]);
-    if(typeof row.actor==='string'&&row.actor.startsWith('user:'))row.actor=`person:${name(row.actor.slice(5))}`;
-    if(typeof row.who==='string')row.who=JSON.stringify(JSON.parse(row.who).map(name));
-    if(typeof row.definition==='string'){
-      const definition=JSON.parse(row.definition);definition.who=definition.who.map(name);row.definition=JSON.stringify(definition);
-    }
+    for(const key of ['user_id','created_by'])if(typeof row[key]==='string')row[key]=name(row[key]);
     return row;
   });
-  return keyed(rows,row=>table==='tasks_tasks'||table==='tasks_koin_items'?String(row.id):table==='tasks_meta'?String(row.key):table==='tasks_people'||table==='tasks_koin_people'?String(row.user_id):table==='tasks_pardons'?JSON.stringify([row.task_id,row.user_id,row.day]):String(row.seq));
+  return keyed(rows,row=>String(row.id));
 }
 
 /** Decks, notes, people, reviews and each person's schedules, compared by every column the export carries. */
@@ -835,7 +819,7 @@ export function contentDifferences(a: DB, b: DB, sides: Sides = LIVE_AND_RESTORE
     ...both('calendar_countdowns', countdownsOf),
     ...both('calendar_countdown_hidden', countdownHidesOf),
     ...GUIDED_TABLES.flatMap(table => both(table, (db, columns) => guidedOf(db, table, columns))),
-    ...['tasks_tasks','tasks_versions','tasks_events','tasks_pardons','tasks_people','tasks_meta','tasks_koin','tasks_koin_people','tasks_koin_items'].flatMap(table=>both(table,(db,columns)=>taskRowsOf(db,table,columns))),
+    ...['todo_items'].flatMap(table=>both(table,(db,columns)=>todoRowsOf(db,table,columns))),
     // The new Remembrall's tables, column by column (P10a). Before
     // the switch both sides hold none of their rows; a database older than
     // migration 014 has none of the tables, and is compared on the rest.

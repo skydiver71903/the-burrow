@@ -78,7 +78,7 @@ export function useWallAutoView({ view, setView, patActive }: WallAutoViewArgs):
       now: Date.now,
       schedule: (run, ms) => window.setTimeout(run, ms),
       cancel: (timer) => window.clearTimeout(timer),
-      loadZone: api.panelZoneMode,
+      loadZone: async () => null,
       go: (next) => go.current(next, null),
       // The note board stays while it is written on and for 90 s after its last line (ISC-116).
       // THE DÉISE: cooking mode holds the wall until Done cooking (a recipe open never times out).

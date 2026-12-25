@@ -10,7 +10,6 @@ import { maskGuest, nameFor, namePeople } from '../server/lib/guests.ts';
 import { rid, sha256 } from '../server/lib/ids.ts';
 import { pronounsFor } from '../server/lib/person-words.ts';
 import { allMigrations } from '../server/modules/index.ts';
-import { wallActor } from '../server/modules/tasks/pin.ts';
 import { restore } from '../server/restore-drill.ts';
 import { seedUsers, userId } from '../server/seed.ts';
 import { createElement } from 'react';
@@ -303,13 +302,8 @@ test('ISC-48 matrix: the called word is render-only and composes with the guest 
   expect(nameFor(app.db, ALEX, 'Alex', null)).toBe('Alex');
   expect(JSON.stringify(await (await app.fetch(new Request('http://burrow.local/api/panel'))).json())).not.toMatch(/\b(Daddy|Mommy)\b/);
 
-  // A wall session acting as a girl resolves to her, and the seam answers in her words.
-  const wallToken = crypto.randomUUID();
-  app.db.query('INSERT INTO tasks_wall_sessions(token_hash,user_id,by_person,parent,expires_at) VALUES (?,?,?,?,?)')
-    .run(sha256(wallToken), NORA, NORA, 0, Date.now() + 60_000);
-  const wall = wallActor(app.db, new Request('http://burrow.local/api/panel/m/tasks/list', { headers: { 'x-burrow-wall-session': wallToken } }));
-  const wallViewer = wall.actor.kind === 'user' ? wall.actor.user.id : null;
-  expect(wallViewer).toBe(NORA);
+  // THE DÉISE: the wall's PIN sessions are gone; a girl named at the wall still reads in her words.
+  const wallViewer = NORA;
   expect(namePeople(app.db, [{ id: ALEX, name: 'Alex' }, { id: SAM, name: 'Sam' }, { id: MAYA, name: 'Maya' }, { id: guest.id, name: guest.name }], wallViewer)
     .map((p) => p.name)).toEqual(['Daddy', 'Mommy', 'Maya']);
   expect(maskGuest(app.db, { id: guest.id, name: guest.name }, wallViewer).name).toBe('Someone');

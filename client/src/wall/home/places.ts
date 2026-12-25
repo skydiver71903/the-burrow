@@ -21,7 +21,8 @@ import { READY as TIMER } from '../timer-start/TimerControl.tsx';
 import { READY as NOTE } from '../note/NoteSlip.tsx';
 import { READY as DINNER } from '../dinner/DinnerLine.tsx';
 import { READY as COUNTDOWN } from '../countdowns/CountdownLine.tsx';
-import { READY as KOIN } from '../koin/KoinBadge.tsx';
+/** THE DÉISE (2026-12-25): Déise Koin is gone; its place stays off. */
+const KOIN = false;
 import { READY as PEOPLE } from '../people/EventPeople.tsx';
 import { facesChosen } from '../people/faces.tsx';
 import { TODAY_BUDGET, TODAY_ROW_PX, type TodayRowKind } from './today.ts';

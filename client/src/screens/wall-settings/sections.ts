@@ -10,20 +10,12 @@
  */
 import type { ComponentType } from 'react';
 import type { Person } from '../../api.ts';
-import * as asks from './koin/AsksSection.tsx';
-import * as give from './koin/GiveSection.tsx';
-import * as pay from './koin/PaySection.tsx';
-import * as shop from './koin/ShopSection.tsx';
-import * as earners from './koin/EarnersSection.tsx';
 import * as faces from './FacesSection.tsx';
 import * as countdowns from './CountdownsSection.tsx';
 import * as dinner from './DinnerSection.tsx';
 import * as night from './NightHoursSection.tsx';
 import * as calendar from './CalendarSection.tsx';
 import * as note from './NoteSection.tsx';
-
-/** THE DÉISE: coins and rewards are off, so their five wall settings stay hidden. */
-const KOIN_ON = false;
 
 /** What every section is handed: the signed-in parent and the app's navigation. */
 export type WallSettingsSectionProps = { me: Person; go: (href: string) => void };
@@ -40,11 +32,6 @@ export type WallSettingsSection = {
 export const WALL_SETTINGS_PATH = '/wall-settings';
 
 export const WALL_SETTINGS_SECTIONS: readonly WallSettingsSection[] = [
-  { id: 'asks', label: 'Asks', lane: 'G', ready: KOIN_ON && asks.READY, Section: asks.AsksSection },
-  { id: 'give', label: 'Give or take Koin', lane: 'G', ready: KOIN_ON && give.READY, Section: give.GiveSection },
-  { id: 'pay', label: 'What jobs pay', lane: 'G', ready: KOIN_ON && pay.READY, Section: pay.PaySection },
-  { id: 'shop', label: 'The shop', lane: 'G', ready: KOIN_ON && shop.READY, Section: shop.ShopSection },
-  { id: 'earners', label: 'Who earns Koin', lane: 'G', ready: KOIN_ON && earners.READY, Section: earners.EarnersSection },
   { id: 'faces', label: 'Faces', lane: 'C', ready: faces.READY, Section: faces.FacesSection },
   { id: 'countdowns', label: 'Countdowns', lane: 'D4', ready: countdowns.READY, Section: countdowns.CountdownsSection },
   { id: 'dinner', label: 'Dinner', lane: 'D10', ready: dinner.READY, Section: dinner.DinnerSection },

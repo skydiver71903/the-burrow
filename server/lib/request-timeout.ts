@@ -38,11 +38,6 @@ export function requestTimeoutSeconds(method: string, pathname: string, listener
   if (method === 'POST' && pathname === '/api/m/devotions/narration/today') {
     return Math.ceil(TTS_PROVIDER_TIMEOUT_MS / 1000) + 15;
   }
-  if (method === 'POST') {
-    for(const prefix of ['/api/m/tasks','/api/panel/m/tasks']) {
-      if(pathname.startsWith(prefix) && matchPath('/tasks/:id/narration',pathname.slice(prefix.length))) return Math.ceil(TTS_PROVIDER_TIMEOUT_MS/1000)+15;
-    }
-  }
   if (method === 'POST' && pathname.startsWith('/api/m/videos/')) {
     // Use the router's decoding/slash rules, so equivalent finish URLs cannot
     // enter the same slow handler without its timeout allowance.

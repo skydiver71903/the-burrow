@@ -1,44 +1,23 @@
 /**
- * FAMILY (ISC-21, ISC-29, ISC-32): the tasks board for every child, ticking
- * behind each child's own PIN, then a second page with the Remembrall counts,
- * typing and the Telly. Two pages, so neither scrolls (ISC-2).
- *
- * The tasks board stays mounted on both pages, because it is also how the wall
- * hears Zone Mode: while a session runs or holds its ending the board is the
- * scoreboard, it takes the whole stage, and the bar and the second page step
- * aside (ISC-85), as the old page's `.is-zone` did.
+ * FAMILY: THE DÉISE (2026-12-25) — the house's To Do list, big (the home board's card holds three rows).
+ * The Burrow's chore boards, PINs and Zone Mode are gone; the second page (Verses · typing · TV) stays hidden.
  */
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import { formatStudiedToday, type PanelProgress } from '../../api.ts';
 import { PersonMark } from '../people/PersonMark.tsx';
-import { TasksWall } from '../../screens/TasksWall.tsx';
 import { TellyPanelSection } from '../../screens/Panel.tsx';
-import { zoneWallScreen, type ZoneWallScreen } from '../../zone-mode.ts';
+import { TodoWallPage } from '../home/TodoCard.tsx';
 import type { WallPanel } from '../contract.ts';
 import { WallFit } from './WallFit.tsx';
 import { WallViewBar, type WallPage } from './WallViewBar.tsx';
 import type { WallAutoView } from './auto-view.ts';
 
 export const FAMILY_PAGES: readonly WallPage[] = [
-  { id: 'tasks', label: 'Tasks' },
-  // THE DÉISE: the second page (Verses · typing · TV) is hidden; its code stays below.
+  { id: 'tasks', label: 'To Do' },
 ];
 
-/**
- * The shell's Zone Mode reader while the wall runs it (useWallAutoView hands
- * it over): the one reader FAMILY's scoreboard draws from, so the scoreboard is
- * up as soon as the takeover is, however FAMILY was opened (ISC-192).
- */
-let shellZone: WallAutoView | null = null;
-export function shareWallZone(auto: WallAutoView | null): void { shellZone = auto; }
-const noShell = () => () => {};
-
-/** That reader as TasksWall takes one; null where no shell runs (a render outside the wall), and TasksWall reads for itself. */
-function useWallZone() {
-  const auto = shellZone;
-  const reading = useSyncExternalStore(auto?.subscribe ?? noShell, () => auto?.reading() ?? null, () => auto?.reading() ?? null);
-  return useMemo(() => (auto && reading ? { ...reading, refresh: () => { void auto.poll(); }, accept: auto.accept } : null), [auto, reading]);
-}
+/** The shell hands over its auto-view (WallViewHost); FAMILY no longer reads Zone Mode, so it is kept and unused. */
+export function shareWallZone(_auto: WallAutoView | null): void {}
 
 function due(p: PanelProgress) {
   if ('mode' in p) {
@@ -68,13 +47,10 @@ export function WallRemembrall({ people }: { people: readonly PanelProgress[] })
 
 export function WallFamily({
   panel,
-  panelAsked = 0,
-  reload,
   onHome,
-  focusPerson,
 }: {
   panel: WallPanel;
-  /** When the read that brought `panel` was asked (answer-order.ts); the tasks board shows its snapshot only when it is the newer. */
+  /** When the read that brought `panel` was asked (answer-order.ts). */
   panelAsked?: number;
   reload: () => Promise<void>;
   onHome: () => void;
@@ -82,36 +58,13 @@ export function WallFamily({
 }) {
   const blocks = panel.blocks;
   const [page, setPage] = useState('tasks');
-  const [zone, setZone] = useState<ZoneWallScreen['kind']>('normal');
-  const reader = useWallZone();
-  // A ring tap lands on her PIN, which lives on the tasks page.
-  useEffect(() => { if (focusPerson) setPage('tasks'); }, [focusPerson]);
-  // The scoreboard draws from the shell's reader, not from the panel's tasks block, so while that reader holds a session
-  // the board mounts with no block too (the panel not answered yet, failed, or withheld as another day's); TasksWall then
-  // reads the board itself and says what waits for it.
-  const readerOn = reader !== null && zoneWallScreen(reader.view, Date.now() + reader.skew).kind !== 'normal';
-  const board = Boolean(blocks.tasks) || readerOn;
-  // What the mounted board last reported; an unmounted board reports nothing, so it holds no takeover.
-  const kind = board ? zone : 'normal';
-  const zoneOn = kind !== 'normal';
-  const shown = zoneOn ? 'tasks' : page;
   return (
-    <div className={`wall-family${zoneOn ? ' is-zone' : ''}`} data-zone={kind}>
-      {zoneOn ? null : <WallViewBar door="family" onHome={onHome} pages={FAMILY_PAGES} page={shown} onPage={setPage} />}
-      <div className="wall-view-body wall-family-tasks" hidden={shown !== 'tasks'}>
-        {board ? (
-          <TasksWall
-            initial={blocks.tasks}
-            hosted
-            zone={reader}
-            initialAsked={panelAsked}
-            focusPerson={focusPerson}
-            onTicked={() => { void reload(); }}
-            onZoneScreen={setZone}
-          />
-        ) : <p className="wall-pane-empty">No task lists are on the wall today.</p>}
+    <div className="wall-family">
+      <WallViewBar door="family" onHome={onHome} pages={FAMILY_PAGES} page={page} onPage={setPage} />
+      <div className="wall-view-body wall-family-tasks" hidden={page !== 'tasks'}>
+        <TodoWallPage block={blocks.todo} />
       </div>
-      <div className="wall-view-body wall-family-more" hidden={shown !== 'more'}>
+      <div className="wall-view-body wall-family-more" hidden={page !== 'more'}>
         <WallFit className="wall-family-verses" label="The Remembrall">
           <WallRemembrall people={blocks.scriptorium?.people ?? []} />
         </WallFit>

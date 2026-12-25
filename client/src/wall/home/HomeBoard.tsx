@@ -5,7 +5,7 @@ import { openDayOn } from '../views/WallDayDoor.tsx';
 import { WallHeader } from './WallHeader.tsx';
 import { TodayCard } from './TodayCard.tsx';
 import { DeiseMusicCard } from '../music/DeiseMusicCard.tsx';
-import { TasksCard } from './TasksCard.tsx';
+import { TodoCard } from './TodoCard.tsx';
 import { PhotoCard } from './PhotoCard.tsx';
 import { GroceriesCard } from './GroceriesCard.tsx';
 import { CountdownLine } from '../countdowns/CountdownLine.tsx';
@@ -79,7 +79,8 @@ export function HomeBoard({
       {shown.includes('countdown') ? <div className="wall-place" data-place="countdown"><CountdownLine countdowns={blocks?.calendar?.countdowns} now={now} /></div> : null}
       {/* THE DÉISE: Erik's Spotify on the Echos (the Burrow's Sonos card, MusicCard.tsx, is kept but not shown). */}
       <DeiseMusicCard onOpen={() => onMusic?.()} />
-      <TasksCard board={blocks?.tasks} onRing={onRing} countdowns={blocks?.calendar?.countdowns} now={now} places={shown} />
+      {/* THE DÉISE (2026-12-25): the house's To Do list, in place of the chore rings. */}
+      <TodoCard block={blocks?.todo} />
       {shown.includes('note') ? <div className="wall-place" data-place="note"><NoteSlip note={blocks?.owlery?.note} onOpen={() => onNote?.()} /></div> : null}
       <PhotoCard block={blocks?.pensieve} index={turn} onOpen={onMemories} />
       <GroceriesCard block={blocks?.grocery} onOpen={() => { openKitchenOn('groceries'); onDoor('kitchen'); }} />
