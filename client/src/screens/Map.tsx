@@ -40,6 +40,8 @@ import {
   type MapPinBounds,
 } from './map-pins.ts';
 import { MapMusicModal } from './MapMusic.tsx';
+import { CameraViewer } from '../camera/CameraViewer.tsx';
+import { PHONE_LIVE } from '../camera/live.ts';
 import { MapDinner } from './MapDinner.tsx';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
 import {
@@ -2154,6 +2156,8 @@ export function Map() {
   const [activeMediaId, setActiveMediaId] = useState<string | null>(null);
   const [activeMusic, setActiveMusic] = useState<MapDevice | null>(null);
   const [activeCamera, setActiveCamera] = useState<MapDevice | null>(null);
+  // THE DÉISE: a camera that cannot play live falls back to the picture-by-picture viewer.
+  const [pictureCamera, setPictureCamera] = useState<string | null>(null);
   const [activeRemoteId, setActiveRemoteId] = useState<string | null>(null);
   const [openRoomId, setOpenRoomId] = useState<string | null>(null);
   const [busySpell, setBusySpell] = useState<string | null>(null);
@@ -2409,7 +2413,21 @@ export function Map() {
         onRoomClose={closeRoomFlap}
         onCloseCard={clearRoomActivity}
       />
-      {activeCamera ? (
+      {activeCamera && pictureCamera !== activeCamera.entity_id ? (
+        <CameraViewer
+          cameras={state.devices.filter((device) => device.kind === 'camera')}
+          entityId={activeCamera.entity_id}
+          surface="phone"
+          transport={PHONE_LIVE}
+          onPick={(entityId) => {
+            const next = state.devices.find((device) => device.entity_id === entityId);
+            if (next) setActiveCamera(next);
+          }}
+          onClose={() => setActiveCamera(null)}
+          onUnsupported={(device) => setPictureCamera(device.entity_id)}
+        />
+      ) : null}
+      {activeCamera && pictureCamera === activeCamera.entity_id ? (
         <MapCameraModal
           key={activeCamera.entity_id}
           device={activeCamera}

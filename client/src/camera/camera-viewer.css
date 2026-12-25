@@ -1,0 +1,99 @@
+/* THE DÉISE: the live camera viewer (CameraViewer.tsx). Mockup: var/mockup-camera.html.
+   The panel is a cream card, so its text takes --ink*; the notices sit on the dark video veil, so they take --on-bg*. */
+
+/* ---- the wall: a big card over THE HOUSE, inside the 1920×1080 stage ---- */
+.cam-wall-scrim {
+  position: fixed; inset: 0; z-index: 60;
+  background: var(--cam-veil);
+}
+.cam-view-wall {
+  position: absolute; left: 150px; top: 36px; width: 1620px; height: 1008px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 16px; padding: 20px 28px;
+  background: var(--surface); color: var(--ink);
+  border: var(--border) solid var(--line); border-radius: 10px;
+  box-shadow: 0 30px 80px var(--cam-shadow);
+  outline: none;
+}
+.cam-view-wall .cam-head, .cam-view-wall .cam-foot { display: flex; align-items: center; gap: 20px; min-height: 72px; }
+.cam-view-wall h2 { margin: 0; font: 600 34px/1 var(--display); letter-spacing: .22em; color: var(--ink); white-space: nowrap; }
+.cam-grow { flex: 1; }
+.cam-pill {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: var(--radius-pill);
+  font: 700 20px/1 var(--body); letter-spacing: .14em; white-space: nowrap;
+}
+.cam-pill.is-live { background: var(--live); color: var(--live-ink); }
+.cam-pill.is-live i { width: 12px; height: 12px; border-radius: 50%; background: var(--live-ink); animation: cam-pulse 1.4s ease-in-out infinite; }
+.cam-pill.is-wait { background: var(--surface-3); color: var(--ink); }
+.cam-pill.is-off { background: var(--surface-3); color: var(--ink-2); }
+@keyframes cam-pulse { 50% { opacity: .25; } }
+.cam-when { font: italic 24px/1 var(--body); color: var(--ink-2); white-space: nowrap; }
+.cam-close {
+  flex: none; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center;
+  border: var(--border) solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer;
+}
+.cam-close svg { width: 30px; height: 30px; stroke: currentColor; stroke-width: 3; fill: none; pointer-events: none; }
+.cam-keep {
+  flex: none; min-height: 72px; padding: 0 30px; border: 0; border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--on-bg); font: 600 24px/1 var(--body); cursor: pointer;
+}
+.cam-video { position: relative; flex: none; width: 1564px; height: 792px; margin: 0 auto; border-radius: 6px; overflow: hidden; background: var(--cam-black); }
+.cam-still, .cam-feed { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.cam-feed { opacity: 0; }
+.cam-video.is-live .cam-feed { opacity: 1; }
+.cam-video.is-live .cam-still { visibility: hidden; }
+.cam-veil {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 0 40px; text-align: center; background: var(--cam-veil); color: var(--on-bg);
+}
+.cam-veil p { margin: 0; max-width: 800px; font-size: 24px; line-height: 1.35; color: var(--on-bg-2); }
+.cam-veil .cam-veil-big { font: 40px/1.2 var(--display); color: var(--on-bg); }
+.cam-again {
+  margin-top: 12px; min-height: 72px; padding: 0 40px; border-radius: var(--radius-pill);
+  border: var(--border) solid var(--on-bg); background: transparent; color: var(--on-bg); font: 600 26px/1 var(--body); cursor: pointer;
+}
+.cam-spin { width: 64px; height: 64px; border-radius: 50%; border: 6px solid var(--on-bg-3); border-top-color: var(--on-bg); animation: cam-turn 1s linear infinite; }
+@keyframes cam-turn { to { transform: rotate(1turn); } }
+.cam-tab {
+  display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 24px; border-radius: var(--radius-pill);
+  border: var(--border) solid var(--line-soft); background: var(--surface); color: var(--ink);
+  font: 22px/1.1 var(--body); text-align: left; cursor: pointer;
+}
+.cam-tab b { display: block; font-weight: 600; }
+.cam-tab .cam-bat { display: block; font-size: 20px; font-style: italic; color: var(--ink-2); }
+.cam-tab.is-on { border-color: var(--accent); background: var(--surface-3); }
+.cam-eye { font-size: 26px; color: var(--accent); }
+.cam-hint { font: italic 20px/1 var(--body); color: var(--ink-2); white-space: nowrap; }
+
+/* ---- the phone: a sheet over The House ---- */
+.cam-phone-scrim { position: fixed; inset: 0; z-index: 80; background: var(--cam-veil); }
+.cam-view-phone {
+  position: absolute; left: 0; right: 0; top: max(44px, env(safe-area-inset-top)); bottom: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 14px; padding: 14px 16px calc(24px + env(safe-area-inset-bottom));
+  background: var(--surface); color: var(--ink); border-radius: 18px 18px 0 0; outline: none;
+  max-width: 720px; margin: 0 auto;
+}
+.cam-back { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent-ink); font: 17px var(--body); cursor: pointer; }
+.cam-view-phone .cam-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cam-view-phone h2 { margin: 0; font: 600 20px/1 var(--display); letter-spacing: .2em; color: var(--ink); }
+.cam-view-phone .cam-pill { font-size: 13px; padding: 7px 11px; gap: 7px; }
+.cam-view-phone .cam-pill.is-live i { width: 8px; height: 8px; }
+.cam-view-phone .cam-when { font-size: 16px; }
+.cam-view-phone .cam-video { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.cam-view-phone .cam-veil { padding: 0 16px; gap: 8px; }
+.cam-view-phone .cam-veil p { font-size: 15px; }
+.cam-view-phone .cam-veil .cam-veil-big { font-size: 20px; }
+.cam-view-phone .cam-again { min-height: 44px; padding: 0 22px; font-size: 16px; margin-top: 4px; }
+.cam-view-phone .cam-spin { width: 36px; height: 36px; border-width: 4px; }
+.cam-view-phone .cam-keep { min-height: 48px; font-size: 17px; }
+.cam-list { display: flex; flex-direction: column; gap: 8px; }
+.cam-row {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--line-soft); background: var(--surface); color: var(--ink); font: 17px var(--body); text-align: left; cursor: pointer;
+}
+.cam-row .cam-eye { font-size: 18px; }
+.cam-row .cam-bat { margin-left: auto; font-size: 15px; font-style: italic; color: var(--ink-2); }
+.cam-row.is-on { border-color: var(--accent); background: var(--surface-3); }
+.cam-stop {
+  margin-top: auto; min-height: 52px; border: 0; border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--on-bg); font: 600 18px var(--body); cursor: pointer;
+}

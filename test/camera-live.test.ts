@@ -119,3 +119,18 @@ describe('THE DÉISE live camera views', () => {
     expect(parseOffer(`v=0${'x'.repeat(40_000)}`)).toBeNull();
   });
 });
+
+describe('THE DÉISE live camera viewer rules', () => {
+  test('names, lengths and the countdown', async () => {
+    const { cameraName, liveLength, timeLeft, WIRED_LIVE_MS, BATTERY_LIVE_MS } = await import('../client/src/camera/CameraViewer.tsx');
+    expect(cameraName('Front Door Live view')).toBe('Front Door');
+    expect(cameraName('Backyard Last recording')).toBe('Backyard');
+    expect(cameraName('Porch')).toBe('Porch');
+    const camera = { entity_id: 'camera.backyard_live_view', kind: 'camera', display_name: 'Backyard Live view' } as never;
+    expect(liveLength(camera)).toBe(WIRED_LIVE_MS);
+    expect(liveLength({ ...(camera as object), extra: { battery: 72 } } as never)).toBe(BATTERY_LIVE_MS);
+    expect(timeLeft(119_400)).toBe('2:00');
+    expect(timeLeft(24_000)).toBe('0:24');
+    expect(timeLeft(-5)).toBe('0:00');
+  });
+});

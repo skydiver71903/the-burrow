@@ -748,6 +748,13 @@ function thermostatExtra(state: HAState | undefined): { inside?: number; target?
   return { inside, ...(target !== undefined ? { target } : {}), ...range, ...(action ? { action } : {}) };
 }
 
+/** THE DÉISE: a battery camera's charge, read from Ring's `sensor.<camera>_battery` (none for a wired one). */
+function cameraExtra(entityId: string, client?: HomeAssistantClient): { battery: number } | undefined {
+  const slug = entityId.replace(/^camera\./, '').replace(/_(live_view|last_recording)$/, '');
+  const raw = Number(client?.getState(`sensor.${slug}_battery`)?.state);
+  return Number.isFinite(raw) && raw >= 0 && raw <= 100 ? { battery: Math.round(raw) } : undefined;
+}
+
 function mapDevice(
   entity: MapEntityRow,
   haState: HAState | undefined,
@@ -760,7 +767,9 @@ function mapDevice(
       ? { open: haState?.state === 'on' || haState?.state === 'open' }
       : entity.kind === 'temp' && entity.entity_id.startsWith('climate.')
         ? thermostatExtra(haState)
-        : undefined;
+        : entity.kind === 'camera'
+          ? cameraExtra(entity.entity_id, client)
+          : undefined;
   return {
     entity_id: entity.entity_id,
     kind: entity.kind,

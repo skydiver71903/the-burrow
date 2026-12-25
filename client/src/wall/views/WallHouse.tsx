@@ -22,6 +22,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetSt
 import { api, type MapDevice, type MapMediaAction, type MapPanelBlock, type MapRemoteCommand, type MapRoom, type MapSpell, type MapSpellVerb } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
 import type { MapSnapshotCard } from '../../screens/Map.tsx';
+import { CameraViewer } from '../../camera/CameraViewer.tsx';
+import { WALL_LIVE } from '../../camera/live.ts';
 import {
   houseTook,
   panelMapStateFromBlock,
@@ -242,6 +244,8 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
   const [refusalCard, setRefusalCard] = useState<string | null>(null);
   const [activeMediaId, setActiveMediaId] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<MapSnapshotCard | null>(null);
+  // THE DÉISE: the camera playing live in the big viewer (camera/CameraViewer.tsx), or null.
+  const [liveCam, setLiveCam] = useState<string | null>(null);
   const [cardPlace, setCardPlace] = useState<WallMapCardPlace | null>(null);
   const [spellBusy, setSpellBusy] = useState<string | null>(null);
   const mounted = useRef(true);
@@ -321,11 +325,13 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
   const cardRef = useRef<HTMLElement | null>(null);
   const houseRef = useRef<HTMLDivElement | null>(null);
   const heldFor = useRef<string | null>(null);
-  const openFor = activeMediaId && current(activeMediaId)
-    ? activeMediaId
-    : snapshot && current(snapshot.entityId)
-      ? snapshot.entityId
-      : null;
+  const openFor = liveCam && current(liveCam)
+    ? liveCam
+    : activeMediaId && current(activeMediaId)
+      ? activeMediaId
+      : snapshot && current(snapshot.entityId)
+        ? snapshot.entityId
+        : null;
   const openNow = useRef(openFor);
   openNow.current = openFor;
 
@@ -335,13 +341,14 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
     if (!state) return;
     const has = (entityId: string) => state.devices.some((device) => device.entity_id === entityId);
     if (activeMediaId && !has(activeMediaId)) setActiveMediaId(null);
+    if (liveCam && !has(liveCam)) setLiveCam(null);
     if (snapshot && !has(snapshot.entityId)) {
       snapshotRequest.current += 1;
       if (snapshotUrl.current) URL.revokeObjectURL(snapshotUrl.current);
       snapshotUrl.current = null;
       setSnapshot(null);
     }
-  }, [state, activeMediaId, snapshot]);
+  }, [state, activeMediaId, snapshot, liveCam]);
   useLayoutEffect(() => {
     const card = openFor ? cardRef.current : null;
     const top = houseRef.current?.parentElement ?? null;
@@ -463,35 +470,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
   function closeCard() {
     closeSnapshot();
     setActiveMediaId(null);
-  }
-
-  async function openSnapshot(device: MapDevice) {
-    if (leavingNow.current) return;
-    const request = snapshotRequest.current + 1;
-    snapshotRequest.current = request;
-    if (snapshotUrl.current) URL.revokeObjectURL(snapshotUrl.current);
-    snapshotUrl.current = null;
-    setActiveMediaId(null);
-    setSnapshot({ entityId: device.entity_id, name: device.display_name, src: null, loading: true, problem: '' });
-    markBusy(device.entity_id, true);
-    try {
-      const blob = await api.panelMapSnapshot(device.entity_id);
-      if (!mounted.current || snapshotRequest.current !== request) return;
-      const src = URL.createObjectURL(blob);
-      snapshotUrl.current = src;
-      setSnapshot({ entityId: device.entity_id, name: device.display_name, src, loading: false, problem: '' });
-    } catch (error) {
-      if (!mounted.current || snapshotRequest.current !== request) return;
-      setSnapshot({
-        entityId: device.entity_id,
-        name: device.display_name,
-        src: null,
-        loading: false,
-        problem: error instanceof Error ? error.message : 'That eye could not see.',
-      });
-    } finally {
-      if (mounted.current) markBusy(device.entity_id, false);
-    }
+    setLiveCam(null);
   }
 
   // Leaving closes any open card first, so nothing stands over the ink while it wipes, and refuses every press after it.
@@ -637,10 +616,11 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
             setActiveMediaId(device.entity_id);
             setCardPlace(place(device, anchor));
           }}
-          onCamera={(device, anchor) => {
+          onCamera={(device) => {
             if (leavingNow.current) return;
-            setCardPlace(place(device, anchor));
-            void openSnapshot(device);
+            closeSnapshot();
+            setActiveMediaId(null);
+            setLiveCam(device.entity_id);
           }}
           card={card}
           cardPlace={card ? cardPlace : null}
@@ -649,6 +629,17 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
           refusalLine={refusal}
           cast={castShown}
         />
+        {liveCam && state && current(liveCam) ? (
+          <CameraViewer
+            cameras={state.devices.filter((device) => device.kind === 'camera')}
+            entityId={liveCam}
+            surface="wall"
+            transport={WALL_LIVE}
+            onPick={setLiveCam}
+            onClose={closeCard}
+            sectionRef={cardRef}
+          />
+        ) : null}
       </div>
     </>
   );

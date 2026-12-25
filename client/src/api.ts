@@ -11,6 +11,7 @@ import {
   settled, setRefresher, ticket, unreachable, wrote, type Sending,
 } from './kept.ts';
 import type { TodoItem, TodoPerson, TodoState } from '../../server/modules/todo/index.ts';
+import type { LiveClientConfig, LiveEvents, LiveStart } from '../../server/camera-live.ts';
 import type { ChristmasPanelBlock, ChristmasWidget, SeasonPayload } from '../../shared/christmas.ts';
 /** THE DÉISE: one news tab as the wall's /api/panel read carries it (server/modules/news). */
 export type NewsSectionView = {
@@ -694,12 +695,18 @@ export type MapDevice = {
     /** THE DÉISE: a thermostat's inside temperature, set point and hvac_action ('heating', 'idle', …). */
     inside?: number;
     target?: number;
+    /** THE DÉISE: a battery camera's charge (Ring's sensor.<camera>_battery); absent for a wired camera. */
+    battery?: number;
     /** Heat·cool (auto) mode's range, when there's no single set point. */
     low?: number;
     high?: number;
     action?: string;
   };
 };
+export type { LiveClientConfig, LiveEvents, LiveStart, LiveCandidate } from '../../server/camera-live.ts';
+/** Each live-view read gets its own address, so two in flight (a view stopped and restarted) never stand in for each other. */
+let liveReads = 0;
+function liveNonce(): number { liveReads += 1; return liveReads; }
 export type MapCommandResult =
   | { ok: true; entity?: MapDevice }
   | {
@@ -3658,6 +3665,17 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ entity_id, command }),
     }),
+  // THE DÉISE: live camera views (WebRTC through Home Assistant; server/camera-live.ts).
+  mapLiveConfig: (entityId: string) => call<LiveClientConfig>(`/api/m/map/live-config/${encodeURIComponent(entityId)}?n=${liveNonce()}`),
+  mapLiveStart: (entityId: string, offer: string) =>
+    call<LiveStart>(`/api/m/map/live/${encodeURIComponent(entityId)}`, { method: 'POST', body: JSON.stringify({ offer }) }),
+  mapLiveEvents: (session: string, after: number) => call<LiveEvents>(`/api/m/map/live-session/${session}?after=${after}&n=${liveNonce()}`),
+  mapLiveStop: (session: string) => call<{ stopped: boolean }>(`/api/m/map/live-session/${session}/stop`, { method: 'POST', body: '{}' }),
+  panelLiveConfig: (entityId: string) => call<LiveClientConfig>(`/api/panel/m/map/live-config/${encodeURIComponent(entityId)}?n=${liveNonce()}`),
+  panelLiveStart: (entityId: string, offer: string) =>
+    call<LiveStart>(`/api/panel/m/map/live/${encodeURIComponent(entityId)}`, { method: 'POST', body: JSON.stringify({ offer }) }),
+  panelLiveEvents: (session: string, after: number) => call<LiveEvents>(`/api/panel/m/map/live-session/${session}?after=${after}&n=${liveNonce()}`),
+  panelLiveStop: (session: string) => call<{ stopped: boolean }>(`/api/panel/m/map/live-session/${session}/stop`, { method: 'POST', body: '{}' }),
   async mapDeviceSnapshot(entityId: string): Promise<Blob> {
     const sent = sending(`/api/m/map/snapshot/${encodeURIComponent(entityId)}`, 'GET');
     if (!sent) return never<Blob>();

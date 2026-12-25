@@ -231,6 +231,16 @@
   --parch-stain: rgba(90,110,140,.08);
 }
 
+/* ---------------- THE DÉISE: live camera views (client/src/camera) ---------------- */
+/* The same in every theme: the LIVE badge, and the dark behind a video and its notices. */
+:root {
+  --live:        #b3261e;
+  --live-ink:    #ffffff;
+  --cam-black:   #05080d;
+  --cam-veil:    rgba(10,31,58,.62);
+  --cam-shadow:  rgba(0,0,0,.5);
+}
+
 /* ---------------- THE DÉISE: holiday frame colours (client/src/wall/frames) ---------------- */
 /* The same in every theme: lights, confetti, shamrocks and bunting, painted on the wall's ground. */
 :root {
