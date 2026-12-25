@@ -1,4 +1,5 @@
 import { HttpError } from './lib/http.ts';
+import { haLiveSocket, type HaLiveSocket } from './camera-live.ts';
 import { musicIdType } from './lib/music-identity.ts';
 import { isTimerIntent, type TimerIntent } from './modules/map/timer-start.ts';
 
@@ -834,6 +835,11 @@ export class HomeAssistantClient {
       status: response.status,
       headers: { 'content-type': 'image/jpeg' },
     });
+  }
+
+  /** A fresh, separate Home Assistant socket for one live camera view (server/camera-live.ts). */
+  liveSocket(): HaLiveSocket {
+    return haLiveSocket(this.authority, this.token, this.WebSocketCtor);
   }
 
   async stream(entityId: string): Promise<Response> {

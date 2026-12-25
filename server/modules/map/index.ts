@@ -4,7 +4,8 @@ import { audit } from '../../audit.ts';
 import { agentPerson, isAdmin } from '../../actor.ts';
 import type { Actor } from '../../auth.ts';
 import type { DB } from '../../db.ts';
-import { badRequest, forbidden, json, notFound } from '../../lib/http.ts';
+import { badRequest, forbidden, HttpError, json, notFound } from '../../lib/http.ts';
+import { cameraLive, LiveError, parseOffer, type LiveStart } from '../../camera-live.ts';
 import { now } from '../../lib/ids.ts';
 import { inNets, wallNets } from '../../lib/nets.ts';
 import { exactKeys, fileText, jsonArray, validIso } from '../../lib/restore.ts';
@@ -1313,6 +1314,53 @@ async function remote(
   };
 }
 
+/* THE DÉISE: live camera views (server/camera-live.ts). The video goes from Ring to the screen; this only carries
+   the offer, the answer and the candidates, with the house token kept on the box. */
+function cameraRow(db: DB, entityId: unknown): MapEntityRow {
+  const row = entity(db, entityId);
+  if (row.kind !== 'camera') throw badRequest('that is not a camera');
+  return row;
+}
+
+function liveRefused(error: unknown): HttpError {
+  if (error instanceof HttpError) return error;
+  const message = error instanceof LiveError ? error.message : 'the camera could not start';
+  return new HttpError(502, message, 'camera_live');
+}
+
+async function liveConfig(db: DB, entityId: unknown): Promise<Response> {
+  const row = cameraRow(db, entityId);
+  const client = await requiredHomeAssistant();
+  try {
+    return json(await cameraLive.config(() => client.liveSocket(), row.entity_id));
+  } catch (error) {
+    throw liveRefused(error);
+  }
+}
+
+async function liveStart(
+  db: DB,
+  owner: string,
+  entityId: unknown,
+  offer: unknown,
+): Promise<{ entity: string; view: LiveStart }> {
+  const row = cameraRow(db, entityId);
+  const sdp = parseOffer(offer);
+  if (!sdp) throw badRequest('expected a WebRTC offer');
+  const client = await requiredHomeAssistant();
+  try {
+    return { entity: row.entity_id, view: await cameraLive.start(() => client.liveSocket(), owner, row.entity_id, sdp) };
+  } catch (error) {
+    throw liveRefused(error);
+  }
+}
+
+function liveEvents(owner: string, id: string, after: string | null): Response {
+  const events = cameraLive.events(owner, id, Number(after ?? 0));
+  if (!events) throw notFound('that live view has ended');
+  return json(events);
+}
+
 async function snapshot(db: DB, entityId: unknown): Promise<Response> {
   const row = entity(db, entityId);
   if (row.kind !== 'camera') throw badRequest('that is not a camera');
@@ -1676,6 +1724,36 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     return json(cast.result);
   }
 
+  if (ctx.method === 'GET' && ctx.subPath.startsWith('/live-config/')) {
+    const entityId = decodeURIComponent(ctx.subPath.slice('/live-config/'.length));
+    panelDevice(ctx.db, entityId);
+    return liveConfig(ctx.db, entityId);
+  }
+
+  if (ctx.method === 'POST' && ctx.subPath.startsWith('/live/')) {
+    const nets = wallNets() ?? '127.0.0.1,::1';
+    if (!inNets(ctx.ip || '127.0.0.1', nets)) throw notFound();
+    const entityId = decodeURIComponent(ctx.subPath.slice('/live/'.length));
+    panelDevice(ctx.db, entityId);
+    const body = await panelBody(ctx);
+    const started = await liveStart(ctx.db, 'panel', entityId, body.offer);
+    auditPanel(ctx.db, 'map.panel.camera.live', started.entity, { session: started.view.session });
+    return json(started.view);
+  }
+
+  const liveSession = ctx.subPath.match(/^\/live-session\/([0-9a-f-]{36})(\/stop)?$/);
+  if (liveSession && ctx.method === 'GET' && !liveSession[2]) {
+    return liveEvents('panel', liveSession[1]!, new URL(ctx.req.url).searchParams.get('after'));
+  }
+  if (liveSession && ctx.method === 'POST' && liveSession[2]) {
+    const nets = wallNets() ?? '127.0.0.1,::1';
+    if (!inNets(ctx.ip || '127.0.0.1', nets)) throw notFound();
+    const entity = cameraLive.entityOf('panel', liveSession[1]!);
+    const stopped = cameraLive.stop('panel', liveSession[1]!);
+    if (stopped) auditPanel(ctx.db, 'map.panel.camera.live.stop', entity ?? '', { session: liveSession[1] });
+    return json({ stopped });
+  }
+
   if (ctx.method === 'GET' && ctx.subPath.startsWith('/snapshot/')) {
     const entityId = decodeURIComponent(ctx.subPath.slice('/snapshot/'.length));
     panelDevice(ctx.db, entityId);
@@ -1867,6 +1945,42 @@ export const map: BurrowModule = {
       path: '/stream/:entityId',
       scope: 'map:read',
       handler: (ctx) => stream(ctx.db, ctx.params.entityId),
+    },
+    {
+      method: 'GET',
+      path: '/live-config/:entityId',
+      scope: 'map:read',
+      handler: (ctx) => liveConfig(ctx.db, ctx.params.entityId),
+    },
+    {
+      method: 'POST',
+      path: '/live/:entityId',
+      scope: 'map:read',
+      handler: async (ctx) => {
+        const body = await ctx.body<Record<string, unknown>>();
+        const started = await liveStart(ctx.db, actorKey(ctx.actor), ctx.params.entityId, body?.offer);
+        audit(ctx.db, ctx.actor, 'map.camera.live', started.entity, { session: started.view.session });
+        return json(started.view);
+      },
+    },
+    {
+      method: 'GET',
+      path: '/live-session/:id',
+      scope: 'map:read',
+      handler: (ctx) => liveEvents(actorKey(ctx.actor), String(ctx.params.id), ctx.url.searchParams.get('after')),
+    },
+    {
+      method: 'POST',
+      path: '/live-session/:id/stop',
+      scope: 'map:read',
+      handler: (ctx) => {
+        const owner = actorKey(ctx.actor);
+        const id = String(ctx.params.id);
+        const entity = cameraLive.entityOf(owner, id);
+        const stopped = cameraLive.stop(owner, id);
+        if (stopped) audit(ctx.db, ctx.actor, 'map.camera.live.stop', entity ?? '', { session: id });
+        return json({ stopped });
+      },
     },
     {
       method: 'GET',

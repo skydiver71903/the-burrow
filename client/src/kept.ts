@@ -74,6 +74,7 @@ const NEVER_KEPT: readonly AddressRule[] = [
   { path: '/api/m/prayer/gc' }, { prefix: '/api/m/prayer/gc/' },               // the parents' GC list
   { path: '/api/m/map/state' }, { path: '/api/m/map/controls' }, { prefix: '/api/m/map/music/' },  // live devices, catalogue
   { prefix: '/api/m/map/snapshot/' }, { prefix: '/api/m/map/stream/' },        // camera frames
+  { prefix: '/api/m/map/live-config/' }, { prefix: '/api/m/map/live-session/' },  // live camera views (THE DÉISE)
   { path: '/api/m/music/rooms' },                                              // the speakers' play state
   { path: '/api/m/school/draft' },                                             // a School draft (its rev)
   { prefix: '/api/m/videos/uploads/' }, { path: '/api/media' }, { prefix: '/api/media/' },   // upload offsets, media
