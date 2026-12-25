@@ -437,17 +437,6 @@ function MapDeviceActions({
           Rename
         </button>
       ) : null}
-      {device.room !== null && onToggleHero ? (
-        <button
-          className="ad-button btn btn-quiet"
-          type="button"
-          aria-pressed={device.hero === 1}
-          disabled={busyEntity !== null}
-          onClick={() => onToggleHero(device)}
-        >
-          {device.hero === 1 ? 'Remove hero' : 'Make hero'}
-        </button>
-      ) : null}
       {device.room !== null && onOpenFineTune ? (
         <button
           className="ad-button btn btn-quiet"
@@ -612,7 +601,6 @@ function KeeperRoomFineTune({
         const className = [
           'ad-map-room-marker',
           `ad-map-room-marker-${candidate.kind}`,
-          candidate.hero === 1 ? 'ad-map-room-marker-hero' : '',
           candidate.entity_id === device.entity_id
             ? 'ad-map-room-marker-selected'
             : '',
@@ -659,15 +647,6 @@ function KeeperRoomFineTune({
             : device.display_name}
         </p>
         <div className="ad-actions">
-          <button
-            className="ad-button btn btn-quiet"
-            type="button"
-            aria-pressed={device.hero === 1}
-            disabled={busyEntity !== null}
-            onClick={() => onToggleHero(device)}
-          >
-            {device.hero === 1 ? 'Remove hero' : 'Make hero'}
-          </button>
           <button
             className="ad-button btn btn-quiet"
             type="button"
@@ -1008,7 +987,6 @@ export function KeeperMapEditor({
                     className={[
                       'ad-map-marker-name',
                       `ad-map-marker-name-${point.x >= 50 ? 'left' : 'right'}`,
-                      !device.hidden ? 'ad-map-marker-name-with-hero' : '',
                       dimmed ? 'ad-map-marker-name-dim' : '',
                     ].filter(Boolean).join(' ')}
                     style={keeperMarkerStyle(point)}
@@ -1017,20 +995,6 @@ export function KeeperMapEditor({
                   >
                     {device.display_name}
                   </span>
-                ) : null}
-                {!device.hidden ? (
-                  <button
-                    className={`ad-map-marker-hero-toggle ad-map-marker-hero-${point.x > 70 ? 'left' : 'right'}`}
-                    type="button"
-                    style={keeperMarkerStyle(point)}
-                    aria-label={`${device.hero === 1 ? 'Demote' : 'Promote'} ${device.display_name} ${device.hero === 1 ? 'from' : 'to'} hero`}
-                    aria-pressed={device.hero === 1}
-                    data-map-hero={device.hero === 1 ? 'true' : 'false'}
-                    disabled={busyEntity !== null}
-                    onClick={() => onToggleHero(device)}
-                  >
-                    Hero
-                  </button>
                 ) : null}
               </Fragment>
             );
