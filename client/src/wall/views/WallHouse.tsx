@@ -366,7 +366,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
   // Escape closes an open card, else leaves the way Home does (with the wipe).
   const escape = useRef(() => {});
   escape.current = () => {
-    if (snapshot || activeMediaId) closeCard();
+    if (snapshot || activeMediaId || liveCam) closeCard();
     else leaveHome();
   };
   useEffect(() => {

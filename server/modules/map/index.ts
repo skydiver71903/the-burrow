@@ -1323,6 +1323,24 @@ async function remote(
   };
 }
 
+/** THE DÉISE: move the thermostat's set point (the wall's THE HOUSE and, since Dec 27, the phone's Today). */
+async function setThermostat(
+  db: DB,
+  entityId: string,
+  body: Record<string, unknown>,
+): Promise<{ ok: boolean; message?: string; device?: unknown }> {
+  const client = await homeAssistant();
+  if (!client) return { ok: false, message: 'The house is not connected.' };
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+  try {
+    const fresh = await client.deiseThermostat(entityId, { temperature: num(body.temperature), target_temp_low: num(body.target_temp_low), target_temp_high: num(body.target_temp_high) });
+    const row = mapEntities(db, true).find((e) => e.entity_id === entityId);
+    return { ok: true, device: row ? mapDevice(row, fresh ?? client.getState(entityId), client) : undefined };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : 'The thermostat did not answer.' };
+  }
+}
+
 /* THE DÉISE: live camera views (server/camera-live.ts). The video goes from Ring to the screen; this only carries
    the offer, the answer and the candidates, with the house token kept on the box. */
 function cameraRow(db: DB, entityId: unknown): MapEntityRow {
@@ -1702,17 +1720,7 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     const body = await panelBody(ctx);
     panelDevice(ctx.db, body.entity_id);
     const entityId = String(body.entity_id);
-    const client = await homeAssistant();
-    if (!client) return json({ ok: false, message: 'The house is not connected.' });
-    const num = (v: unknown) => (typeof v === 'number' ? v : undefined);
-    let result: { ok: boolean; message?: string; device?: unknown };
-    try {
-      const fresh = await client.deiseThermostat(entityId, { temperature: num(body.temperature), target_temp_low: num(body.target_temp_low), target_temp_high: num(body.target_temp_high) });
-      const row = mapEntities(ctx.db, true).find((e) => e.entity_id === entityId);
-      result = { ok: true, device: row ? mapDevice(row, fresh ?? client.getState(entityId), client) : undefined };
-    } catch (error) {
-      result = { ok: false, message: error instanceof Error ? error.message : 'The thermostat did not answer.' };
-    }
+    const result = await setThermostat(ctx.db, entityId, body);
     auditPanel(ctx.db, 'map.panel.thermostat', entityId, { temperature: body.temperature, low: body.target_temp_low, high: body.target_temp_high, ok: result.ok });
     return json(result);
   }
@@ -1886,6 +1894,20 @@ export const map: BurrowModule = {
         const house = await homeAssistant();
         const dinner = dinnerControl(ctx, house);
         return { ...state(ctx.db, house, new Date(), isAdmin(ctx.actor)), ...(dinner ? { dinner } : {}) };
+      },
+    },
+    {
+      method: 'POST',
+      path: '/thermostat',
+      scope: 'map:write',
+      handler: async (ctx) => {
+        mine(ctx);
+        const body = (await ctx.body<Record<string, unknown>>()) ?? {};
+        const row = entity(ctx.db, body.entity_id);
+        if (row.kind !== 'temp' || !row.entity_id.startsWith('climate.')) throw badRequest('that is not a thermostat');
+        const result = await setThermostat(ctx.db, row.entity_id, body);
+        audit(ctx.db, ctx.actor, 'map.thermostat', row.entity_id, { temperature: body.temperature, low: body.target_temp_low, high: body.target_temp_high, ok: result.ok });
+        return json(result);
       },
     },
     {

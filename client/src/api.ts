@@ -3737,6 +3737,12 @@ export const api = {
       body: JSON.stringify({ entity_id, state }),
     }),
   /** THE DÉISE: the thermostat's set point from the wall's map. */
+  /** THE DÉISE (Dec 27): the thermostat from the phone's Today page; signed in, so it works away from home too. */
+  mapThermostat: (entity_id: string, temperature: number) =>
+    call<{ ok: boolean; message?: string; device?: MapDevice }>('/api/m/map/thermostat', {
+      method: 'POST',
+      body: JSON.stringify({ entity_id, temperature }),
+    }),
   panelThermostat: (entity_id: string, temperature: number) =>
     call<{ ok: boolean; message?: string; device?: MapDevice }>('/api/panel/m/map/thermostat', {
       method: 'POST',
