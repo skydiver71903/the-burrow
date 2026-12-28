@@ -10,6 +10,7 @@
     "seed": "bun server/seed.ts",
     "reset-family": "bun tools/reset-family.ts",
     "import-recipes": "bun tools/import-recipes.ts",
+    "import-freezer": "bun tools/import-freezer.ts",
     "verify-custom": "bun tools/verify-custom.ts",
     "export": "bun server/export.ts",
     "restore-drill": "bun server/restore-drill.ts",

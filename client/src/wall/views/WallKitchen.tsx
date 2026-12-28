@@ -3,7 +3,7 @@
  * Groceries and Dinner. Groceries is the list with the wall's own keyboard to add
  * to it (the same login-free add route the old wall page used); Dinner is the
  * week's dinners as the house has them; Recipes is the family's recipe book
- * (kitchen/WallRecipes.tsx).
+ * (kitchen/WallRecipes.tsx); Freezer (Dec 28) is what's in the freezer (kitchen/WallFreezer.tsx).
  */
 import { useEffect, useRef, useState } from 'react';
 import { api, type GroceryPanelState } from '../../api.ts';
@@ -13,6 +13,7 @@ import { WallViewBar } from './WallViewBar.tsx';
 import { createWallGroceryList } from './WallDay.tsx';
 import { WallRecipes } from './kitchen/WallRecipes.tsx';
 import { CookingMode } from './kitchen/CookingMode.tsx';
+import { WallFreezer } from './kitchen/WallFreezer.tsx';
 import type { Recipe } from '../../api.ts';
 import './kitchen/wall-kitchen.css';
 
@@ -20,6 +21,7 @@ export const KITCHEN_PAGES = [
   { id: 'recipes', label: 'Recipes' },
   { id: 'groceries', label: 'Groceries' },
   { id: 'dinner', label: 'Dinner' },
+  { id: 'freezer', label: 'Freezer' },
 ] as const;
 export type KitchenPage = (typeof KITCHEN_PAGES)[number]['id'];
 
@@ -43,6 +45,9 @@ export function WallKitchen({ panel, onHome }: { panel: WallPanel; onHome: () =>
       </div>
       <div className="wall-view-body wall-kitchen-body" hidden={page !== 'dinner'}>
         <KitchenDinner panel={panel} />
+      </div>
+      <div className="wall-view-body wall-kitchen-body wall-freezer-body" hidden={page !== 'freezer'}>
+        {page === 'freezer' ? <WallFreezer visible /> : null}
       </div>
     </>
   );

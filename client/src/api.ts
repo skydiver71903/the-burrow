@@ -12,6 +12,7 @@ import {
 } from './kept.ts';
 import type { TodoItem, TodoPerson, TodoState } from '../../server/modules/todo/index.ts';
 import type { LiveClientConfig, LiveEvents, LiveStart } from '../../server/camera-live.ts';
+import type { FreezerItem, FreezerState } from '../../server/modules/freezer/index.ts';
 import type { ChristmasPanelBlock, ChristmasWidget, SeasonPayload } from '../../shared/christmas.ts';
 /** THE DÉISE: one news tab as the wall's /api/panel read carries it (server/modules/news). */
 export type NewsSectionView = {
@@ -704,6 +705,7 @@ export type MapDevice = {
   };
 };
 export type { LiveClientConfig, LiveEvents, LiveStart, LiveCandidate } from '../../server/camera-live.ts';
+export type { FreezerItem, FreezerState, FreezerCategory } from '../../server/modules/freezer/index.ts';
 /** Each live-view read gets its own address, so two in flight (a view stopped and restarted) never stand in for each other. */
 let liveReads = 0;
 function liveNonce(): number { liveReads += 1; return liveReads; }
@@ -3665,6 +3667,25 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ entity_id, command }),
     }),
+  // THE DÉISE (Dec 28): the freezer, from the phone (signed in) and the wall (inside its network).
+  freezer: () => call<FreezerState>('/api/m/freezer/'),
+  freezerPutIn: (item: { name: string; category: string; qty: number | null; unit?: string }) =>
+    call<FreezerItem>('/api/m/freezer/items', { method: 'POST', body: JSON.stringify(item) }),
+  freezerUse: (id: string) => call<FreezerItem>(`/api/m/freezer/items/${encodeURIComponent(id)}/use`, { method: 'POST', body: '{}' }),
+  freezerMore: (id: string) => call<FreezerItem>(`/api/m/freezer/items/${encodeURIComponent(id)}/more`, { method: 'POST', body: '{}' }),
+  freezerToGroceries: (id: string) =>
+    call<{ ok: true; already: boolean }>(`/api/m/freezer/items/${encodeURIComponent(id)}/groceries`, { method: 'POST', body: '{}' }),
+  freezerChange: (id: string, change: Partial<{ name: string; category: string; qty: number | null; unit: string; note: string }>) =>
+    call<FreezerItem>(`/api/m/freezer/items/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(change) }),
+  freezerRemove: (id: string) => call<{ ok: true }>(`/api/m/freezer/items/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  panelFreezer: () => call<FreezerState>('/api/panel/m/freezer/state'),
+  panelFreezerPutIn: (item: { name: string; category: string; qty: number | null; unit?: string }) =>
+    call<FreezerItem>('/api/panel/m/freezer/items', { method: 'POST', body: JSON.stringify(item) }),
+  panelFreezerUse: (id: string) => call<FreezerItem>(`/api/panel/m/freezer/items/${encodeURIComponent(id)}/use`, { method: 'POST', body: '{}' }),
+  panelFreezerMore: (id: string) => call<FreezerItem>(`/api/panel/m/freezer/items/${encodeURIComponent(id)}/more`, { method: 'POST', body: '{}' }),
+  panelFreezerToGroceries: (id: string) =>
+    call<{ ok: true; already: boolean }>(`/api/panel/m/freezer/items/${encodeURIComponent(id)}/groceries`, { method: 'POST', body: '{}' }),
+  panelFreezerRemove: (id: string) => call<{ ok: true }>(`/api/panel/m/freezer/items/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   // THE DÉISE: live camera views (WebRTC through Home Assistant; server/camera-live.ts).
   mapLiveConfig: (entityId: string) => call<LiveClientConfig>(`/api/m/map/live-config/${encodeURIComponent(entityId)}?n=${liveNonce()}`),
   mapLiveStart: (entityId: string, offer: string) =>

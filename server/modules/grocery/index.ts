@@ -61,6 +61,28 @@ export function addGroceryItem(db: DB, userId: string, input: { name: unknown; q
   }).immediate();
 }
 
+/**
+ * THE DÉISE (Dec 28): put a thing on the list from elsewhere in the house (the freezer's "+ Groceries"), by a
+ * family member or the wall (addedBy null). An item already on the list is left as it is. AnyList hears at once.
+ */
+export function putOnGroceries(db: DB, rawName: string, addedBy: string | null,
+  recordAudit: (action: string, id: string, meta: Record<string, unknown>) => void): { id: string; name: string; already: boolean } {
+  const name = itemName(rawName), normName = norm(name), createdAt = now();
+  const result = db.transaction(() => {
+    const existing = db.query<{ id: string }, [string]>(
+      `SELECT id FROM grocery_items WHERE state='active' AND norm_name=? ORDER BY created_at,id LIMIT 1`,
+    ).get(normName);
+    if (existing) return { id: existing.id, name, already: true };
+    const id = rid('gri');
+    db.query(`INSERT INTO grocery_items(id,name,norm_name,qty_note,state,added_by,created_at,resolved_at)
+      VALUES(?,?,?,NULL,'active',?,?,NULL)`).run(id, name, normName, addedBy, createdAt);
+    recordAudit('grocery.item.add', id, { from: 'freezer' });
+    return { id, name, already: false };
+  }).immediate();
+  if (!result.already) kickAnyList(db);
+  return result;
+}
+
 function personFor(ctx: Ctx): string {
   return ctx.actor.kind === 'user'
     ? ctx.actor.user.id

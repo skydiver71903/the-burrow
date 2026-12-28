@@ -1,0 +1,69 @@
+/* THE DÉISE: Kitchen → Freezer on the phone (Freezer.tsx). The page sits on the ground (--on-*); the list and the
+   sheet are cream cards (--ink*). */
+.freezer-page { box-sizing: border-box; width: 100%; max-width: 980px; margin: 0 auto; padding-bottom: calc(var(--sp-7) + 60px); color: var(--on-bg); }
+.freezer-page *, .freezer-page *::before, .freezer-page *::after { box-sizing: border-box; }
+.fz-phone { display: flex; flex-direction: column; gap: 10px; padding: 0 var(--sp-4); }
+.fz-phone-top { display: flex; align-items: baseline; justify-content: space-between; }
+.fz-phone-top h2 { margin: 0; font: 600 26px/1.1 var(--display); color: var(--on-bg); }
+.fz-phone-top span { font-size: 15px; color: var(--on-bg-2); }
+.fz-search input {
+  width: 100%; min-height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font: 17px var(--body);
+}
+.fz-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.fz-chips.is-wrap { flex-wrap: wrap; overflow: visible; }
+.fz-chips button {
+  flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line);
+  background: transparent; color: var(--on-bg); font: 15px var(--body); cursor: pointer;
+}
+.fz-chips button.is-on { background: var(--accent); border-color: var(--accent); color: var(--on-bg); }
+.fz-sheet .fz-chips button { color: var(--ink); border-color: var(--line-soft); }
+.fz-sheet .fz-chips button.is-on { color: var(--on-bg); border-color: var(--accent); }
+.fz-putin {
+  min-height: 52px; border: 0; border-radius: 26px; background: var(--accent); color: var(--on-bg);
+  font: 600 18px var(--body); cursor: pointer;
+}
+.fz-putin:disabled { opacity: .5; cursor: default; }
+.fz-last, .fz-problem { margin: 0; font-size: 15px; color: var(--on-bg-2); }
+.fz-last button { padding: 0; border: 0; background: none; color: var(--on-bg); font: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; }
+.fz-card { background: var(--surface); color: var(--ink); border-radius: 10px; padding: 4px 14px 10px; }
+.fz-card h3 { margin: 0; padding: 14px 0 4px; font: 600 12px/1 var(--body); letter-spacing: .2em; color: var(--accent-ink); }
+.fz-row { display: flex; align-items: center; gap: 8px; min-height: 52px; border-bottom: 1px solid var(--line-soft); }
+.fz-name {
+  flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; text-align: left;
+  font: 17px/1.2 var(--body); color: var(--ink); cursor: pointer;
+}
+.fz-name em { margin-left: 6px; font-size: 14px; color: var(--ink-2); }
+.fz-n { width: 34px; text-align: center; font: 600 19px var(--display); color: var(--ink); }
+.fz-step {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--accent);
+  background: var(--surface); color: var(--accent); font: 22px/1 var(--body); cursor: pointer; touch-action: manipulation;
+}
+.fz-row.is-out .fz-name { color: var(--ink-2); text-decoration: line-through; }
+.fz-pill {
+  flex: none; min-height: 40px; padding: 0 12px; border-radius: 20px; border: 1.5px solid var(--accent);
+  background: var(--surface); color: var(--accent); font: 600 14px var(--body); cursor: pointer;
+}
+.fz-pill.is-quiet { border-color: var(--line-soft); color: var(--ink-2); }
+.fz-none { margin: 14px 0; color: var(--ink-2); font-size: 16px; }
+.fz-sheet-scrim { position: fixed; inset: 0; z-index: 80; background: var(--cam-veil); }
+.fz-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; max-width: 720px; margin: 0 auto; max-height: 92dvh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 12px; padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
+  background: var(--surface); color: var(--ink); border-radius: 18px 18px 0 0;
+}
+.fz-sheet header { display: flex; align-items: center; justify-content: space-between; }
+.fz-sheet h2 { margin: 0; font: 600 22px var(--display); color: var(--ink); }
+.fz-sheet-close { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--accent-ink); font: 17px var(--body); cursor: pointer; }
+.fz-sheet label { display: block; flex: 1; min-width: 0; font: 600 14px var(--body); color: var(--ink-2); }
+.fz-sheet label em { font-weight: 400; }
+.fz-sheet input {
+  display: block; width: 100%; min-width: 0; margin-top: 6px; min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); font: 17px var(--body);
+}
+.fz-sheet-row { display: flex; gap: 12px; }
+.fz-sheet-ask { margin: 4px 0 0; font: 600 14px var(--body); color: var(--ink-2); }
+.fz-sheet .fz-problem { color: var(--ink); }
+.fz-remove { min-height: 44px; border: 0; background: none; color: var(--ink-2); font: 16px var(--body); text-decoration: underline; cursor: pointer; }
+.fz-sheet-scrim *, .fz-sheet-scrim *::before, .fz-sheet-scrim *::after { box-sizing: border-box; }
+.fz-step .fz-step-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }

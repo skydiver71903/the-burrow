@@ -8,6 +8,7 @@ import { calendar } from './calendar/index.ts';
 import { music } from './music/index.ts';
 import { pensieve } from './pensieve/index.ts';
 import { todo } from './todo/index.ts';
+import { freezer } from './freezer/index.ts';
 import { map } from './map/index.ts';
 import { news } from './news/index.ts';
 import { weather } from './weather/index.ts';
@@ -22,7 +23,7 @@ import { recipes } from './recipes/index.ts';
  * navigation, the home screen, the wall panel and the export — with no other
  * edit anywhere in the codebase. (ISC-42)
  */
-export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, recipes, calendar, music, pensieve, todo, map, news, weather, clock];
+export const MODULES: BurrowModule[] = [scriptorium, owlery, grocery, recipes, freezer, calendar, music, pensieve, todo, map, news, weather, clock];
 
 // Tasks asks the registered modules for the daily habits they keep (the contract's `dailyHabits`).
 habitsFrom(() => MODULES);

@@ -18,11 +18,12 @@ const ALL_KINDS = Object.keys(KIND_WORDS) as RecipeKind[];
 type Screen = { at: 'book' } | { at: 'recipe'; id: string } | { at: 'edit'; id: string | null };
 
 /** The Kitchen's two pages, side by side at the top of each. */
-export function KitchenSwitch({ on, go }: { on: 'recipes' | 'grocery'; go: (path: string) => void }) {
+export function KitchenSwitch({ on, go }: { on: 'recipes' | 'grocery' | 'freezer'; go: (path: string) => void }) {
   return (
     <nav className="kitchen-switch" aria-label="Kitchen">
       <button type="button" className={on === 'recipes' ? 'is-on' : ''} aria-pressed={on === 'recipes'} onClick={() => go('/recipes')}>Recipes</button>
       <button type="button" className={on === 'grocery' ? 'is-on' : ''} aria-pressed={on === 'grocery'} onClick={() => go('/grocery')}>Groceries</button>
+      <button type="button" className={on === 'freezer' ? 'is-on' : ''} aria-pressed={on === 'freezer'} onClick={() => go('/freezer')}>Freezer</button>
     </nav>
   );
 }
