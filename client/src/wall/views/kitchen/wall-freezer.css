@@ -116,3 +116,7 @@
 .wall-fz-typegrid { align-self: stretch; display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin: 6px 0 10px; }
 .wall-fz-typegrid .wall-todo-chip { justify-content: center; padding: 0 12px; min-height: 76px; }
 .wall-fz-back { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; min-height: 76px; padding: 0 24px; border-radius: 14px; border: 2px solid var(--line-soft); font: 600 24px var(--body); color: var(--ink); cursor: pointer; }
+.wall-fz-suggest { align-self: stretch; display: flex; align-items: center; gap: 14px; min-height: 68px; margin: 16px 0 18px; overflow: hidden; }
+.wall-fz-suggest .wall-todo-chip { flex: none; padding: 0 26px; }
+.wall-fz-suggest .wall-fz-found { margin: 0; }
+.wall-todo-sheet-foot .wall-fz-found { margin: 0; min-height: 0; }

@@ -85,3 +85,8 @@
 .fz-ask h2 { margin: 0; font: 600 22px/1.25 var(--display); color: var(--ink); }
 .fz-ask p { margin: 0 0 4px; font-size: 16px; color: var(--ink-2); }
 .fz-ask-wide { min-height: 50px; font-size: 16px; }
+.fz-suggest { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
+.fz-suggest button {
+  min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); font: 15px var(--body); cursor: pointer;
+}

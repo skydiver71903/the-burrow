@@ -16,7 +16,7 @@ import { useWallHold } from '../../hold.ts';
 import { StepIcon } from '../../../freezer/StepIcon.tsx';
 import { PlaceIcon } from '../../../freezer/PlaceIcon.tsx';
 import {
-  countText, guessShelf, matches, PLACE_NAME, presentShelves, ranOut, SHELF_SHORT, shelves, stockCount, wasLast,
+  countText, guessShelf, matches, PLACE_NAME, presentShelves, ranOut, SHELF_SHORT, shelves, stockCount, suggest, wasLast,
   type LastStep,
 } from '../../../freezer/shared.ts';
 import '../../home/todo-card.css';
@@ -297,7 +297,7 @@ function FreezerSearchSheet({ state, start, onClose, onShow }: {
   const [text, setText] = useState(start);
   useWallHold(true, 'searching the ingredients', text);
   const found = (state?.items ?? []).filter((i) => i.qty !== 0 && text.trim() && matches(i, text));
-  const preview = found.slice(0, 4).map((i) => `${i.name} (${PLACE_NAME[i.place]})`).join(' · ');
+  const ideas = suggest(state, text, 5);
   return (
     <div className="wall-todo-scrim wall-fz-scrim" role="presentation">
       <section className="wall-todo-sheet" role="dialog" aria-modal="true" aria-label="Search the ingredients">
@@ -306,12 +306,15 @@ function FreezerSearchSheet({ state, start, onClose, onShow }: {
           <button type="button" className="wall-todo-close" aria-label="Close" onClick={onClose}><CloseIcon /></button>
         </header>
         <div className={`wall-todo-field${text ? '' : ' is-empty'}`} aria-live="polite">{text || 'Type part of a name: chick, sausage, milk…'}</div>
-        <p className="wall-fz-found" role="status">
-          {!text.trim() ? 'The freezer, the fridge and the pantry, all at once.' : found.length === 0 ? 'Nothing matches yet.' : `${found.length} ${found.length === 1 ? 'thing matches' : 'things match'}: ${preview}${found.length > 4 ? ' …' : ''}`}
-        </p>
+        <div className="wall-fz-suggest" role="group" aria-label="Suggestions">
+          {!text.trim() ? <span className="wall-fz-found">Start typing: suggestions from what's in the house show here.</span>
+            : ideas.length ? ideas.map((idea) => (
+              <button key={idea} type="button" className="wall-todo-chip" onClick={() => onShow(idea)}>{idea}</button>
+            )) : <span className="wall-fz-found">Nothing in the house matches “{text.trim()}”.</span>}
+        </div>
         <Keyboard value={text} onChange={setText} max={40} label="Keyboard for the ingredients search" />
         <div className="wall-todo-sheet-foot">
-          <span />
+          <span className="wall-fz-found" role="status">{text.trim() ? `${found.length} ${found.length === 1 ? 'thing matches' : 'things match'}` : ''}</span>
           <button type="button" className="wall-todo-go" disabled={!text.trim()} onClick={() => onShow(text.trim())}>
             {found.length ? `Show ${found.length}` : 'Show'}
           </button>

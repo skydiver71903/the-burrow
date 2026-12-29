@@ -98,3 +98,34 @@ export function guessShelf(name: string): string | null {
   for (const [pattern, id] of GUESSES) if (pattern.test(n)) return id;
   return null;
 }
+
+/**
+ * Suggestions while typing a search: first the whole words in the house's names that start with what's typed
+ * ("chi" → "chicken", which finds every chicken thing), then the names themselves, names that start with it first.
+ * Only what is actually in the freezer, the fridge or the pantry is ever suggested.
+ */
+export function suggest(state: FreezerState | null, typed: string, most = 6): string[] {
+  const asked = words(typed);
+  if (!state || !asked.length) return [];
+  const lastWord = asked[asked.length - 1]!;
+  const before = asked.slice(0, -1);
+  const stocked = state.items.filter((i) => i.qty !== 0);
+  const wordCount = new Map<string, number>();
+  for (const item of stocked) {
+    const have = words(item.name);
+    if (!before.every((w) => have.some((h) => h.startsWith(w)))) continue;
+    for (const w of new Set(have)) if (w.length > 2 && w.startsWith(lastWord) && w !== lastWord) wordCount.set(w, (wordCount.get(w) ?? 0) + 1);
+  }
+  const wordsFirst = [...wordCount.entries()]
+    .filter(([, n]) => n > 1)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([w]) => [...before, w].join(' '));
+  const names = [...new Set(stocked.filter((i) => matches(i, typed)).map((i) => i.name))]
+    .sort((a, b) => Number(!a.toLowerCase().startsWith(typed.trim().toLowerCase())) - Number(!b.toLowerCase().startsWith(typed.trim().toLowerCase())) || a.localeCompare(b));
+  const out: string[] = [];
+  for (const s of [...wordsFirst.slice(0, 2), ...names]) {
+    if (!out.some((o) => o.toLowerCase() === s.toLowerCase())) out.push(s);
+    if (out.length === most) break;
+  }
+  return out;
+}

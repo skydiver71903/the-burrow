@@ -10,7 +10,7 @@ import { api, type FreezerItem, type FreezerState } from '../api.ts';
 import { Masthead } from '../ui.tsx';
 import { KitchenSwitch } from './Recipes.tsx';
 import { StepIcon } from '../freezer/StepIcon.tsx';
-import { countText, guessShelf, PLACE_NAME, presentShelves, ranOut, shelves, stockCount, wasLast, type LastStep } from '../freezer/shared.ts';
+import { countText, guessShelf, PLACE_NAME, presentShelves, ranOut, shelves, stockCount, suggest, wasLast, type LastStep } from '../freezer/shared.ts';
 import { PlaceIcon } from '../freezer/PlaceIcon.tsx';
 import './freezer.css';
 
@@ -26,6 +26,7 @@ export function Freezer({ go }: { go: (path: string) => void }) {
   const [said, setSaid] = useState('');
   const [place, setPlace] = useState<string | null>(null);
   const [asking, setAsking] = useState<FreezerItem | null>(null);
+  const [typing, setTyping] = useState(false);
 
   const read = () => api.freezer().then((next) => { setState(next); setProblem(''); })
     .catch((error) => setProblem(error instanceof Error ? error.message : 'The freezer list did not answer.'));
@@ -111,8 +112,16 @@ export function Freezer({ go }: { go: (path: string) => void }) {
           ))}
         </div>
         <div className="fz-search">
-          <input type="search" aria-label="Search the ingredients" placeholder="Search the freezer, fridge and pantry" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" aria-label="Search the ingredients" placeholder="Search the freezer, fridge and pantry" value={query}
+            onChange={(e) => { setQuery(e.target.value); setTyping(true); }} onKeyDown={(e) => { if (e.key === 'Enter') setTyping(false); }} />
         </div>
+        {typing && query.trim() ? (
+          <div className="fz-suggest" role="group" aria-label="Suggestions">
+            {suggest(state, query).map((idea) => (
+              <button key={idea} type="button" onClick={() => { setQuery(idea); setTyping(false); }}>{idea}</button>
+            ))}
+          </div>
+        ) : null}
         {chips.length > 0 ? (
           <div className="fz-chips" role="group" aria-label="Kinds of food">
             <button type="button" className={shelf === null ? 'is-on' : ''} aria-pressed={shelf === null} onClick={() => setShelf(null)}>All</button>

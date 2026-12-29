@@ -13,7 +13,7 @@ import type { RestorePeople } from '../server/module.ts';
 import { freezer, type FreezerItem, type FreezerState } from '../server/modules/freezer/index.ts';
 import { seedUsers } from '../server/seed.ts';
 import { freezerPages, FREEZER_COLUMN_ROWS } from '../client/src/wall/views/kitchen/WallFreezer.tsx';
-import { guessShelf, matches, ranOut, shelves } from '../client/src/freezer/shared.ts';
+import { guessShelf, matches, ranOut, shelves, suggest } from '../client/src/freezer/shared.ts';
 import { importFreezer } from '../tools/import-freezer.ts';
 
 type App = ReturnType<typeof createApp>;
@@ -66,6 +66,16 @@ describe('THE DÉISE freezer', () => {
     const moved = await (await call(app, `/api/m/freezer/items/${fresh.id}`, { method: 'PATCH', cookie, body: { place: 'pantry' } })).json() as FreezerItem;
     expect(moved.place).toBe('pantry');
     app.db.close();
+  });
+
+  test('suggestions while typing come only from what is in the house: the shared word first, then the names', () => {
+    const item = (id: string, name: string, qty: number | null = 1): FreezerItem =>
+      ({ id, name, place: 'freezer', category: 'chicken', qty, unit: '', note: '', updated_at: '2026-12-28T00:00:00Z' });
+    const state = { items: [item('a', 'Chicken breasts'), item('b', 'Fajita chicken'), item('c', 'Chicken cubes'), item('d', 'Chips', 0)], categories: [] as never, places: [] as never } as FreezerState;
+    expect(suggest(state, 'chi')).toEqual(['chicken', 'Chicken breasts', 'Chicken cubes', 'Fajita chicken']);
+    expect(suggest(state, 'fajita ch')).toEqual(['Fajita chicken']);
+    expect(suggest(state, '')).toEqual([]);
+    expect(suggest(state, 'zzz')).toEqual([]);
   });
 
   test('a first guess at the kind of food from the name', () => {
