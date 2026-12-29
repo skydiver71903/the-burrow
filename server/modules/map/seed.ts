@@ -125,6 +125,9 @@ function sketchSpot(room: string, floor: 1 | 2, sx: number, sy: number): Placeme
  */
 const DEISE_NAMED_PLACEMENTS: readonly { name: RegExp; spot: Placement }[] = [
   { name: /christmas\s*tree/i, spot: sketchSpot('living', 1, 400, 418) },
+  // the office's overhead light (Erik, Dec 29): two Tapo bulbs in one fixture, side by side in the middle of the room
+  { name: /^office\s*1$/i, spot: sketchSpot('office', 2, 489, 588) },
+  { name: /^office\s*2$/i, spot: sketchSpot('office', 2, 519, 588) },
 ];
 
 function namedPlacement(state: HAState): Placement | undefined {
