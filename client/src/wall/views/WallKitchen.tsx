@@ -3,7 +3,7 @@
  * Groceries and Dinner. Groceries is the list with the wall's own keyboard to add
  * to it (the same login-free add route the old wall page used); Dinner is the
  * week's dinners as the house has them; Recipes is the family's recipe book
- * (kitchen/WallRecipes.tsx); Freezer (Dec 28) is what's in the freezer (kitchen/WallFreezer.tsx).
+ * (kitchen/WallRecipes.tsx); Ingredients (Dec 28) is what's in the freezer, the fridge and the pantry (kitchen/WallFreezer.tsx).
  */
 import { useEffect, useRef, useState } from 'react';
 import { api, type GroceryPanelState } from '../../api.ts';
@@ -21,7 +21,7 @@ export const KITCHEN_PAGES = [
   { id: 'recipes', label: 'Recipes' },
   { id: 'groceries', label: 'Groceries' },
   { id: 'dinner', label: 'Dinner' },
-  { id: 'freezer', label: 'Freezer' },
+  { id: 'freezer', label: 'Ingredients' },
 ] as const;
 export type KitchenPage = (typeof KITCHEN_PAGES)[number]['id'];
 

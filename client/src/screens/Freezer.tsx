@@ -1,7 +1,8 @@
 /**
- * THE DÉISE (Erik, 2026-12-28): Kitchen → Freezer on the phone. Search, shelf chips, − / + on each thing,
- * Ran out (+ Groceries / Remove), + Put something in, and a tap on a name to change it. Mockup approved:
- * Freezer-mockup.png ("Let's build the freezer portion. And a search feature in there as well").
+ * THE DÉISE (Erik, 2026-12-28): Kitchen → Ingredients on the phone: the freezer, the fridge and the pantry.
+ * Search, All and the food types, each thing with where it lives, − / + on each, a question when the last one
+ * is used (onto Groceries, just remove it, or keep it), + Put something in, and a tap on a name to change it.
+ * Mockups approved: Freezer-mockup.png, Ingredients-mockup.png.
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -9,7 +10,8 @@ import { api, type FreezerItem, type FreezerState } from '../api.ts';
 import { Masthead } from '../ui.tsx';
 import { KitchenSwitch } from './Recipes.tsx';
 import { StepIcon } from '../freezer/StepIcon.tsx';
-import { countText, presentShelves, ranOut, shelves, stockCount, type LastStep } from '../freezer/shared.ts';
+import { countText, guessShelf, PLACE_NAME, presentShelves, ranOut, shelves, stockCount, wasLast, type LastStep } from '../freezer/shared.ts';
+import { PlaceIcon } from '../freezer/PlaceIcon.tsx';
 import './freezer.css';
 
 type Editing = { kind: 'new' } | { kind: 'edit'; item: FreezerItem } | null;
@@ -22,6 +24,8 @@ export function Freezer({ go }: { go: (path: string) => void }) {
   const [last, setLast] = useState<LastStep | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
   const [said, setSaid] = useState('');
+  const [place, setPlace] = useState<string | null>(null);
+  const [asking, setAsking] = useState<FreezerItem | null>(null);
 
   const read = () => api.freezer().then((next) => { setState(next); setProblem(''); })
     .catch((error) => setProblem(error instanceof Error ? error.message : 'The freezer list did not answer.'));
@@ -34,8 +38,9 @@ export function Freezer({ go }: { go: (path: string) => void }) {
     try {
       const fresh = by < 0 ? await api.freezerUse(item.id) : await api.freezerMore(item.id);
       swap(fresh);
-      setLast({ id: item.id, name: item.name, from, to: countText(fresh), by });
       setSaid('');
+      if (by < 0 && wasLast(item, fresh)) { setLast(null); setAsking(fresh); return; }
+      setLast({ id: item.id, name: item.name, from, to: countText(fresh), by });
     } catch (error) {
       setProblem(error instanceof Error ? error.message : 'That did not go through.');
     }
@@ -75,24 +80,41 @@ export function Freezer({ go }: { go: (path: string) => void }) {
     }
   }
 
-  const list = shelves(state, shelf, query);
-  const out = ranOut(state);
-  const chips = presentShelves(state);
+  async function keep(item: FreezerItem) {
+    try {
+      swap(await api.freezerMore(item.id));
+      setSaid(`${item.name} is back to 1.`);
+    } catch {
+      setProblem('That did not go through.');
+    }
+  }
+
+  const list = shelves(state, shelf, query, place);
+  const out = ranOut(state).filter((i) => i.id !== asking?.id);
+  const chips = presentShelves(state, place);
 
   return (
     <main className="freezer-page">
-      <Masthead title="Kitchen" sub="Recipes, groceries and the freezer" />
+      <Masthead title="Kitchen" sub="Recipes, groceries and ingredients" />
       <KitchenSwitch on="freezer" go={go} />
       <section className="fz-phone">
         <div className="fz-phone-top">
-          <h2>Freezer</h2>
+          <h2>Ingredients</h2>
           <span>{state === null ? 'looking…' : `${stockCount(state)} things`}</span>
         </div>
-        <div className="fz-search">
-          <input type="search" aria-label="Search the freezer" placeholder="Search the freezer" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="fz-places" role="group" aria-label="Where">
+          {(state?.places ?? []).map((p) => (
+            <button key={p.id} type="button" className={place === p.id ? 'is-on' : ''} aria-pressed={place === p.id}
+              onClick={() => { setPlace(place === p.id ? null : p.id); setShelf(null); }}>
+              <PlaceIcon place={p.id} />{p.label}<small>{stockCount(state, p.id) || 'empty'}</small>
+            </button>
+          ))}
         </div>
-        {chips.length > 1 ? (
-          <div className="fz-chips" role="group" aria-label="Shelves">
+        <div className="fz-search">
+          <input type="search" aria-label="Search the ingredients" placeholder="Search the freezer, fridge and pantry" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        {chips.length > 0 ? (
+          <div className="fz-chips" role="group" aria-label="Kinds of food">
             <button type="button" className={shelf === null ? 'is-on' : ''} aria-pressed={shelf === null} onClick={() => setShelf(null)}>All</button>
             {chips.map((c) => (
               <button key={c.id} type="button" className={shelf === c.id ? 'is-on' : ''} aria-pressed={shelf === c.id} onClick={() => setShelf(shelf === c.id ? null : c.id)}>{c.short}</button>
@@ -124,7 +146,8 @@ export function Freezer({ go }: { go: (path: string) => void }) {
               {s.items.map((item) => (
                 <div key={item.id} className="fz-row">
                   <button type="button" className="fz-name" onClick={() => setEditing({ kind: 'edit', item })}>
-                    {item.name}{item.unit ? <em>{item.unit}</em> : null}
+                    <span>{item.name}{item.unit ? <em>{item.unit}</em> : null}</span>
+                    <small className={`fz-where is-${item.place}`}><PlaceIcon place={item.place} />{PLACE_NAME[item.place]}</small>
                   </button>
                   <b className="fz-n" aria-label={item.qty === null ? 'not counted' : `${countText(item)} left`}>{countText(item)}</b>
                   <button type="button" className="fz-step" aria-label={`One less ${item.name}`} onClick={() => void step(item, -1)}><StepIcon by={-1} /></button>
@@ -134,13 +157,26 @@ export function Freezer({ go }: { go: (path: string) => void }) {
             </div>
           ))}
           {state !== null && list.length === 0 && !(out.length && !query) ? (
-            <p className="fz-none">{query ? `Nothing in the freezer matches “${query}”.` : 'The freezer list is empty. Put something in.'}</p>
+            <p className="fz-none">{query ? `Nothing matches “${query}”.` : place ? `The ${PLACE_NAME[place]?.toLowerCase()} list is empty. Put something in.` : 'Nothing here yet. Put something in.'}</p>
           ) : null}
         </div>
       </section>
+      {asking ? createPortal(
+        <div className="fz-sheet-scrim">
+          <section className="fz-sheet fz-ask" role="alertdialog" aria-modal="true" aria-labelledby="fz-ask-title">
+            <h2 id="fz-ask-title">That was the last {asking.name}.</h2>
+            <p>It was in the {PLACE_NAME[asking.place]?.toLowerCase()}. Add it to the shopping list?</p>
+            <button type="button" className="fz-putin" onClick={() => { const item = asking; setAsking(null); void toGroceries(item); }}>Yes, add to Groceries</button>
+            <button type="button" className="fz-pill fz-ask-wide" onClick={() => { const item = asking; setAsking(null); void remove(item); }}>No, just remove it</button>
+            <button type="button" className="fz-remove" onClick={() => { const item = asking; setAsking(null); void keep(item); }}>Oops, keep it</button>
+          </section>
+        </div>,
+        document.body,
+      ) : null}
       {editing ? (
         <FreezerEditor
           state={state}
+          startPlace={place}
           editing={editing}
           onClose={() => setEditing(null)}
           onSaved={(text) => { setEditing(null); setSaid(text); setLast(null); void read(); }}
@@ -151,8 +187,9 @@ export function Freezer({ go }: { go: (path: string) => void }) {
   );
 }
 
-function FreezerEditor({ state, editing, onClose, onSaved, onRemove }: {
+function FreezerEditor({ state, startPlace, editing, onClose, onSaved, onRemove }: {
   state: FreezerState | null;
+  startPlace: string | null;
   editing: NonNullable<Editing>;
   onClose: () => void;
   onSaved: (said: string) => void;
@@ -160,7 +197,9 @@ function FreezerEditor({ state, editing, onClose, onSaved, onRemove }: {
 }) {
   const start = editing.kind === 'edit' ? editing.item : null;
   const [name, setName] = useState(start?.name ?? '');
-  const [category, setCategory] = useState(start?.category ?? 'other');
+  const [category, setCategory] = useState<string>(start?.category ?? 'other');
+  const [where, setWhere] = useState<string>(start?.place ?? startPlace ?? 'freezer');
+  const [picked, setPicked] = useState(Boolean(start));
   const [qty, setQty] = useState(start ? (start.qty === null ? '' : String(start.qty)) : '1');
   const [unit, setUnit] = useState(start?.unit ?? '');
   const [busy, setBusy] = useState(false);
@@ -175,11 +214,11 @@ function FreezerEditor({ state, editing, onClose, onSaved, onRemove }: {
     setProblem('');
     try {
       if (start) {
-        await api.freezerChange(start.id, { name: words, category, qty: count, unit: unit.trim() });
+        await api.freezerChange(start.id, { name: words, place: where, category, qty: count, unit: unit.trim() });
         onSaved(`${words} is saved.`);
       } else {
-        await api.freezerPutIn({ name: words, category, qty: count, unit: unit.trim() });
-        onSaved(`${words} is in the freezer.`);
+        await api.freezerPutIn({ name: words, place: where, category, qty: count, unit: unit.trim() });
+        onSaved(`${words} is in the ${PLACE_NAME[where]?.toLowerCase()}.`);
       }
     } catch (error) {
       setProblem(error instanceof Error ? error.message : 'That did not save.');
@@ -196,7 +235,12 @@ function FreezerEditor({ state, editing, onClose, onSaved, onRemove }: {
           <button type="button" className="fz-sheet-close" onClick={onClose}>Close</button>
         </header>
         <label>What is it?
-          <input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. Pork chops" autoFocus={!start} />
+          <input value={name} maxLength={80} onChange={(e) => {
+            const next = e.target.value;
+            setName(next);
+            // A first guess at the kind of food, until someone picks one.
+            if (!picked) { const guess = guessShelf(next); if (guess) setCategory(guess); }
+          }} placeholder="e.g. Pork chops" autoFocus={!start} />
         </label>
         <div className="fz-sheet-row">
           <label>How many?
@@ -206,10 +250,16 @@ function FreezerEditor({ state, editing, onClose, onSaved, onRemove }: {
             <input value={unit} maxLength={20} onChange={(e) => setUnit(e.target.value)} placeholder="bag, lbs, box" />
           </label>
         </div>
-        <p className="fz-sheet-ask">Shelf</p>
-        <div className="fz-chips is-wrap" role="group" aria-label="Shelf">
+        <p className="fz-sheet-ask">Where?</p>
+        <div className="fz-chips is-wrap" role="group" aria-label="Where">
+          {(state?.places ?? []).map((p) => (
+            <button key={p.id} type="button" className={where === p.id ? 'is-on' : ''} aria-pressed={where === p.id} onClick={() => setWhere(p.id)}>{p.label}</button>
+          ))}
+        </div>
+        <p className="fz-sheet-ask">Kind of food</p>
+        <div className="fz-chips is-wrap" role="group" aria-label="Kind of food">
           {(state?.categories ?? []).map((c) => (
-            <button key={c.id} type="button" className={category === c.id ? 'is-on' : ''} aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>{c.label}</button>
+            <button key={c.id} type="button" className={category === c.id ? 'is-on' : ''} aria-pressed={category === c.id} onClick={() => { setCategory(c.id); setPicked(true); }}>{c.label}</button>
           ))}
         </div>
         {problem ? <p className="fz-problem" role="alert">{problem}</p> : null}

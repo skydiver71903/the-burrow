@@ -13,7 +13,7 @@ import type { RestorePeople } from '../server/module.ts';
 import { freezer, type FreezerItem, type FreezerState } from '../server/modules/freezer/index.ts';
 import { seedUsers } from '../server/seed.ts';
 import { freezerPages, FREEZER_COLUMN_ROWS } from '../client/src/wall/views/kitchen/WallFreezer.tsx';
-import { matches, ranOut, shelves } from '../client/src/freezer/shared.ts';
+import { guessShelf, matches, ranOut, shelves } from '../client/src/freezer/shared.ts';
 import { importFreezer } from '../tools/import-freezer.ts';
 
 type App = ReturnType<typeof createApp>;
@@ -49,6 +49,34 @@ function call(app: App, path: string, init: { method?: string; body?: unknown; c
 }
 
 describe('THE DÉISE freezer', () => {
+  test('the fridge and the pantry: the same thing in two places stays two rows, and a type shows both with where they are', async () => {
+    const app = freshApp();
+    const cookie = sessionFor(app, someone(app));
+    const frozen = await (await call(app, '/api/m/freezer/items', { method: 'POST', cookie, body: { name: 'Chicken breasts', category: 'chicken', qty: 2 } })).json() as FreezerItem;
+    const fresh = await (await call(app, '/api/m/freezer/items', { method: 'POST', cookie, body: { name: 'Chicken breasts', place: 'fridge', category: 'chicken', qty: 1 } })).json() as FreezerItem;
+    expect(frozen.place).toBe('freezer');
+    expect(fresh.place).toBe('fridge');
+    expect(fresh.id).not.toBe(frozen.id);
+    expect((await call(app, '/api/m/freezer/items', { method: 'POST', cookie, body: { name: 'Peas', place: 'attic', category: 'veg' } })).status).toBe(400);
+    const read = await (await call(app, '/api/m/freezer/', { cookie })).json() as FreezerState;
+    expect(read.places.map((p) => p.id)).toEqual(['freezer', 'fridge', 'pantry']);
+    expect(shelves(read, 'chicken', '').flatMap((sh) => sh.items.map((i) => i.place))).toEqual(['freezer', 'fridge']);
+    expect(shelves(read, null, '', 'fridge').flatMap((sh) => sh.items.map((i) => i.id))).toEqual([fresh.id]);
+    // Moving a thing to the pantry is a change of place.
+    const moved = await (await call(app, `/api/m/freezer/items/${fresh.id}`, { method: 'PATCH', cookie, body: { place: 'pantry' } })).json() as FreezerItem;
+    expect(moved.place).toBe('pantry');
+    app.db.close();
+  });
+
+  test('a first guess at the kind of food from the name', () => {
+    expect(guessShelf('Chicken breasts')).toBe('chicken');
+    expect(guessShelf('Cheddar cheese')).toBe('dairy');
+    expect(guessShelf('Hot dogs')).toBe('pork');
+    expect(guessShelf('Waffles (Eggo-style)')).toBe('breakfast');
+    expect(guessShelf('Spaghetti')).toBe('pasta');
+    expect(guessShelf('Thingamajig')).toBeNull();
+  });
+
   test('put in, more of the same, − to zero (ran out), + back, change, and every write audited', async () => {
     const app = freshApp();
     const cookie = sessionFor(app, someone(app));
@@ -110,7 +138,8 @@ describe('THE DÉISE freezer', () => {
     ]) await call(app, '/api/m/freezer/items', { method: 'POST', cookie, body });
     const files = freezer.exportContent!(app.db);
     const list = files.find((f) => f.path === 'freezer/list.md')!.content;
-    expect(list).toContain('## Beef');
+    expect(list).toContain('## Freezer');
+    expect(list).toContain('### Beef');
     expect(list).toContain('- Ground beef: 5 lbs');
     expect(list).toContain('- Ham steaks: not counted');
 
@@ -143,14 +172,14 @@ describe('THE DÉISE freezer', () => {
 
   test('search matches the start of words in names; shelves group; ran out stands apart; wall pages never end a column on a heading', () => {
     const item = (id: string, name: string, category: FreezerItem['category'], qty: number | null): FreezerItem =>
-      ({ id, name, category, qty, unit: '', note: '', updated_at: '2026-12-28T00:00:00Z' });
+      ({ id, name, place: 'freezer', category, qty, unit: '', note: '', updated_at: '2026-12-28T00:00:00Z' });
     const items = [
       item('a', 'Cajun-style chicken sausage', 'chicken', 1),
       item('b', 'Chicken breasts', 'chicken', 2),
       item('c', 'Andouille sausage', 'pork', 1),
       item('d', 'Sirloin broil', 'beef', 0),
     ];
-    const full: FreezerState = { items, categories: [{ id: 'beef', label: 'Beef' }, { id: 'pork', label: 'Pork & Sausage' }, { id: 'chicken', label: 'Chicken' }] as never };
+    const full: FreezerState = { items, places: [] as never, categories: [{ id: 'beef', label: 'Beef' }, { id: 'pork', label: 'Pork & Sausage' }, { id: 'chicken', label: 'Chicken' }] as never };
     expect(matches(items[0]!, 'chick sau')).toBe(true);
     expect(matches(items[1]!, 'sausage')).toBe(false);
     expect(matches(items[2]!, 'icken')).toBe(false);

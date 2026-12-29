@@ -23,7 +23,7 @@ export function KitchenSwitch({ on, go }: { on: 'recipes' | 'grocery' | 'freezer
     <nav className="kitchen-switch" aria-label="Kitchen">
       <button type="button" className={on === 'recipes' ? 'is-on' : ''} aria-pressed={on === 'recipes'} onClick={() => go('/recipes')}>Recipes</button>
       <button type="button" className={on === 'grocery' ? 'is-on' : ''} aria-pressed={on === 'grocery'} onClick={() => go('/grocery')}>Groceries</button>
-      <button type="button" className={on === 'freezer' ? 'is-on' : ''} aria-pressed={on === 'freezer'} onClick={() => go('/freezer')}>Freezer</button>
+      <button type="button" className={on === 'freezer' ? 'is-on' : ''} aria-pressed={on === 'freezer'} onClick={() => go('/freezer')}>Ingredients</button>
     </nav>
   );
 }

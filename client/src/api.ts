@@ -705,7 +705,7 @@ export type MapDevice = {
   };
 };
 export type { LiveClientConfig, LiveEvents, LiveStart, LiveCandidate } from '../../server/camera-live.ts';
-export type { FreezerItem, FreezerState, FreezerCategory } from '../../server/modules/freezer/index.ts';
+export type { FreezerItem, FreezerState, FreezerCategory, FreezerPlace } from '../../server/modules/freezer/index.ts';
 /** Each live-view read gets its own address, so two in flight (a view stopped and restarted) never stand in for each other. */
 let liveReads = 0;
 function liveNonce(): number { liveReads += 1; return liveReads; }
@@ -3669,17 +3669,17 @@ export const api = {
     }),
   // THE DÉISE (Dec 28): the freezer, from the phone (signed in) and the wall (inside its network).
   freezer: () => call<FreezerState>('/api/m/freezer/'),
-  freezerPutIn: (item: { name: string; category: string; qty: number | null; unit?: string }) =>
+  freezerPutIn: (item: { name: string; place: string; category: string; qty: number | null; unit?: string }) =>
     call<FreezerItem>('/api/m/freezer/items', { method: 'POST', body: JSON.stringify(item) }),
   freezerUse: (id: string) => call<FreezerItem>(`/api/m/freezer/items/${encodeURIComponent(id)}/use`, { method: 'POST', body: '{}' }),
   freezerMore: (id: string) => call<FreezerItem>(`/api/m/freezer/items/${encodeURIComponent(id)}/more`, { method: 'POST', body: '{}' }),
   freezerToGroceries: (id: string) =>
     call<{ ok: true; already: boolean }>(`/api/m/freezer/items/${encodeURIComponent(id)}/groceries`, { method: 'POST', body: '{}' }),
-  freezerChange: (id: string, change: Partial<{ name: string; category: string; qty: number | null; unit: string; note: string }>) =>
+  freezerChange: (id: string, change: Partial<{ name: string; place: string; category: string; qty: number | null; unit: string; note: string }>) =>
     call<FreezerItem>(`/api/m/freezer/items/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(change) }),
   freezerRemove: (id: string) => call<{ ok: true }>(`/api/m/freezer/items/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   panelFreezer: () => call<FreezerState>('/api/panel/m/freezer/state'),
-  panelFreezerPutIn: (item: { name: string; category: string; qty: number | null; unit?: string }) =>
+  panelFreezerPutIn: (item: { name: string; place: string; category: string; qty: number | null; unit?: string }) =>
     call<FreezerItem>('/api/panel/m/freezer/items', { method: 'POST', body: JSON.stringify(item) }),
   panelFreezerUse: (id: string) => call<FreezerItem>(`/api/panel/m/freezer/items/${encodeURIComponent(id)}/use`, { method: 'POST', body: '{}' }),
   panelFreezerMore: (id: string) => call<FreezerItem>(`/api/panel/m/freezer/items/${encodeURIComponent(id)}/more`, { method: 'POST', body: '{}' }),
