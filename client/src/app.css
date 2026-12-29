@@ -7269,3 +7269,6 @@ header.ad-section-head { display: grid; justify-content: start; gap: var(--sp-1)
 .ad-map-icon:disabled { cursor: wait; opacity: .7; }
 .ad-map-icon-glyph { display: grid; place-items: center; width: 40px; height: 44px; }
 .ad-map-icon-name { font-size: 12px; line-height: 1.1; }
+
+/* THE DÉISE: a candle is pressed and held for its light's panel: no copy menu or text selection on the hold */
+.map-device-button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

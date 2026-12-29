@@ -13,6 +13,10 @@ import {
 import type { TodoItem, TodoPerson, TodoState } from '../../server/modules/todo/index.ts';
 import type { LiveClientConfig, LiveEvents, LiveStart } from '../../server/camera-live.ts';
 import type { FreezerItem, FreezerState } from '../../server/modules/freezer/index.ts';
+import type { LightPanelView } from '../../server/modules/map/light-panel.ts';
+export type { LightPanelView, LightPanelBulb } from '../../server/modules/map/light-panel.ts';
+export type LightSetting = { entity_id: string; state?: 'on' | 'off'; brightness?: number; rgb_color?: [number, number, number]; color_temp_kelvin?: number };
+export type LightResult = { ok: boolean; outcome?: 'confirmed' | 'unknown'; message?: string; light?: LightPanelView };
 import type { ChristmasPanelBlock, ChristmasWidget, SeasonPayload } from '../../shared/christmas.ts';
 /** THE DÉISE: one news tab as the wall's /api/panel read carries it (server/modules/news). */
 export type NewsSectionView = {
@@ -3759,6 +3763,13 @@ export const api = {
     }),
   /** THE DÉISE: the thermostat's set point from the wall's map. */
   /** THE DÉISE (Dec 27): the thermostat from the phone's Today page; signed in, so it works away from home too. */
+  /** THE DÉISE: a light's panel (press and hold its candle), on the phone and on the wall. */
+  lightPanel: (entity_id: string) => call<LightPanelView>(`/api/m/map/light-panel/${encodeURIComponent(entity_id)}?n=${liveNonce()}`),
+  setLightPanel: (body: LightSetting) =>
+    call<LightResult>('/api/m/map/light-panel', { method: 'POST', body: JSON.stringify(body) }),
+  panelLightPanel: (entity_id: string) => call<LightPanelView>(`/api/panel/m/map/light/${encodeURIComponent(entity_id)}?n=${liveNonce()}`),
+  panelSetLight: (body: LightSetting) =>
+    call<LightResult>('/api/panel/m/map/light', { method: 'POST', body: JSON.stringify(body) }),
   mapThermostat: (entity_id: string, temperature: number) =>
     call<{ ok: boolean; message?: string; device?: MapDevice }>('/api/m/map/thermostat', {
       method: 'POST',

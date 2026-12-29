@@ -4,6 +4,7 @@ import type { DB } from '../../db.ts';
 import type { HAState } from './ha.ts';
 import { ROOMS, type MapRoom } from './rooms.ts';
 import { reprojectMapEntity } from './placement-migration.ts';
+import { groupMembers } from './light-panel.ts';
 
 export type MapKind =
   | 'light'
@@ -125,9 +126,11 @@ function sketchSpot(room: string, floor: 1 | 2, sx: number, sy: number): Placeme
  */
 const DEISE_NAMED_PLACEMENTS: readonly { name: RegExp; spot: Placement }[] = [
   { name: /christmas\s*tree/i, spot: sketchSpot('living', 1, 400, 418) },
-  // the office's overhead light (Erik, Dec 29): two Tapo bulbs in one fixture, side by side in the middle of the room
-  { name: /^office\s*1$/i, spot: sketchSpot('office', 2, 489, 588) },
-  { name: /^office\s*2$/i, spot: sketchSpot('office', 2, 519, 588) },
+  // the office's overhead light (Erik, Dec 29): two Tapo bulbs in one fixture, and the Home Assistant light group
+  // "Office" that runs both, in the middle of the room; the bulbs either side of it, for when a parent shows them
+  { name: /^office$/i, spot: sketchSpot('office', 2, 504, 588) },
+  { name: /^office\s*1$/i, spot: sketchSpot('office', 2, 474, 588) },
+  { name: /^office\s*2$/i, spot: sketchSpot('office', 2, 534, 588) },
 ];
 
 function namedPlacement(state: HAState): Placement | undefined {
@@ -315,6 +318,7 @@ export function seedMapEntities(
     unsorted: 0,
   };
 
+  const newGroupMembers = new Set<string>();
   db.transaction(() => {
     // THE DÉISE: a row still standing in a room of the sample house goes back to the unsorted drawer
     const rooms = [...ROOM_BY_ID.keys()];
@@ -343,7 +347,12 @@ export function seedMapEntities(
         houseDisplayName(state),
         updatedAt,
       ).changes;
-      if (changes > 0) result.inserted += 1;
+      if (changes > 0) {
+        result.inserted += 1;
+        // THE DÉISE: a light group new to the map stands for its bulbs, so their own candles go away (hidden,
+        // once, now: a parent can show them again at /admin → The Map, and this never hides them a second time)
+        for (const member of groupMembers(state)) newGroupMembers.add(member);
+      }
       else {
         result.existing += 1;
         // THE DÉISE: a row left unplaced, or placed in a room of the sample house, takes its spot here
@@ -360,6 +369,8 @@ export function seedMapEntities(
       if (persisted.room === null) result.unsorted += 1;
       else result.placed += 1;
     }
+    const hide = db.query('UPDATE map_entities SET hidden = 1, updated_at = ? WHERE entity_id = ? AND kind = \'light\'');
+    for (const member of newGroupMembers) hide.run(updatedAt, member);
   })();
 
   return result;

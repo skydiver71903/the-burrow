@@ -259,3 +259,6 @@
 @keyframes wmf-play-glow { 0%, 100% { opacity: .65; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
 @keyframes wmf-play-ripple { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.55); } }
 
+
+/* THE DÉISE: a candle is pressed and held for its light's panel: no copy menu or text selection on the hold */
+.wmf-mark { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

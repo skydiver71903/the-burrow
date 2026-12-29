@@ -19,6 +19,8 @@
  * exception is a child, WallMapDogs, which remembers where the dogs were so they never teleport.
  */
 import type { CSSProperties, ReactElement } from 'react';
+// THE DÉISE: press and hold a light's candle for its panel (client/src/lights)
+import { holdHandlers, tookHold } from '../../lights/hold.ts';
 import type { MapDevice } from '../../api.ts';
 import { WALL_MAP_DRAW_MS, WALL_MAP_WIPE_MS, type WallMapFloorProps, type WallMapInk } from './contract.ts';
 import { LightGlyph, lightIconOf, EyeGlyph, GramophoneGlyph, PendingRing, PrintGlyph, type CandleState } from './glyphs.tsx';
@@ -289,7 +291,8 @@ export function WallMapFloor(props: WallMapFloorProps): ReactElement {
             aria-label={markLabel(mark)}
             aria-busy={isBusy || undefined}
             disabled={disabled}
-            onClick={() => press(mark)}>
+            {...holdHandlers(device)}
+            onClick={() => { if (tookHold()) return; press(mark); }}>
             {/* THE DÉISE: every switch in this house is a lamp on a smart plug, so it burns as a candle, a tree,
                 a star or a lantern: the icon picked at /admin → The Map, else by its name (glyphs.tsx lightIconOf) */}
             {mark.kind === 'lamp' || mark.kind === 'switch' ? <LightGlyph icon={lightIconOf(device)} state={(device.state === 'on' ? 'on' : device.state === 'off' ? 'off' : 'na') as CandleState} />

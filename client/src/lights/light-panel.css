@@ -1,0 +1,114 @@
+/* THE DÉISE: a light's panel (LightPanel.tsx; mockup var/mockup-light.html). Wall: a card on the 1920×1080
+   stage, every target at least 64px and every word at least 20px. Phone: a sheet from the bottom. */
+
+.lp-scrim { position: absolute; inset: 0; z-index: 60; background: var(--lamp-veil); }
+.lp-scrim-phone { position: fixed; z-index: 1000; display: flex; align-items: flex-end; }
+
+.lp { box-sizing: border-box; background: var(--surface); color: var(--ink); font-family: var(--wall-serif); }
+.lp button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lp button:disabled { cursor: default; opacity: .55; }
+
+.lp-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.lp-head h2 { margin: 0; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--gold-ink); }
+.lp-head h2 em { font-style: italic; font-weight: 400; letter-spacing: .02em; text-transform: none; color: var(--ink-2); }
+.lp-close { all: unset; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ink-2); cursor: pointer; flex: none; }
+.lp-close svg { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+
+.lp-power { display: flex; align-items: center; flex-wrap: wrap; }
+.lp-switch { display: flex; align-items: center; border: 0; background: var(--surface-3); color: var(--ink); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.lp-switch.is-on { background: var(--accent); color: var(--on-accent); }
+.lp-bulb { flex: none; border-radius: 50%; background: var(--ink-3); }
+.lp-switch.is-on .lp-bulb { background: var(--lamp-glow); box-shadow: 0 0 18px 6px var(--lamp-halo); }
+.lp-now { margin: 0; color: var(--ink-2); font-style: italic; }
+.lp-now b { font-style: normal; color: var(--ink); }
+
+.lp-label { display: flex; justify-content: space-between; align-items: baseline; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2); }
+.lp-label span:last-child { letter-spacing: .02em; text-transform: none; color: var(--ink); }
+.lp-track { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: inset 0 0 0 2px var(--line-soft); cursor: pointer; }
+.lp-track.is-disabled { opacity: .55; cursor: default; }
+.lp-fill { position: absolute; left: 0; top: 0; bottom: 0; pointer-events: none; }
+.lp-thumb { position: absolute; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 3px var(--line), 0 4px 12px var(--wall-shade-2); pointer-events: none; }
+.lp-bright { background: linear-gradient(90deg, var(--lamp-dark), var(--lamp-bright)); }
+.lp-bright .lp-fill { background: linear-gradient(90deg, transparent, var(--lamp-halo)); }
+.lp-white { background: linear-gradient(90deg, var(--lamp-warm), var(--lamp-soft) 40%, var(--lamp-day) 70%, var(--lamp-cool)); }
+.lp-hue { flex: 1; background: linear-gradient(90deg, red, yellow, lime, cyan, blue, magenta, red); }
+.lp-white .lp-fill, .lp-hue .lp-fill { display: none; }
+.lp-ends { display: flex; justify-content: space-between; color: var(--ink-2); font-style: italic; }
+
+.lp-swatches { display: flex; flex-wrap: wrap; }
+.lp-sw { border: 0; border-radius: 50%; padding: 0; box-shadow: inset 0 0 0 3px var(--wall-shade-1); }
+.lp-sw.is-on { box-shadow: 0 0 0 4px var(--surface), 0 0 0 8px var(--line); }
+.lp-sw-any { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+.lp-sw-back { display: grid; place-items: center; background: var(--surface-2); box-shadow: 0 0 0 2px var(--line-soft); flex: none; }
+.lp-sw-back svg { width: 40%; height: 40%; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.lp-rainbow-row { display: flex; align-items: center; }
+
+.lp-looks { display: flex; flex-wrap: wrap; }
+.lp-look { display: flex; align-items: center; border: 0; background: var(--surface-2); box-shadow: 0 0 0 2px var(--line-soft); color: var(--ink); }
+.lp-look i { display: block; flex: none; border-radius: 50%; box-shadow: 0 0 0 2px var(--line-soft); }
+
+.lp-problem { margin: 0; color: var(--live); }
+.lp-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; border-top: 2px solid var(--line-soft); }
+.lp-foot p { margin: 0; color: var(--ink-2); font-style: italic; }
+.lp-ones { display: flex; align-items: center; color: var(--ink-2); }
+.lp-one { display: grid; place-items: center; border: 0; background: transparent; box-shadow: 0 0 0 2px var(--line); color: var(--ink); }
+
+/* ---------- the wall ---------- */
+.lp-wall { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1160px; max-height: 1040px; padding: 26px 44px 28px;
+  border-radius: 16px; box-shadow: 0 0 0 2px var(--line), 0 24px 60px var(--wall-shade-2); display: flex; flex-direction: column; gap: 20px; }
+.lp-wall .lp-head h2 { font-size: 24px; line-height: 1.2; }
+.lp-wall .lp-head h2 em { margin-left: 18px; font-size: 22px; }
+.lp-wall .lp-close { width: 64px; height: 64px; }
+.lp-wall .lp-close svg { width: 28px; height: 28px; }
+.lp-wall .lp-power { gap: 28px; }
+.lp-wall .lp-switch { gap: 16px; height: 84px; padding: 0 34px 0 22px; border-radius: 42px; font-size: 24px; }
+.lp-wall .lp-bulb { width: 50px; height: 50px; }
+.lp-wall .lp-now { font-size: 24px; }
+.lp-wall .lp-now b { font-size: 28px; }
+.lp-wall .lp-label { font-size: 22px; margin-bottom: 10px; }
+.lp-wall .lp-label span:last-child { font-size: 24px; }
+.lp-wall .lp-track { height: 72px; border-radius: 36px; --lp-thumb: 80px; }
+.lp-wall .lp-fill { border-radius: 36px; }
+.lp-wall .lp-thumb { top: -4px; width: 80px; height: 80px; }
+.lp-wall .lp-ends { font-size: 20px; margin-top: 6px; }
+.lp-wall .lp-swatches { gap: 22px; }
+.lp-wall .lp-sw { width: 84px; height: 84px; }
+.lp-wall .lp-rainbow-row { gap: 22px; }
+.lp-wall .lp-looks { gap: 18px; }
+.lp-wall .lp-look { gap: 14px; height: 76px; padding: 0 28px 0 16px; border-radius: 38px; font-size: 24px; }
+.lp-wall .lp-look i { width: 44px; height: 44px; }
+.lp-wall .lp-problem { font-size: 22px; }
+.lp-wall .lp-foot { gap: 16px; padding-top: 20px; }
+.lp-wall .lp-foot p { font-size: 22px; }
+.lp-wall .lp-ones { gap: 16px; font-size: 22px; }
+.lp-wall .lp-one { height: 68px; padding: 0 28px; border-radius: 34px; font-size: 24px; }
+
+/* ---------- the phone ---------- */
+.lp-phone { width: 100%; max-height: 92dvh; overflow-y: auto; padding: 12px 22px calc(26px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0;
+  box-shadow: 0 -10px 40px var(--wall-shade-2); display: flex; flex-direction: column; gap: 14px; }
+.lp-grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line-soft); margin: 0 auto; }
+.lp-phone .lp-head h2 { font-size: 17px; letter-spacing: .2em; }
+.lp-phone .lp-head h2 em { display: block; margin-top: 2px; font-size: 14px; }
+.lp-phone .lp-close { width: 44px; height: 44px; }
+.lp-phone .lp-close svg { width: 20px; height: 20px; }
+.lp-phone .lp-power { gap: 12px; }
+.lp-phone .lp-switch { gap: 10px; height: 48px; padding: 0 18px 0 10px; border-radius: 24px; font-size: 13px; }
+.lp-phone .lp-bulb { width: 28px; height: 28px; }
+.lp-phone .lp-now { font-size: 15px; }
+.lp-phone .lp-label { font-size: 13px; margin-bottom: 8px; }
+.lp-phone .lp-label span:last-child { font-size: 15px; }
+.lp-phone .lp-track { height: 44px; border-radius: 22px; --lp-thumb: 48px; }
+.lp-phone .lp-fill { border-radius: 22px; }
+.lp-phone .lp-thumb { top: -2px; width: 48px; height: 48px; }
+.lp-phone .lp-ends { font-size: 13px; margin-top: 4px; }
+.lp-phone .lp-swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; justify-items: center; }
+.lp-phone .lp-sw { width: 48px; height: 48px; }
+.lp-phone .lp-rainbow-row { gap: 12px; }
+.lp-phone .lp-looks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lp-phone .lp-look { gap: 10px; height: 46px; padding: 0 14px 0 10px; border-radius: 23px; font-size: 15px; }
+.lp-phone .lp-look i { width: 26px; height: 26px; }
+.lp-phone .lp-problem { font-size: 15px; }
+.lp-phone .lp-foot { gap: 10px; padding-top: 14px; }
+.lp-phone .lp-foot p { font-size: 14px; flex-basis: 100%; }
+.lp-phone .lp-ones { gap: 10px; font-size: 14px; }
+.lp-phone .lp-one { height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; }

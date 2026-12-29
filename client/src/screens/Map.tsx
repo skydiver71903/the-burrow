@@ -42,6 +42,11 @@ import {
 import { MapMusicModal } from './MapMusic.tsx';
 import { CameraViewer } from '../camera/CameraViewer.tsx';
 import { PHONE_LIVE } from '../camera/live.ts';
+import { holdHandlers, tookHold, useLightHold } from '../lights/hold.ts';
+import { LightPanel, type LightTransport } from '../lights/LightPanel.tsx';
+
+/** The phone's light panel, through the signed-in routes. */
+const PHONE_LIGHTS: LightTransport = { read: (id) => api.lightPanel(id), write: (body) => api.setLightPanel(body) };
 import { MapDinner } from './MapDinner.tsx';
 import { MAP_PLAN } from '../../../server/modules/map/plan.ts';
 import {
@@ -867,7 +872,9 @@ export function MapDeviceControl({
       aria-expanded={!isToggle ? expanded : undefined}
       title={`${device.display_name} · ${deviceState(device)}`}
       disabled={busy}
+      {...holdHandlers(device)}
       onClick={() => {
+        if (tookHold()) return;
         if (isToggle) onToggle?.(device);
         if (device.kind === 'camera') onCameraOpen?.(device);
         if (device.kind === 'media') {
@@ -2155,6 +2162,10 @@ export function Map() {
   const [busyDevices, setBusyDevices] = useState<Set<string>>(new Set());
   const [activeMediaId, setActiveMediaId] = useState<string | null>(null);
   const [activeMusic, setActiveMusic] = useState<MapDevice | null>(null);
+  const [lightPanel, setLightPanel] = useState<string | null>(null);
+  // THE DÉISE: pressing and holding a light's candle opens its panel
+  const holdLight = useCallback((device: MapDevice) => { setActiveCamera(null); setActiveMediaId(null); setLightPanel(device.entity_id); }, []);
+  useLightHold(holdLight);
   const [activeCamera, setActiveCamera] = useState<MapDevice | null>(null);
   // THE DÉISE: a camera that cannot play live falls back to the picture-by-picture viewer.
   const [pictureCamera, setPictureCamera] = useState<string | null>(null);
@@ -2452,6 +2463,10 @@ export function Map() {
             setRemoteProblem('');
           }}
         />
+      ) : null}
+      {lightPanel ? (
+        <LightPanel entityId={lightPanel} surface="phone" transport={PHONE_LIGHTS}
+          onClose={() => { setLightPanel(null); void refreshState(); }} />
       ) : null}
     </>
   );

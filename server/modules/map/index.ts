@@ -47,6 +47,7 @@ import { firstPanelAnswer, withLaneFields } from '../../lib/lane-seams.ts';
 import * as timerStart from './timer-start.ts';
 import * as weather from './weather.ts';
 import { houseControlRoutes } from './controls.ts';
+import { lightPanelView, setLightFromPanel } from './light-panel.ts';
 import { dinnerControl, dinnerRoute, isDinnerScript } from './dinner.ts';
 import { sonosMembers } from './music.ts';
 import {
@@ -1679,6 +1680,22 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     return json(result);
   }
 
+  // THE DÉISE: a light's panel (press and hold its candle): what it can do, then a change, wall-fenced
+  if (ctx.method === 'GET' && ctx.subPath.startsWith('/light/')) {
+    const house = await requiredHomeAssistant();
+    return json(lightPanelView(ctx.db, house, decodeURIComponent(ctx.subPath.slice('/light/'.length))));
+  }
+  if (ctx.method === 'POST' && ctx.subPath === '/light') {
+    const nets = wallNets() ?? '127.0.0.1,::1';
+    if (!inNets(ctx.ip || '127.0.0.1', nets)) throw notFound();
+    const body = await panelBody(ctx);
+    const result = await setLightFromPanel(ctx.db, await requiredHomeAssistant(), 'panel', body);
+    auditPanel(ctx.db, 'map.panel.light', String(body.entity_id), {
+      state: body.state, brightness: body.brightness, rgb_color: body.rgb_color, color_temp_kelvin: body.color_temp_kelvin, ok: result.ok, outcome: result.outcome,
+    });
+    return json(result);
+  }
+
   if (ctx.method === 'POST' && ctx.subPath === '/media') {
     const nets = wallNets() ?? '127.0.0.1,::1';
     if (!inNets(ctx.ip || '127.0.0.1', nets)) throw notFound();
@@ -1885,6 +1902,28 @@ export const map: BurrowModule = {
       actor: ctx => actorKey(ctx.actor), spells: visibleMapSpells,
       devices: (db, client, adults) => mapEntities(db, true).map(row => mapDevice(row, client?.getState(row.entity_id), client, adults)),
     }),
+    {
+      // THE DÉISE: a light's panel on the phone (press and hold its candle)
+      method: 'GET',
+      path: '/light-panel/:entityId',
+      scope: 'map:read',
+      handler: async (ctx) => lightPanelView(ctx.db, await requiredHomeAssistant(), ctx.params.entityId),
+    },
+    {
+      method: 'POST',
+      path: '/light-panel',
+      scope: 'map:write',
+      handler: async (ctx) => {
+        mine(ctx);
+        const body = await ctx.body<Record<string, unknown>>();
+        if (!body || typeof body !== 'object' || Array.isArray(body)) throw badRequest('expected a JSON object');
+        const result = await setLightFromPanel(ctx.db, await requiredHomeAssistant(), actorKey(ctx.actor), body);
+        audit(ctx.db, ctx.actor, 'map.light', String(body.entity_id), {
+          state: body.state, brightness: body.brightness, rgb_color: body.rgb_color, color_temp_kelvin: body.color_temp_kelvin, ok: result.ok, outcome: result.outcome,
+        });
+        return result;
+      },
+    },
     {
       method: 'GET',
       path: '/state',

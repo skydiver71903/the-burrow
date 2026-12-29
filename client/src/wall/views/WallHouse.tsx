@@ -18,12 +18,17 @@
  * refused command, held six seconds on its own clock (ISC-10), so a poll that
  * lands a moment later cannot wipe it before anyone reads it.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { api, type MapDevice, type MapMediaAction, type MapPanelBlock, type MapRemoteCommand, type MapRoom, type MapSpell, type MapSpellVerb } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
 import type { MapSnapshotCard } from '../../screens/Map.tsx';
 import { CameraViewer } from '../../camera/CameraViewer.tsx';
 import { WALL_LIVE } from '../../camera/live.ts';
+import { useLightHold } from '../../lights/hold.ts';
+import { LightPanel, type LightTransport } from '../../lights/LightPanel.tsx';
+
+/** The wall's light panel goes through the wall's own fenced routes. */
+const WALL_LIGHTS: LightTransport = { read: (id) => api.panelLightPanel(id), write: (body) => api.panelSetLight(body) };
 import {
   houseTook,
   panelMapStateFromBlock,
@@ -246,6 +251,13 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
   const [snapshot, setSnapshot] = useState<MapSnapshotCard | null>(null);
   // THE DÉISE: the camera playing live in the big viewer (camera/CameraViewer.tsx), or null.
   const [liveCam, setLiveCam] = useState<string | null>(null);
+  // THE DÉISE: the light whose candle was held, its panel open
+  const [lightPanel, setLightPanel] = useState<string | null>(null);
+  const holdLight = useCallback((device: MapDevice) => {
+    if (leavingNow.current) return;
+    setActiveMediaId(null); setLiveCam(null); setLightPanel(device.entity_id);
+  }, []);
+  useLightHold(holdLight);
   const [cardPlace, setCardPlace] = useState<WallMapCardPlace | null>(null);
   const [spellBusy, setSpellBusy] = useState<string | null>(null);
   const mounted = useRef(true);
@@ -629,6 +641,10 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
           refusalLine={refusal}
           cast={castShown}
         />
+        {lightPanel ? (
+          <LightPanel entityId={lightPanel} surface="wall" transport={WALL_LIGHTS}
+            onClose={() => { setLightPanel(null); void map.refresh(false); }} />
+        ) : null}
         {liveCam && state && current(liveCam) ? (
           <CameraViewer
             cameras={state.devices.filter((device) => device.kind === 'camera')}
