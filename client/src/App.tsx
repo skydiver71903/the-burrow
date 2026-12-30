@@ -42,6 +42,7 @@ import { Illuminator } from './screens/Illuminator.tsx';
 import { Map } from './screens/Map.tsx';
 import { Todo } from './screens/Todo.tsx';
 import { Freezer } from './screens/Freezer.tsx';
+import { Petcare } from './screens/Petcare.tsx';
 import { Grocery } from './screens/Grocery.tsx';
 import { Calendar } from './screens/Calendar.tsx';
 import { CalendarKeeper, canOpenCalendarKeeper } from './screens/CalendarKeeper.tsx';
@@ -441,6 +442,8 @@ export function App() {
       <Grocery me={me} go={go} />
     ) : path === '/freezer' && me.role !== 'guest' ? (
       <Freezer go={go} />
+    ) : path === '/petcare' && me.role !== 'guest' ? (
+      <Petcare go={go} />
     ) : path === '/recipes' && me.role !== 'guest' ? (
       <Recipes go={go} />
     ) : path === '/calendar/keeper' && canOpenCalendarKeeper(me.role) ? (

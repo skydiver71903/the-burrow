@@ -2722,7 +2722,8 @@ describe('tracking the library', () => {
   });
 
   test('ISC-102 no neural scheduler was built', () => {
-    const files = [...new Bun.Glob('**/*.{ts,tsx}').scanSync({ cwd: join(ROOT, 'server') })];
+    // THE DÉISE: the dog-spotter (petcare) runs a picture model; it has nothing to do with the study schedule.
+    const files = [...new Bun.Glob('**/*.{ts,tsx}').scanSync({ cwd: join(ROOT, 'server') })].filter((f) => !f.startsWith('modules/petcare/'));
     expect(files.length).toBeGreaterThan(8);
     const src = files.map((f) => readFileSync(join(ROOT, 'server', f), 'utf8')).join('\n');
     // RWKV-P beats FSRS on the public benchmark. It has no shipping

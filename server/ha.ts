@@ -100,6 +100,8 @@ export async function boundedHABytes(response: Response, max: number): Promise<U
 
 const HA_RECONNECT_BASE_MS = 1_000;
 const HA_ENTITY_ID = /^[a-z0-9_]+\.[a-z0-9_]+$/;
+const DEISE_PHONE = /^mobile_app_[a-z0-9_]{1,80}$/;
+const PHONE_ACTION_EVENT = 'mobile_app_notification_action';
 
 export type HAState = {
   entity_id: string;
@@ -289,6 +291,7 @@ export class HomeAssistantClient {
   private started = false;
   private stopped = true;
   private readonly registryRequests = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>();
+  private phoneAction?: (action: string) => void;
   private musicPairing: { expires: number; pairs: Map<string, string> } | undefined;
   private pairingRead: Promise<Map<string, string>> | undefined;
 
@@ -699,6 +702,36 @@ export class HomeAssistantClient {
     if (!response.ok) throw new Error(`The list did not take it (${response.status})`);
   }
 
+  /** THE DÉISE: the family's phones, as Home Assistant's iPhone / Android app names them (notify.mobile_app_<phone>). */
+  async deisePhones(): Promise<string[]> {
+    const response = await this.request('/api/services', { method: 'GET', signal: AbortSignal.timeout(8_000) });
+    if (!response.ok) throw new Error(`The phones could not be listed (${response.status})`);
+    const domains = await response.json() as { domain?: unknown; services?: unknown }[];
+    const notify = Array.isArray(domains) ? domains.find((d) => d?.domain === 'notify')?.services : undefined;
+    return notify && typeof notify === 'object' ? Object.keys(notify).filter((name) => DEISE_PHONE.test(name)).sort() : [];
+  }
+
+  /** THE DÉISE: one notification to one phone. Only a mobile_app_* notify service, never another. */
+  async deiseNotify(phone: string, payload: { title?: string; message: string; data?: Record<string, unknown> }): Promise<void> {
+    if (!DEISE_PHONE.test(phone)) throw new Error('That is not a phone.');
+    const response = await this.request(`/api/services/notify/${phone}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error(`The phone did not take it (${response.status})`);
+  }
+
+  /** THE DÉISE: hear the buttons people press on those notifications. Set once; asked for again on every reconnect. */
+  onPhoneAction(listener: (action: string) => void): void {
+    this.phoneAction = listener;
+    if (this.pushReady) this.subscribePhoneActions();
+  }
+
+  private subscribePhoneActions(): void {
+    if (!this.phoneAction) return;
+    this.socketRequest({ type: 'subscribe_events', event_type: PHONE_ACTION_EVENT }, 5000)
+      .catch((error) => console.log(`Phones · the buttons on alerts can't be heard: ${error instanceof Error ? error.message : error}`));
+  }
+
   /** THE DÉISE: Home Assistant's media browser for a player (the Spotify player's playlists). */
   async deiseBrowse(entityId: string, contentType?: string, contentId?: string): Promise<unknown> {
     if (!/^media_player\.[a-z0-9_]+$/.test(entityId)) throw new Error('Invalid music entity');
@@ -928,7 +961,7 @@ export class HomeAssistantClient {
         success?: boolean;
         event?: {
           event_type?: string;
-          data?: { entity_id?: string; new_state?: HAState | null };
+          data?: { entity_id?: string; new_state?: HAState | null; action?: unknown };
         };
       };
       try {
@@ -998,6 +1031,7 @@ export class HomeAssistantClient {
             this.pushReady = true;
             this.stopPolling();
             this.scheduleHeartbeat(socket);
+            this.subscribePhoneActions();
           }).catch(() => {
             if (this.socket === socket && this.lifecycle === lifecycle) this.syncHealthy = false;
             this.disconnectSocket(socket);
@@ -1010,6 +1044,12 @@ export class HomeAssistantClient {
 
       if (message.type === 'auth_invalid') {
         this.disconnectSocket(socket);
+        return;
+      }
+
+      if (message.type === 'event' && message.event?.event_type === PHONE_ACTION_EVENT) {
+        const action = message.event.data?.action;
+        if (typeof action === 'string') this.phoneAction?.(action);
         return;
       }
 

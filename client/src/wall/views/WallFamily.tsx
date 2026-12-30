@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { formatStudiedToday, type PanelProgress } from '../../api.ts';
 import { PersonMark } from '../people/PersonMark.tsx';
 import { TellyPanelSection } from '../../screens/Panel.tsx';
+import { WallCarePage } from '../care/WallCare.tsx';
 import { TodoWallPage } from '../home/TodoCard.tsx';
 import type { WallPanel } from '../contract.ts';
 import { WallFit } from './WallFit.tsx';
@@ -58,12 +59,20 @@ export function WallFamily({
 }) {
   const blocks = panel.blocks;
   const [page, setPage] = useState('tasks');
+  // THE DÉISE (Dec 30): the dog has a page of his own, under his own name, once he has a list.
+  const pets = blocks.petcare?.pets ?? [];
+  const pages = [...FAMILY_PAGES, ...pets.map((pet) => ({ id: pet.id, label: pet.name }))];
   return (
     <div className="wall-family">
-      <WallViewBar door="family" onHome={onHome} pages={FAMILY_PAGES} page={page} onPage={setPage} />
+      <WallViewBar door="family" onHome={onHome} pages={pages} page={page} onPage={setPage} />
       <div className="wall-view-body wall-family-tasks" hidden={page !== 'tasks'}>
         <TodoWallPage block={blocks.todo} />
       </div>
+      {pets.map((pet) => (
+        <div key={pet.id} className="wall-view-body" hidden={page !== pet.id}>
+          {page === pet.id ? <WallCarePage block={blocks.petcare} petId={pet.id} /> : null}
+        </div>
+      ))}
       <div className="wall-view-body wall-family-more" hidden={page !== 'more'}>
         <WallFit className="wall-family-verses" label="The Remembrall">
           <WallRemembrall people={blocks.scriptorium?.people ?? []} />

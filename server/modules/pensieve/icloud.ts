@@ -243,5 +243,10 @@ export function icloudHas(id: string): boolean {
   return !!loadKept()?.items.some((i) => i.id === id);
 }
 
+/** Every photo in the album the box last read, newest first. */
+export function icloudIds(): string[] {
+  return [...(loadKept()?.items ?? [])].sort((a, b) => b.takenAt - a.takenAt).map((i) => i.id);
+}
+
 /** Tests only: forget the album and stop reading it. */
 export function forgetIcloudAlbum(): void { album = null; if (timer) clearInterval(timer); timer = null; }

@@ -429,6 +429,7 @@ function scopeOptions() {
   labels.set('pensieve:keeper', "Pensieve · who is who in the photos (acts for a Keeper)");
   labels.set('todo:keeper', 'To Do · the house list (acts for a Keeper)');
   labels.set('freezer:keeper', 'Freezer · what is in the freezer (acts for a Keeper)');
+  labels.set('petcare:keeper', 'Whiskey · meals and medicines (acts for a Keeper)');
   labels.set('map:keeper', "The Marauder's Map · keeper's desk (acts for a Keeper)");
   return mintableScopes().map((scope) => ({
     scope, label: labels.get(scope)!, family_only: FAMILY_ONLY_MODULES.has(scope.split(':')[0]),

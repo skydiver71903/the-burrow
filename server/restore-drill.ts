@@ -51,6 +51,9 @@ export const NOT_IN_THE_EXPORT: Record<string, string> = {
     "the last good on-this-day set and people list read from the house Immich; Immich is the record, and the next poll rebuilds both within minutes of a restart",
   pensieve_cache:
     'index of the bounded disk cache of thumbnails, previews and faces; the images are copies of what Immich holds, outside the export, and re-read on demand',
+  petcare_alerts: "today's reminders: what was sent, put off or cleared; a restart reminds again if it is still due",
+  petcare_buttons: 'one-day codes behind the buttons on phone alerts; a restore must not make an old alert work again',
+  petcare_scan: 'which album photos the dog-spotter has looked at and what it saw; it looks again by itself',
   _migrations: 'schema ledger — openDb rebuilds it',
   sessions: 'secret — a restore must never resurrect a login',
   agent_tokens: 'secret',

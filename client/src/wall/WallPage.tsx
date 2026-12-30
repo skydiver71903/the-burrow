@@ -29,6 +29,7 @@ import { calendarSaverShowing, setCalendarSaver } from './front/calendar-saver.t
 import { openDayOn } from './views/WallDayDoor.tsx';
 import { WallFacesProvider } from './people/faces.tsx';
 import { wallPlacesOn, wallPlacesToday } from './home/places.ts';
+import { WallCareAlert } from './care/WallCare.tsx';
 import { VoiceUndoLayer } from './views/add-event/VoiceUndo.tsx';
 import './wall.css';
 
@@ -385,6 +386,8 @@ function WallStage() {
             (108) sets it over Garvan (50) and under the timers' cards (110, 120), so it mounts here and the timers' layer stays last. */}
         <VoiceUndoLayer panel={panel} reload={reload} />
         {memories && <WallMemories opened={memories.opened} slides={memories.slides} onClose={closeMemories} />}
+        {/* THE DÉISE (Dec 30): "Hey… he needs his dinner and his meds", over whatever is up, until someone says it's done. */}
+        <WallCareAlert block={panel?.blocks.petcare} />
         <PatLayer />
         <TimersLayer home={view === 'home'} />
       </div>

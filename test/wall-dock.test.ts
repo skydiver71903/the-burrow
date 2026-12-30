@@ -229,6 +229,7 @@ describe('ISC-13 each block behind a door is on that door', () => {
       for (const door of doors) {
         if (!places.includes(door)) continue;
         expect(wallDoorBlocks(door)).toContain(block);
+        if (block === 'petcare') continue; // THE DÉISE: his page is there once he has a list (test/petcare.test.ts).
         if (block === 'map' || block === 'christmas') continue; // THE HOUSE's map needs a full map block; its own test below.
         expect(render(door), `${block} behind ${door}`).toContain(marks[block]!);
         checked++;
