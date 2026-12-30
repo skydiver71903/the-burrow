@@ -101,6 +101,7 @@ export async function boundedHABytes(response: Response, max: number): Promise<U
 const HA_RECONNECT_BASE_MS = 1_000;
 const HA_ENTITY_ID = /^[a-z0-9_]+\.[a-z0-9_]+$/;
 const DEISE_PHONE = /^mobile_app_[a-z0-9_]{1,80}$/;
+const DEISE_PLAIN_PHONE = /^notify\.[a-z0-9_]{1,80}$/;
 const PHONE_ACTION_EVENT = 'mobile_app_notification_action';
 
 export type HAState = {
@@ -702,20 +703,33 @@ export class HomeAssistantClient {
     if (!response.ok) throw new Error(`The list did not take it (${response.status})`);
   }
 
-  /** THE DÉISE: the family's phones, as Home Assistant's iPhone / Android app names them (notify.mobile_app_<phone>). */
+  /**
+   * THE DÉISE: the family's phones, as Home Assistant's iPhone / Android app names them (notify.mobile_app_<phone>).
+   * A phone added since Home Assistant 2026.5 may only have the newer notify entity, which carries words but no
+   * buttons: it is listed as `notify.<phone>`.
+   */
   async deisePhones(): Promise<string[]> {
     const response = await this.request('/api/services', { method: 'GET', signal: AbortSignal.timeout(8_000) });
     if (!response.ok) throw new Error(`The phones could not be listed (${response.status})`);
     const domains = await response.json() as { domain?: unknown; services?: unknown }[];
     const notify = Array.isArray(domains) ? domains.find((d) => d?.domain === 'notify')?.services : undefined;
-    return notify && typeof notify === 'object' ? Object.keys(notify).filter((name) => DEISE_PHONE.test(name)).sort() : [];
+    const full = notify && typeof notify === 'object' ? Object.keys(notify).filter((name) => DEISE_PHONE.test(name)).sort() : [];
+    const raw = await this.registryRequest('config/entity_registry/list_for_display').catch(() => null);
+    const entries = Array.isArray(raw) ? raw : (raw as { entities?: unknown } | null)?.entities;
+    const plain = (Array.isArray(entries) ? entries : []).flatMap((e: Record<string, unknown> | null) => {
+      const id = e?.ei ?? e?.entity_id;
+      return (e?.pl ?? e?.platform) === 'mobile_app' && typeof id === 'string' && DEISE_PLAIN_PHONE.test(id) && !full.includes(`mobile_app_${id.slice(7)}`) ? [id] : [];
+    });
+    return [...full, ...plain.sort()];
   }
 
   /** THE DÉISE: one notification to one phone. Only a mobile_app_* notify service, never another. */
   async deiseNotify(phone: string, payload: { title?: string; message: string; data?: Record<string, unknown> }): Promise<void> {
-    if (!DEISE_PHONE.test(phone)) throw new Error('That is not a phone.');
-    const response = await this.request(`/api/services/notify/${phone}`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(10_000),
+    const plain = DEISE_PLAIN_PHONE.test(phone);
+    if (!plain && !DEISE_PHONE.test(phone)) throw new Error('That is not a phone.');
+    const response = await this.request(`/api/services/notify/${plain ? 'send_message' : phone}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(plain ? { entity_id: phone, title: payload.title, message: payload.message } : payload), signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) throw new Error(`The phone did not take it (${response.status})`);
   }

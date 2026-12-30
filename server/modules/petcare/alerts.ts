@@ -59,14 +59,14 @@ export type CarePhone = { phone: string; label: string; user_id: string | null; 
 /** Whose phone it is, by its name in Home Assistant ("mobile_app_fionnas_iphone"), until someone says. */
 export function guessOwner(phone: string, family: readonly { id: string; name: string }[]): string | null {
   // "iPhone 15 Pro Max" is a kind of phone, not Max's.
-  const parts = phone.replace(/^mobile_app_/, '').replace(/pro_?max/g, 'pro').split('_');
+  const parts = phone.replace(/^(mobile_app_|notify\.)/, '').replace(/pro_?max/g, 'pro').split('_');
   return family.find((p) => {
     const name = p.name.toLowerCase().split(' ')[0]!.normalize('NFD').replace(/[^a-z]/g, '');
     return name && parts.some((part) => part === name || part === `${name}s`);
   })?.id ?? null;
 }
 
-const label = (phone: string) => phone.replace(/^mobile_app_/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const label = (phone: string) => phone.replace(/^(mobile_app_|notify\.)/, '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
 /** The last list Home Assistant gave, so a moment without it doesn't lose a phone. */
 let seen: string[] = [];
@@ -82,10 +82,13 @@ export async function phoneList(db: DB): Promise<CarePhone[]> {
 }
 
 export function setPhone(db: DB, phone: string, user: string | null, alerts: boolean): void {
-  if (!/^mobile_app_[a-z0-9_]{1,80}$/.test(phone) || !seen.includes(phone)) throw notFound('that phone is not in Home Assistant');
+  if (!/^(mobile_app_|notify\.)[a-z0-9_]{1,80}$/.test(phone) || !seen.includes(phone)) throw notFound('that phone is not in Home Assistant');
   db.query('INSERT INTO petcare_phones (phone, user_id, alerts) VALUES (?, ?, ?) ON CONFLICT(phone) DO UPDATE SET user_id = excluded.user_id, alerts = excluded.alerts')
     .run(phone, user, alerts ? 1 : 0);
 }
+
+/** A phone with only Home Assistant's newer, plain notifications: words, no buttons, and nothing to take back. */
+const isPlain = (phone: string) => phone.startsWith('notify.');
 
 const tagOf = (pet: string, slot: Slot) => `deise-care-${pet}-${slot}`;
 
@@ -97,10 +100,10 @@ function button(db: DB, phone: string, pet: string, day: string, slot: Slot): st
 }
 
 /** Sends to every phone that wants alerts; how many took it. */
-async function toPhones(db: DB, payload: (phone: string) => { title?: string; message: string; data: Record<string, unknown> }): Promise<{ asked: number; took: number }> {
+async function toPhones(db: DB, payload: (phone: string) => { title?: string; message: string; data: Record<string, unknown> }, to: (phone: string) => boolean = () => true): Promise<{ asked: number; took: number }> {
   const ha = await door();
   if (!ha) return { asked: 0, took: 0 };
-  const phones = (await phoneList(db)).filter((p) => p.alerts);
+  const phones = (await phoneList(db)).filter((p) => p.alerts && to(p.phone));
   const results = await Promise.allSettled(phones.map((p) => ha.deiseNotify(p.phone, payload(p.phone))));
   for (const [i, r] of results.entries()) if (r.status === 'rejected') console.log(`Phones · ${phones[i]!.label}: ${r.reason instanceof Error ? r.reason.message : r.reason}`);
   return { asked: phones.length, took: results.filter((r) => r.status === 'fulfilled').length };
@@ -127,7 +130,7 @@ export async function tick(db: DB, at = Date.now()): Promise<void> {
         const code = button(db, phone, plan.id, day, slot);
         return {
           title: heyLine(plan.name, plan.pronoun, slot, left),
-          message: left.map((i) => `${thingName(i, slot)}: ${amountText(i[slot]!, i.unit)}`).join('\n'),
+          message: left.map((i) => `${thingName(i, slot)}: ${amountText(i[slot]!, i.unit)}`).join('\n') + (isPlain(phone) ? '\nOpen The Déise to mark it done.' : ''),
           data: {
             tag: tagOf(plan.id, slot),
             ...(plan.home_url ? { url: `${plan.home_url}/petcare`, clickAction: `${plan.home_url}/petcare` } : {}),
@@ -152,7 +155,7 @@ export async function tick(db: DB, at = Date.now()): Promise<void> {
 }
 
 async function clear(db: DB, pet: string, slot: Slot): Promise<void> {
-  await toPhones(db, () => ({ message: 'clear_notification', data: { tag: tagOf(pet, slot) } }));
+  await toPhones(db, () => ({ message: 'clear_notification', data: { tag: tagOf(pet, slot) } }), (phone) => !isPlain(phone));
 }
 
 /** After something was marked: a finished time's alert goes from every phone, and a guest's gets a word. */

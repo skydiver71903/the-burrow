@@ -134,6 +134,19 @@ describe('the dog’s meals and medicines', () => {
     db.close();
   });
 
+  test('a phone with plain notifications only gets the words, with where to mark it, and never a "clear" message', async () => {
+    const { db, pet, erik } = house();
+    const box = phones(['mobile_app_eriks_iphone', 'notify.fionnas_iphone']);
+    await tick(db, T(6, 30));
+    expect(box.sent[1]!.message).toEndWith('Betazole: 1 pill\nOpen The Déise to mark it done.');
+    expect(box.sent[0]!.message).toEndWith('Betazole: 1 pill');
+    expect((await phoneList(db)).map((p) => p.user_id)).toEqual(['u0', 'u1']);
+    give(db, pet, 'morning', null, { user: erik, guest: false }, quiet, T(6, 40));
+    await settled(db, undefined, T(6, 40));
+    expect(box.sent.slice(2).map((s) => s.phone)).toEqual(['mobile_app_eriks_iphone']);
+    db.close();
+  });
+
   test('whose phone: by its name, never a guess at a nameless one', async () => {
     const family = [{ id: 'u0', name: 'Erik' }, { id: 'u1', name: 'Fionna' }, { id: 'u2', name: 'Max' }];
     expect(guessOwner('mobile_app_eriks_iphone', family)).toBe('u0');
