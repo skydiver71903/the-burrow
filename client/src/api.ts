@@ -3763,6 +3763,8 @@ export const api = {
     call<TodoItem>('/api/panel/m/todo/items', { method: 'POST', body: JSON.stringify({ text, user_id }) }),
   panelTodoDone: (id: string, done: boolean) =>
     call<TodoItem>(`/api/panel/m/todo/items/${encodeURIComponent(id)}/done`, { method: 'POST', body: JSON.stringify({ done }) }),
+  panelGroceryTick: (id: string, done: boolean) =>
+    call<GroceryPanelState>(`/api/panel/m/grocery/items/${encodeURIComponent(id)}/${done ? 'done' : 'back'}`, { method: 'POST', body: '{}' }),
   panelAddGroceryItem: (name: string, qty_note?: string) =>
     call<GroceryPanelItem>('/api/panel/m/grocery/items', {
       method: 'POST',

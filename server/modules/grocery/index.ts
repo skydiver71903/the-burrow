@@ -7,6 +7,7 @@ import type { DB } from '../../db.ts';
 import { maskGuest, guestVisible } from '../../lib/guests.ts';
 import { isDemoMode } from '../../demo/index.ts';
 import { badRequest, json, notFound } from '../../lib/http.ts';
+import { inNets, wallNets } from '../../lib/nets.ts';
 import { now, rid } from '../../lib/ids.ts';
 import { encodeMarker } from '../../lib/marker.ts';
 import { refusePatHouseToken } from '../../lib/pat.ts';
@@ -291,6 +292,27 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     kickAnyList(ctx.db);
 
     return json(item);
+  }
+
+  // THE DÉISE (Erik, Dec 30): a tap on the wall ticks an item off, and a second tap within moments puts it back.
+  const tick = /^\/items\/([A-Za-z0-9_-]{1,80})\/(done|back)$/.exec(ctx.subPath);
+  if (ctx.method === 'POST' && tick) {
+    if (!inNets(ctx.ip || '127.0.0.1', wallNets() ?? '127.0.0.1,::1')) throw notFound();
+    const [, id, what] = tick;
+    ctx.db.transaction(() => {
+      const row = ctx.db.query<{ state: string; norm_name: string }, [string]>('SELECT state, norm_name FROM grocery_items WHERE id = ?').get(id!);
+      if (!row) throw notFound('no such grocery item');
+      if (what === 'done' && row.state === 'active') {
+        ctx.db.query("UPDATE grocery_items SET state = 'done', resolved_at = ? WHERE id = ?").run(now(), id!);
+        auditPanel(ctx.db, 'grocery.panel.item.done', id!, {});
+      } else if (what === 'back' && row.state === 'done'
+        && !ctx.db.query("SELECT 1 FROM grocery_items WHERE state = 'active' AND norm_name = ?").get(row.norm_name)) {
+        ctx.db.query("UPDATE grocery_items SET state = 'active', resolved_at = NULL WHERE id = ?").run(id!);
+        auditPanel(ctx.db, 'grocery.panel.item.back', id!, {});
+      }
+    }).immediate();
+    kickAnyList(ctx.db);
+    return json(panelState(ctx.db));
   }
 
   return null;

@@ -53,7 +53,19 @@ export function WallKitchen({ panel, onHome }: { panel: WallPanel; onHome: () =>
   );
 }
 
-/** The list, read every minute while the page is open, and the add with the wall's keyboard. */
+/** How long a ticked item stays, crossed off in its own place, so a wrong tap can be tapped back. */
+export const GROCERY_TICK_MS = 8_000;
+type GroceryItem = GroceryPanelState['items'][number];
+export type Ticked = { item: GroceryItem; at: number };
+
+/** The list with the items ticked moments ago still in their places. */
+export function withTicked(items: readonly GroceryItem[], ticked: readonly Ticked[]): { item: GroceryItem; done: boolean }[] {
+  const out = items.filter((i) => !ticked.some((t) => t.item.id === i.id)).map((item) => ({ item, done: false }));
+  for (const t of [...ticked].sort((a, b) => a.at - b.at)) out.splice(Math.min(t.at, out.length), 0, { item: t.item, done: true });
+  return out;
+}
+
+/** The list, read every minute while the page is open, a tap to tick one off, and the add with the wall's keyboard. */
 function KitchenGroceries() {
   const [state, setState] = useState<GroceryPanelState | null>(null);
   const [problem, setProblem] = useState('');
@@ -89,14 +101,37 @@ function KitchenGroceries() {
     }
   };
   const items = state?.items ?? [];
+  const [ticked, setTicked] = useState<readonly Ticked[]>([]);
+  const timers = useRef(new Map<string, number>());
+  useEffect(() => { const all = timers.current; return () => { for (const t of all.values()) window.clearTimeout(t); }; }, []);
+  const rows = withTicked(items, ticked);
+  const settle = (id: string) => { window.clearTimeout(timers.current.get(id)); timers.current.delete(id); setTicked((was) => was.filter((t) => t.item.id !== id)); };
+  const tick = async (item: GroceryItem, at: number, done: boolean) => {
+    if (done) {
+      setTicked((was) => [...was.filter((t) => t.item.id !== item.id), { item, at }]);
+      timers.current.set(item.id, window.setTimeout(() => settle(item.id), GROCERY_TICK_MS));
+    }
+    try {
+      await api.panelGroceryTick(item.id, done);
+      await list.poll();
+      if (!done) settle(item.id);
+    } catch {
+      if (done) settle(item.id);
+      setProblem('That did not go through. Try again.');
+    }
+  };
   return (
     <div className={`wall-kg${typing ? ' is-typing' : ''}`}>
       <section className="wall-kg-list" aria-label="The grocery list">
-        <h2 className="wall-kg-head">The list <em>{state === null ? 'looking…' : items.length === 1 ? '1 item' : `${items.length} items`}</em></h2>
-        {state !== null && items.length === 0 ? <p className="wall-kg-none">Nothing is needed right now.</p> : null}
+        <h2 className="wall-kg-head">The list <em>{state === null ? 'looking…' : items.length === 0 ? '' : `${items.length === 1 ? '1 item' : `${items.length} items`} · tap one when you have it`}</em></h2>
+        {state !== null && rows.length === 0 ? <p className="wall-kg-none">Nothing is needed right now.</p> : null}
         <ul>
-          {items.map((item) => (
-            <li key={item.id}><span>{item.name}</span>{item.qty_note ? <small>{item.qty_note}</small> : null}</li>
+          {rows.map(({ item, done }, at) => (
+            <li key={item.id}>
+              <button type="button" className={done ? 'is-done' : ''} aria-pressed={done} onClick={() => void tick(item, at, !done)}>
+                <i aria-hidden="true" /><span>{item.name}</span>{item.qty_note ? <small>{item.qty_note}</small> : null}
+              </button>
+            </li>
           ))}
         </ul>
         {problem ? <p className="wall-kg-problem" role="alert">{problem}</p> : null}

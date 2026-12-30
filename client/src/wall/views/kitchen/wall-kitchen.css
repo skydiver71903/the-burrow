@@ -16,9 +16,16 @@
 .wall-kg-head em { font-style: normal; font-weight: 400; font-size: 22px; letter-spacing: .06em; text-transform: none; color: var(--ink-2); }
 .wall-kg-list ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
 .wall-kg-list li {
-  display: flex; align-items: baseline; gap: 10px; min-width: 0; height: 58px; box-sizing: border-box; padding-top: 10px;
-  border-bottom: 1.5px solid var(--surface-3); font-size: 30px;
+  min-width: 0; height: 66px; box-sizing: border-box; border-bottom: 1.5px solid var(--surface-3);
 }
+.wall-kg-list li button {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: 100%; height: 64px; font-size: 30px; cursor: pointer; touch-action: manipulation;
+}
+.wall-kg-list li i { position: relative; flex: none; box-sizing: border-box; width: 36px; height: 36px; border: 3px solid var(--gold); border-radius: 50%; }
+.wall-kg-list li .is-done { color: var(--ink-2); }
+.wall-kg-list li .is-done span { text-decoration: line-through; }
+.wall-kg-list li .is-done i { border-color: var(--accent-2); background: var(--accent-2); }
+.wall-kg-list li .is-done i::after { content: ""; position: absolute; left: 10px; top: 4px; width: 7px; height: 14px; border: solid var(--surface); border-width: 0 4px 4px 0; transform: rotate(45deg); }
 .wall-kg-list li span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wall-kg-list li small { flex: none; font-size: 22px; color: var(--ink-2); }
 .wall-kg-none, .wall-kg-problem { font-size: 28px; color: var(--ink-2); }
