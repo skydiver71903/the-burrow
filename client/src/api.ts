@@ -637,7 +637,8 @@ export type CopyworkWidget = {
     'id' | 'reference' | 'text' | 'reps_done' | 'reps_assigned'
   >[];
 };
-export type MapWidget = { candles: number; quiet: boolean };
+import type { HouseWidget as MapWidget } from '../../server/modules/map/index.ts';
+export type { MapWidget };
 export type MapRoom = {
   id: string;
   label: string;

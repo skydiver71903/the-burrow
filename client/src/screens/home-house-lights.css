@@ -1,0 +1,26 @@
+/* THE DÉISE: Today's House card, under the thermostat (HomeHouseLights.tsx). Same card as the thermostat's. */
+.hh {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  margin: -8px 0 22px; padding: 14px 16px 14px 18px;
+  background: var(--surface); color: var(--ink);
+  border: var(--border) solid var(--line); border-radius: 10px;
+  box-shadow: 0 6px 18px var(--cam-shadow);
+  font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.hh-words { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.hh-k { font: 600 13px/1 var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--accent-ink); }
+.hh-big { font: 400 26px/1.1 var(--display); color: var(--ink); }
+.hh.is-dark .hh-big { color: var(--ink-2); }
+.hh-line { font: 16px/1.25 var(--body); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hh-line.is-quirk { font-style: italic; }
+.hh-chev { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--ink-2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.hh-lamp, .hh-moon { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; }
+.hh-lamp { background: var(--lamp-bright); box-shadow: 0 0 14px 3px var(--lamp-halo); }
+.hh-flame { display: block; width: 18px; height: 26px; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(circle at 50% 70%, var(--lamp-bright), var(--lamp-glow) 45%, var(--lamp-warm)); }
+.hh-moon { background: var(--surface-2); }
+.hh-moon svg { width: 26px; height: 26px; fill: var(--accent-ink); }
+
+/* Erik, Dec 30: a little room between the Groceries card and the To Do card below it */
+.home-right > .todo-home:first-child { margin-top: 14px; }

@@ -1150,6 +1150,34 @@ function entity(db: DB, entityId: unknown): MapEntityRow {
   throw notFound('no such map device');
 }
 
+export type HouseWidget = {
+  candles: number;
+  quiet: boolean;
+  /** The lit candles' names, in map order. */
+  lit: string[];
+  /** The family's animals, for the all-dark line. */
+  animals: { name: string; pronoun: 'he' | 'she' }[];
+  /** False while the box can't see Home Assistant: the card says so instead of "All dark". */
+  connected: boolean;
+};
+
+export function houseWidget(db: DB, ha: HomeAssistantClient | null): HouseWidget {
+  let animals: HouseWidget['animals'] = [];
+  try {
+    animals = db.query<{ name: string; pronoun: string }, []>('SELECT name, pronoun FROM deise_pets ORDER BY sort, name').all()
+      .map((pet) => ({ name: pet.name, pronoun: pet.pronoun === 'he' ? 'he' as const : 'she' as const }));
+  } catch { /* no animals table on this house */ }
+  const connected = !!ha && ha.getSync().fresh;
+  if (!ha || !connected) return { candles: 0, quiet: true, lit: [], animals, connected: false };
+  const shown = db.query<{ entity_id: string; display_name: string }, []>(
+    `SELECT entity_id, display_name FROM map_entities
+      WHERE kind IN ('light', 'switch') AND hidden = 0 AND room IS NOT NULL AND floor IS NOT NULL AND x IS NOT NULL AND y IS NOT NULL
+      ORDER BY floor, room, display_name`,
+  ).all();
+  const lit = shown.filter((row) => ha.getState(row.entity_id)?.state === 'on').map((row) => row.display_name);
+  return { candles: lit.length, quiet: lit.length === 0, lit, animals, connected: true };
+}
+
 async function requiredHomeAssistant(): Promise<HomeAssistantClient> {
   const client = await homeAssistant();
   if (!client) throw badRequest('the house is not connected');
@@ -2162,7 +2190,9 @@ export const map: BurrowModule = {
     },
   ],
 
-  widget: (_ctx: ViewCtx) => ({ candles: 0, quiet: true }),
+  // THE DÉISE (Erik, Dec 30): Today's House card: how many candles are lit, which, and the animals for the
+  // all-dark line ("<name>'s on night watch"); names come from the box, never from the code
+  widget: async (ctx: ViewCtx) => houseWidget(ctx.db, (await homeAssistant()) ?? null),
 
   panel: (ctx: ViewCtx) => {
     warmHomeAssistant();

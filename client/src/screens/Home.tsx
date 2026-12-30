@@ -25,6 +25,7 @@ import { CalendarDayBody } from './CalendarToday.tsx';
 import '../home.css';
 import { MusicHomeCard } from './Music.tsx';
 import { HomeThermostat } from './HomeThermostat.tsx';
+import { HomeHouseLights } from './HomeHouseLights.tsx';
 import { PensieveHomeRow } from './PensieveHome.tsx';
 import { footprint, kept, keptPage, recordFootprint } from '../kept.ts';
 
@@ -79,6 +80,7 @@ export function Home({ me, go }: Props) {
       </header>
 
       <HomeThermostat />
+      <HomeHouseLights house={widgets?.map} go={go} />
 
       {plan && widgets ? (
         <div className="home-cols">

@@ -70,7 +70,9 @@ export function navLabel(item: Pick<NavItem, 'href' | 'label'>): string {
 /**
  * THE PHONE BAR: four places and More — five slots.
  */
-export const MOBILE_PINNED_HREFS = ['/', '/calendar', '/grocery', '/todo'] as const;
+// THE DÉISE (Erik, Dec 30): The House is used far more than To Do, so it takes To Do's slot; To Do is on
+// Today's card and in More
+export const MOBILE_PINNED_HREFS = ['/', '/calendar', '/grocery', '/map'] as const;
 
 /** One short word each, so no label is cut short on a 320px phone. */
 export const BAR_LABELS: Record<(typeof MOBILE_PINNED_HREFS)[number], string> = {
@@ -78,5 +80,5 @@ export const BAR_LABELS: Record<(typeof MOBILE_PINNED_HREFS)[number], string> = 
   '/calendar': 'Calendar',
   // THE DÉISE: the bar's third place is the Kitchen: Recipes and Groceries, side by side at the top of each.
   '/grocery': 'Kitchen',
-  '/todo': 'To Do',
+  '/map': 'House',
 };
