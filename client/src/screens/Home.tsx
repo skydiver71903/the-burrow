@@ -80,9 +80,9 @@ export function Home({ me, go }: Props) {
         ) : null}
       </header>
 
-      <HomeCare care={widgets?.petcare} go={go} />
       <HomeThermostat />
       <HomeHouseLights house={widgets?.map} go={go} />
+      {widgets?.petcare ? <HomeCare care={widgets.petcare} go={go} /> : null}
 
       {plan && widgets ? (
         <div className="home-cols">
@@ -98,6 +98,12 @@ export function Home({ me, go }: Props) {
                 <b>To Do</b><span>{widgets.todo.open === 0 ? 'Nothing to do' : `${widgets.todo.open} ${widgets.todo.open === 1 ? 'job' : 'jobs'} on the list`}</span>
               </button>
             ) : null}
+            {/* THE DÉISE (Erik, Dec 30): no photo strip here (Photos is in More), and Music last. */}
+            <HomeHouse
+              calendar={widgets.calendar ?? null}
+              held={held}
+              go={go}
+            />
             {widgets.music ? (
               <MusicHomeCard initial={widgets.music} go={go} measure={(el) => recordFootprint('today.music', el)} />
             ) : withheld.has('widgets.music') ? (
@@ -105,12 +111,6 @@ export function Home({ me, go }: Props) {
                 {homeFailed ? <p>{NOT_SURE}</p> : null}
               </section>
             ) : null}
-            <HomeHouse
-              calendar={widgets.calendar ?? null}
-              pensieve={widgets.pensieve}
-              held={held}
-              go={go}
-            />
           </div>
         </div>
       ) : null}

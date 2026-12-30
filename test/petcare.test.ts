@@ -8,6 +8,7 @@ import { addItem, dueSlot, give, givenOn, itemsOf, leftToGive, petcare, state } 
 import { AGAIN_MS, guessOwner, phoneList, pressed, settled, SNOOZE_MS, tick, usePhoneDoor, type PhoneDoor } from '../server/modules/petcare/alerts.ts';
 import { bestDog, letterbox } from '../server/modules/petcare/spot-worker.ts';
 import { amountText, heyLine } from '../shared/petcare.ts';
+import { careLines } from '../client/src/screens/HomeCare.tsx';
 import { careSetup } from '../tools/care-setup.ts';
 import type { RestorePeople } from '../server/module.ts';
 
@@ -180,6 +181,21 @@ describe('the dog’s meals and medicines', () => {
     const row = 6400 + 1600 + 5 * 20 + 10; // the coarse grid, cell x 10, y 5
     out[row * 85 + 4] = 0.9; out[row * 85 + 5 + 16] = 0.9;
     expect(bestDog(out, 1280, 640, scale)).toEqual({ score: 0.81, x: 50, y: 50 });
+  });
+
+  test('Today’s card: what he needs while it is time, who gave it after, and what comes next', () => {
+    const { db, pet, erik } = house();
+    const card = (h: number, m = 0) => careLines(state(db, T(h, m)).pets[0]!, new Date(2026, 6, 1, h, m));
+    expect(card(5)).toEqual({ big: 'Rex', small: 'Breakfast and meds from 6:30 AM' });
+    expect(card(6, 45).big).toBe('Hey… Rex needs his breakfast and his meds');
+    expect(card(6, 45).small.replace(/\u00a0/g, ' ')).toBe('Breakfast: 1 cup · Alphazole: 3 pills · Betazole: 1 pill');
+    expect(card(12)).toEqual({ big: 'Breakfast and meds not marked', small: 'Dinner and meds from 6:30 PM' });
+    give(db, pet, 'morning', null, { user: erik, guest: false }, quiet, T(6, 50));
+    expect(card(12).big).toBe('All done this morning');
+    expect(card(12).small).toMatch(/^Erik at .* · Dinner and meds from 6:30 PM$/);
+    give(db, pet, 'evening', null, { user: null, guest: true }, quiet, T(18, 40));
+    expect(card(20).big).toBe('All done for today');
+    db.close();
   });
 
   test('nothing left means nothing due', () => {

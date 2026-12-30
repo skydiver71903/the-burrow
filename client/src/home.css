@@ -409,6 +409,8 @@ button.home-hrow:focus-visible {
   .home-hk { width: 52px; }
 }
 .home-right > .kt-home-line { margin-top: var(--section-gap); }
+/* THE DÉISE: Music sits last, under The house. */
+.home-right > .home-section + .mu-home { margin-top: var(--section-gap); }
 @media (max-width: 1099px) {
   /* Only the wordmark shares the owl's row; the greeting keeps the shell clearance.
      Phone pass (2026-11-01, D-owl): the owl sits in the 44 px row under the

@@ -24,3 +24,5 @@
 
 /* Erik, Dec 30: a little room between the Groceries card and the To Do card below it */
 .home-right > .todo-home:first-child { margin-top: 14px; }
+/* With no thermostat above it (Home Assistant can't see the Nest), the card keeps clear of the greeting. */
+.home-greet + .hh { margin-top: 4px; }
