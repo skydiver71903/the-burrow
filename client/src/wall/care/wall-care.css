@@ -58,6 +58,7 @@
 .wall-care-card > footer { margin-top: auto; padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
 .wall-care-card .wall-care-who button { font-size: 27px; min-height: 84px; }
 .wall-care-hint, .wall-care-none { margin: 0; font-size: 24px; color: var(--ink-2); }
+.wall-care-hint { text-align: center; }
 .wall-care-done { margin: 0; min-height: 84px; padding: 0 8px 0 20px; border-radius: 6px; background: var(--surface-3); color: var(--ink); display: flex; align-items: center; gap: 14px; font: 600 25px/1.15 var(--wall-serif); }
 .wall-care-done svg { flex: none; width: 32px; height: 32px; fill: none; stroke: var(--accent-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .wall-care-done span { flex: 1; min-width: 0; }
