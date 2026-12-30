@@ -197,3 +197,24 @@
   position: absolute; right: 0; top: 0; min-width: 240px; min-height: 80px; border-radius: 6px; cursor: pointer;
   border: 2px solid var(--on-accent); background: var(--bg-2); color: var(--on-bg); font: 600 26px/1 var(--wall-serif);
 }
+
+/* ---------- Recipes: search (Dec 30). The found recipes are cards; everything round them is on the ground. ---------- */
+.wall-krs { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.wall-krs-top { align-self: stretch; display: flex; gap: 16px; }
+.wall-krs-field { flex: 1; min-width: 0; box-sizing: border-box; height: 80px; padding: 0 26px; display: flex; align-items: center; gap: 20px; border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 4px var(--gold); font-size: 38px; }
+.wall-krs-field span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-krs-field em, .wall-krs-field small { color: var(--ink-2); }
+.wall-krs-field small { flex: none; font-size: 24px; }
+.wall-krs-top button { flex: none; min-width: 150px; height: 80px; border: 2px solid var(--line); border-radius: 8px; background: var(--bg-2); color: var(--on-bg); font: 600 28px/1 var(--wall-serif); cursor: pointer; }
+.wall-krs-top button:disabled { opacity: .5; cursor: default; }
+.wall-krs-found { align-self: stretch; flex: 1; min-height: 0; display: flex; gap: 28px; }
+.wall-krs-found section { flex: 1; min-width: 0; }
+.wall-krs-found section.is-wide { flex: 2; }
+.wall-krs-found h2 { margin: 0 0 10px; font: 600 22px/1.2 var(--wall-serif); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.wall-krs-found h2 small { margin-left: 12px; font-size: 20px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--on-bg-2); }
+.wall-krs-found section > div { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.wall-krs-found section.is-wide > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wall-krs-hit { height: 82px; padding: 0 18px; border: 2px solid var(--line-soft); border-radius: 6px; background: var(--surface); color: var(--ink); display: flex; flex-direction: column; justify-content: center; gap: 3px; text-align: left; font-family: var(--wall-serif); cursor: pointer; min-width: 0; }
+.wall-krs-hit b, .wall-krs-hit span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-krs-hit b { font-size: 25px; font-weight: 600; line-height: 1.15; }
+.wall-krs-hit span { font-size: 20px; color: var(--ink-2); }

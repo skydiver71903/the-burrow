@@ -24,3 +24,44 @@ export function heyLine(name: string, pronoun: 'he' | 'she', slot: CareSlot, lef
   ];
   return `Hey… ${name} needs ${parts.join(' and ')}`;
 }
+
+export type CareSupply = {
+  /** How many are in the bottle. */
+  left: number;
+  /** Whole days they last. */
+  days: number;
+  /** The last day (YYYY-MM-DD) every dose is covered; null when today's isn't. */
+  through: string | null;
+  low: boolean;
+};
+
+/**
+ * How long a bottle lasts: today's doses not given yet come out first, then a full day at a time.
+ * `today` is the house's day; a dose already given today has already come out of the bottle.
+ */
+export function supplyOf(
+  item: { morning: number | null; evening: number | null }, stock: number, givenToday: readonly CareSlot[], today: string, warnDays: number,
+): CareSupply {
+  const slots: CareSlot[] = ['morning', 'evening'];
+  const perDay = (item.morning ?? 0) + (item.evening ?? 0);
+  const todays = slots.reduce((sum, s) => sum + (givenToday.includes(s) ? 0 : item[s] ?? 0), 0);
+  const days = perDay > 0 ? Math.floor(stock / perDay + 1e-9) : 0;
+  const later = stock - todays;
+  let through: string | null = null;
+  if (perDay > 0 && later >= -1e-9) {
+    const d = new Date(`${today}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + Math.floor(later / perDay + 1e-9));
+    through = d.toISOString().slice(0, 10);
+  }
+  return { left: Math.round(stock * 100) / 100, days, through, low: days <= warnDays };
+}
+
+/** "Monday" within the week, else "Monday 4 January". */
+export function dayWords(day: string, today: string): string {
+  if (day === today) return 'today';
+  const d = new Date(`${day}T12:00:00Z`);
+  const away = Math.round((d.getTime() - new Date(`${today}T12:00:00Z`).getTime()) / 86_400_000);
+  if (away === 1) return 'tomorrow';
+  const weekday = d.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+  return away < 7 ? weekday : `${weekday} ${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}`;
+}

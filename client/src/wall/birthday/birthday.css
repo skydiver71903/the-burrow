@@ -1,0 +1,11 @@
+/* THE DÉISE (Dec 30): the birthday takeover (BirthdayTakeover.tsx). All its words sit on the ground (--on-*). Over
+   the home board and its photos (40), under Garvan (50), the dog's reminder (105) and the timers (110, 120). */
+.wall-bday { all: unset; box-sizing: border-box; position: absolute; inset: 0; z-index: 41; padding: 0 130px; display: flex; align-items: center; gap: 90px; overflow: clip; background: var(--bg); color: var(--on-bg); cursor: pointer; }
+.wall-bday > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wall-bday-pic { position: relative; flex: none; box-sizing: border-box; width: 660px; height: 800px; border: 14px solid var(--surface); border-radius: 8px; overflow: clip; background: var(--bg-2); display: grid; place-items: center; transform: rotate(-2deg); font: 400 320px/1 var(--display); color: var(--gold); }
+.wall-bday-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wall-bday-words { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+.wall-bday-words i { font: italic 400 46px/1.2 var(--wall-serif); color: var(--on-bg-2); }
+.wall-bday-words b { font: 400 104px/1.08 var(--display); color: var(--on-bg); overflow-wrap: anywhere; }
+.wall-bday-words > span { font: 400 38px/1.35 var(--wall-serif); color: var(--on-bg); }
+.wall-bday > small { position: absolute; left: 0; right: 0; bottom: 32px; text-align: center; font: 400 24px/1.2 var(--wall-serif); color: var(--on-bg-2); }

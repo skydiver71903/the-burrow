@@ -13,9 +13,9 @@ import type { Actor } from '../../auth.ts';
 import type { DB } from '../../db.ts';
 import { sharedHomeAssistant } from '../../ha.ts';
 import { notFound } from '../../lib/http.ts';
-import { amountText, heyLine, mealName, thingName } from '../../../shared/petcare.ts';
+import { amountText, dayWords, heyLine, mealName, thingName } from '../../../shared/petcare.ts';
 import { dayOf, tz } from '../calendar/time.ts';
-import { dueSlot, give, givenOn, itemsOf, leftToGive, minuteOf, people, plans, SLOTS, type CareAudit, type Slot } from './index.ts';
+import { dueSlot, give, givenOn, itemsOf, leftToGive, minuteOf, people, plans, SLOTS, withSupply, type CareAudit, type Slot } from './index.ts';
 
 const TICK_MS = 15_000;
 export const SNOOZE_MS = 10 * 60_000;
@@ -121,6 +121,7 @@ export async function tick(db: DB, at = Date.now()): Promise<void> {
       if (!plan.alerts) continue;
       const items = itemsOf(db, plan.id);
       const given = givenOn(db, plan.id, day);
+      await tellLow(db, plan, withSupply(items, given, day, plan.warn_days), day, minuteOf(at));
       const slot = dueSlot(plan, items, given, minuteOf(at));
       if (!slot) continue;
       const was = row(db, plan.id, day, slot);
@@ -152,6 +153,21 @@ export async function tick(db: DB, at = Date.now()): Promise<void> {
       if (!leftToGive(items, givenOn(db, plan.id, day), slot).length) await clear(db, plan.id, slot);
     }
   } finally { busy = false; }
+}
+
+/** Once per bottle, in the daytime: a medicine is down to its last week. */
+async function tellLow(db: DB, plan: { id: string; name: string; home_url: string | null }, items: ReturnType<typeof withSupply>, day: string, minute: number): Promise<void> {
+  if (minute < 9 * 60 || minute >= 20 * 60) return;
+  for (const i of items) {
+    if (!i.supply?.low || db.query('SELECT 1 FROM petcare_items WHERE id = ? AND low_told IS NOT NULL').get(i.id)) continue;
+    const { asked, took } = await toPhones(db, () => ({
+      title: `${plan.name}’s ${i.name} is running low`,
+      message: `${amountText(i.supply!.left, i.unit)} left${i.supply!.through ? `, enough through ${dayWords(i.supply!.through, day)}` : ', not enough for today'}. Time for a refill.`,
+      data: { tag: `deise-care-low-${i.id}`, ...(plan.home_url ? { url: `${plan.home_url}/petcare`, clickAction: `${plan.home_url}/petcare` } : {}) },
+    }));
+    if (asked > 0 && took === 0) continue;
+    if (asked > 0) db.query('UPDATE petcare_items SET low_told = ? WHERE id = ?').run(day, i.id);
+  }
 }
 
 async function clear(db: DB, pet: string, slot: Slot): Promise<void> {

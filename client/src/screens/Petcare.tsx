@@ -6,7 +6,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { api, type CareItem, type CarePet, type CarePhone, type CareState } from '../api.ts';
-import { amountText, thingName, type CareSlot } from '../../../shared/petcare.ts';
+import { amountText, dayWords, thingName, type CareSlot } from '../../../shared/petcare.ts';
 import { clockText, givenFor, givenLine, leftFor, SLOTS, slotItems, useCare } from '../petcare/shared.ts';
 import { Icon } from '../icons.tsx';
 import { Masthead } from '../ui.tsx';
@@ -14,7 +14,7 @@ import './freezer.css';
 import './petcare.css';
 
 type Run = (work: () => Promise<CareState>) => Promise<boolean>;
-type Sheet = { kind: 'item'; item: CareItem | null } | { kind: 'alerts' } | { kind: 'photos' } | null;
+type Sheet = { kind: 'item'; item: CareItem | null } | { kind: 'stock'; id: string } | { kind: 'alerts' } | { kind: 'photos' } | null;
 const thumb = (id: string) => `/api/m/pensieve/asset/${id}/thumb`;
 const preview = (id: string) => `/api/m/pensieve/asset/${id}/preview`;
 
@@ -52,6 +52,19 @@ export function Petcare({ go }: { go: (path: string) => void }) {
             </button>
           ))}
         </section>
+        {pet.items.some((i) => i.kind === 'med') ? (
+          <section className="care-card">
+            <header><h2>How many are left</h2></header>
+            {pet.items.filter((i) => i.kind === 'med').map((item) => (
+              <div key={item.id} className="care-line">
+                <span><b>{item.name}</b><small className={item.supply?.low ? 'is-low' : ''}>{item.supply ? `${item.supply.left} left · ${item.supply.days} ${item.supply.days === 1 ? 'day' : 'days'}${item.supply.low ? ' · refill soon' : ''}` : 'Not counted yet'}</small></span>
+                {item.supply?.low && !item.refill_at ? <button type="button" className="care-link" onClick={() => void run(() => api.careRefill(pet.id, item.id))}>+ To Do</button> : null}
+                <button type="button" className="fz-pill" onClick={() => setSheet({ kind: 'stock', id: item.id })}>{item.supply ? 'New bottle' : 'Count them'}</button>
+              </div>
+            ))}
+            {pet.items.some((i) => i.supply?.low && i.refill_at) ? <p className="care-hint">On To Do: {pet.items.filter((i) => i.supply?.low && i.refill_at).map((i) => i.name).join(', ')}.</p> : null}
+          </section>
+        ) : null}
         <section className="care-card">
           <button type="button" className="care-line" onClick={() => setSheet({ kind: 'alerts' })}>
             <span><b>Reminders</b><small>{pet.alerts ? `From ${clockText(pet.morning)} AM and ${clockText(pet.evening)} PM, on the wall and your phones` : 'Off'}</small></span><em><i>Change</i></em>
@@ -62,6 +75,7 @@ export function Petcare({ go }: { go: (path: string) => void }) {
         </section>
       </div>
       {sheet?.kind === 'item' ? <ItemSheet pet={pet} item={sheet.item} run={run} problem={problem} onClose={() => setSheet(null)} /> : null}
+      {sheet?.kind === 'stock' && pet.items.some((i) => i.id === sheet.id) ? <StockSheet key={sheet.id} pet={pet} item={pet.items.find((i) => i.id === sheet.id)!} run={run} problem={problem} onClose={() => setSheet(null)} /> : null}
       {sheet?.kind === 'alerts' ? <AlertsSheet pet={pet} people={state.people} run={run} onClose={() => setSheet(null)} /> : null}
       {sheet?.kind === 'photos' ? <PhotosSheet pet={pet} onClose={() => setSheet(null)} /> : null}
     </main>
@@ -171,6 +185,40 @@ function ItemSheet({ pet, item, run, problem, onClose }: { pet: CarePet; item: C
       {wrong || problem ? <p className="fz-problem" role="alert">{wrong || problem}</p> : null}
       <button type="button" className="fz-putin" disabled={busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Save'}</button>
       {item ? <button type="button" className="fz-remove" disabled={busy} onClick={() => { if (!sure) { setSure(true); return; } setBusy(true); void run(() => api.careItemOff(pet.id, item.id)).then((ok) => { if (ok) onClose(); else setBusy(false); }); }}>{sure ? `Yes, take ${item.name} off the list` : 'Take it off the list'}</button> : null}
+    </Bottom>
+  );
+}
+
+function StockSheet({ pet, item, run, problem, onClose }: { pet: CarePet; item: CareItem; run: Run; problem: string; onClose: () => void }) {
+  const [setting, setSetting] = useState(item.stock === null);
+  const [many, setMany] = useState('');
+  const [warn, setWarn] = useState(String(pet.warn_days));
+  const [wrong, setWrong] = useState('');
+  const [busy, setBusy] = useState(false);
+  const n = many.trim() === '' ? null : Number(many.trim().replace(',', '.'));
+  const good = n !== null && Number.isFinite(n) && n >= 0 && n <= 5000;
+  const total = good ? (setting ? n : (item.stock ?? 0) + n) : null;
+  const perDay = (item.morning ?? 0) + (item.evening ?? 0);
+  const units = item.unit.endsWith('s') ? item.unit : `${item.unit}s`;
+  async function save() {
+    const days = Number(warn);
+    if (!good) { setWrong('Type how many, as a number.'); return; }
+    if (!Number.isInteger(days) || days < 1 || days > 60) { setWrong('The warning is 1 to 60 days ahead.'); return; }
+    setBusy(true); setWrong('');
+    if (days !== pet.warn_days && !await run(() => api.carePlan(pet.id, { warn_days: days }))) { setBusy(false); return; }
+    if (await run(() => api.careStock(pet.id, item.id, setting ? { set: n } : { add: n }))) onClose();
+    else setBusy(false);
+  }
+  return (
+    <Bottom title={setting ? `Count the ${item.name}` : `New bottle of ${item.name}`} onClose={onClose}>
+      <label>{setting ? `How many ${units} are there now?` : `How many ${units} are in it?`}<input inputMode="decimal" autoFocus value={many} onChange={(e) => { const v = e.target.value; setMany(v); }} /></label>
+      {total !== null && perDay > 0 ? <p className="care-hint">{setting ? '' : `With the ${item.stock ?? 0} you have, that’s `}<b>{amountText(total, item.unit)}, {Math.floor(total / perDay)} days</b>.</p> : null}
+      <label>Tell us how many days before it runs out?<input inputMode="numeric" value={warn} onChange={(e) => { const v = e.target.value; setWarn(v); }} /></label>
+      <p className="care-hint">The same warning goes for all of {pet.pronoun === 'he' ? 'his' : 'her'} medicines. Marking a dose takes it off the count.</p>
+      {item.supply?.through && !many ? <p className="care-hint">What’s there now is enough through {dayWords(item.supply.through, pet.day)}.</p> : null}
+      {wrong || problem ? <p className="fz-problem" role="alert">{wrong || problem}</p> : null}
+      <button type="button" className="fz-putin" disabled={busy} onClick={() => void save()}>{busy ? 'Saving…' : setting ? 'Save the count' : 'Add the bottle'}</button>
+      {item.stock !== null ? <button type="button" className="fz-remove" onClick={() => { setSetting(!setting); setMany(''); }}>{setting ? 'It’s a new bottle' : 'Count is wrong? Set it instead'}</button> : null}
     </Bottom>
   );
 }

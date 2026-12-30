@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from 'react';
 import { api, type CarePet, type CareState } from '../../api.ts';
-import { amountText, heyLine, mealName, thingName, type CareSlot } from '../../../../shared/petcare.ts';
+import { amountText, dayWords, heyLine, mealName, thingName, type CareSlot } from '../../../../shared/petcare.ts';
 import { clockText, givenFor, givenLine, leftFor, slotItems, useCare } from '../../petcare/shared.ts';
 import './wall-care.css';
 
@@ -37,7 +37,15 @@ export function CarePicture({ pet, src, className }: { pet: CarePet; src: (id: s
 }
 const wallPhoto = (id: string) => `/api/panel/m/pensieve/asset/${id}/preview`;
 
-function Rows({ pet, slot, ticked, onTick }: { pet: CarePet; slot: CareSlot; ticked: ReadonlySet<string>; onTick: (id: string) => void }) {
+/** "20 left · 5 days", with "Refill soon" when it's low. */
+function Left({ item }: { item: CarePet['items'][number] }) {
+  const s = item.supply;
+  if (!s) return null;
+  return <em className={s.low ? 'is-low' : ''}>{s.low ? <i>Refill soon</i> : null}{s.left} left · {s.days} {s.days === 1 ? 'day' : 'days'}</em>;
+}
+
+/** `full`: how many are left on every medicine (his page); else only on the ones running low (the reminder). */
+function Rows({ pet, slot, ticked, onTick, full = false }: { pet: CarePet; slot: CareSlot; ticked: ReadonlySet<string>; onTick: (id: string) => void; full?: boolean }) {
   return (
     <ul className="wall-care-rows">
       {slotItems(pet, slot).map((item) => {
@@ -48,7 +56,7 @@ function Rows({ pet, slot, ticked, onTick }: { pet: CarePet; slot: CareSlot; tic
           <li key={item.id}>
             <button type="button" className={`wall-care-row${on ? ' is-on' : ''}`} disabled={!!given} aria-pressed={on} aria-label={`${thingName(item, slot)}, ${amount}${given ? `, given by ${given.by}` : ''}`} onClick={() => onTick(item.id)}>
               <span className="wall-care-box">{on ? <Check /> : null}</span>
-              <span className="wall-care-words"><b>{thingName(item, slot)}</b><small>{[item.strength, item.what].filter(Boolean).join(' ')}</small></span>
+              <span className="wall-care-words"><b>{thingName(item, slot)}</b><small>{[item.strength, item.what].filter(Boolean).join(' ')}</small>{full || item.supply?.low ? <Left item={item} /> : null}</span>
               <span className="wall-care-n">{amount}</span>
             </button>
           </li>
@@ -122,7 +130,7 @@ function SlotCard({ pet, slot, people, now, run }: { pet: CarePet; slot: CareSlo
   return (
     <section className={`wall-care-card${now ? ' is-now' : ''}`} aria-label={slot === 'morning' ? 'Morning' : 'Evening'}>
       <header><h2>{slot === 'morning' ? 'Morning' : 'Evening'}</h2><span>from {clockText(pet[slot])} {slot === 'morning' ? 'AM' : 'PM'}</span></header>
-      {all.length ? <Rows pet={pet} slot={slot} ticked={giving.ticked} onTick={giving.tick} /> : <p className="wall-care-none">Nothing at this time.</p>}
+      {all.length ? <Rows pet={pet} slot={slot} ticked={giving.ticked} onTick={giving.tick} full /> : <p className="wall-care-none">Nothing at this time.</p>}
       <footer>
         {some ? (
           <p className="wall-care-done"><Check /><span>{left.length ? 'Some given' : 'All given'}: {givenLine(pet, slot)}</span>
@@ -139,6 +147,25 @@ function SlotCard({ pet, slot, people, now, run }: { pet: CarePet; slot: CareSlo
   );
 }
 
+/** Beside his picture: each bottle that's nearly done, with the refill onto To Do in one tap. */
+function RunningLow({ pet, run }: { pet: CarePet; run: (work: () => Promise<CareState>) => Promise<boolean> }) {
+  const low = pet.items.filter((i) => i.supply?.low).sort((a, b) => a.supply!.days - b.supply!.days);
+  if (!low.length) return null;
+  return (
+    <div className="wall-care-low">
+      {low.slice(0, 2).map((i) => (
+        <section key={i.id}>
+          <b>{i.supply!.through ? `${i.name}: enough through ${dayWords(i.supply!.through, pet.day)}` : `${i.name}: not enough for today`}</b>
+          <p>{amountText(i.supply!.left, i.unit)} left.</p>
+          {i.refill_at ? <p className="wall-care-asked"><Check />The refill is on To Do</p>
+            : <button type="button" onClick={() => void run(() => api.panelCareRefill(pet.id, i.id))}>Put the refill on To Do</button>}
+        </section>
+      ))}
+      {low.length > 2 ? <p>{low.length - 2} more running low</p> : null}
+    </div>
+  );
+}
+
 export function WallCarePage({ block, petId }: { block: CareState | undefined; petId: string }) {
   const { state, problem, run } = useCare(block, api.panelCare, PAGE_EVERY_MS);
   const pet = state?.pets.find((p) => p.id === petId);
@@ -147,9 +174,9 @@ export function WallCarePage({ block, petId }: { block: CareState | undefined; p
   return (
     <div className="wall-care-page">
       <aside>
-        <CarePicture pet={pet} src={wallPhoto} className="wall-care-pic is-page" />
+        <CarePicture pet={pet} src={wallPhoto} className={`wall-care-pic is-page${pet.items.filter((i) => i.supply?.low).length ? ' is-short' : ''}`} />
         <h2>{pet.name}</h2>
-        <p>Breakfast and dinner, with {pet.pronoun === 'he' ? 'his' : 'her'} medicines, every day.</p>
+        {pet.items.some((i) => i.supply?.low) ? <RunningLow pet={pet} run={run} /> : <p>Breakfast and dinner, with {pet.pronoun === 'he' ? 'his' : 'her'} medicines, every day.</p>}
         <p className="wall-care-note" role={problem ? 'alert' : undefined}>{problem || 'A dose or a medicine changed? Change it on your phone and the wall follows.'}</p>
       </aside>
       <SlotCard pet={pet} slot="morning" people={state.people} now={!evening} run={run} />

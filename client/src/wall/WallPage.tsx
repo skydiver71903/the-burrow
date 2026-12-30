@@ -29,6 +29,7 @@ import { calendarSaverShowing, setCalendarSaver } from './front/calendar-saver.t
 import { openDayOn } from './views/WallDayDoor.tsx';
 import { WallFacesProvider } from './people/faces.tsx';
 import { wallPlacesOn, wallPlacesToday } from './home/places.ts';
+import { BirthdayTakeover, birthdayHours } from './birthday/BirthdayTakeover.tsx';
 import { WallCareAlert } from './care/WallCare.tsx';
 import { VoiceUndoLayer } from './views/add-event/VoiceUndo.tsx';
 import './wall.css';
@@ -325,6 +326,7 @@ function WallStage() {
     reload,
   }), [reader, reload, moments]);
 
+  const birthdays = panel?.blocks.calendar?.birthdays ?? [];
   const lost = houseLostLine(heardAt, openedAt, now.getTime());
   // The home board's places whose lanes are on, less the dinner on a day with none and the weather
   // while there is no reading to say, the faces until one is chosen, and the countdown on a day with
@@ -379,15 +381,19 @@ function WallStage() {
         {FRONT_PAGE_READY && !CALENDAR_SAVER && view === 'home' && !memories
           ? <FrontPage panel={panel} now={now} lost={lost} patActive={pat.active} openPhoto={openMemories} />
           : null}
-        {CALENDAR_SAVER && view === 'home' && !memories
+        {/* THE DÉISE (Dec 30): on a birthday the takeover is the screensaver, and the calendar rests. */}
+        {birthdays.length && birthdayHours(now) && view === 'home' && !memories
+          ? <BirthdayTakeover birthdays={birthdays} day={houseDay(now)} patActive={pat.active} pets={panel?.blocks.petcare?.pets ?? []} />
+          : null}
+        {CALENDAR_SAVER && !(birthdays.length && birthdayHours(now)) && view === 'home' && !memories
           ? <CalendarSaver patActive={pat.active} onOpen={() => { openDayOn('month'); setCalendarSaver(true); setView('day'); }} />
           : null}
         {/* What Pat just added by voice, with Undo (lane H, H3): read with the panel the moment her turn ends. Its z-index
             (108) sets it over Garvan (50) and under the timers' cards (110, 120), so it mounts here and the timers' layer stays last. */}
         <VoiceUndoLayer panel={panel} reload={reload} />
-        {memories && <WallMemories opened={memories.opened} slides={memories.slides} onClose={closeMemories} />}
         {/* THE DÉISE (Dec 30): "Hey… he needs his dinner and his meds", over whatever is up, until someone says it's done. */}
         <WallCareAlert block={panel?.blocks.petcare} />
+        {memories && <WallMemories opened={memories.opened} slides={memories.slides} onClose={closeMemories} />}
         <PatLayer />
         <TimersLayer home={view === 'home'} />
       </div>

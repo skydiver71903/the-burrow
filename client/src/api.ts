@@ -13,6 +13,7 @@ import {
 import type { TodoItem, TodoPerson, TodoState } from '../../server/modules/todo/index.ts';
 import type { LiveClientConfig, LiveEvents, LiveStart } from '../../server/camera-live.ts';
 import type { FreezerItem, FreezerState } from '../../server/modules/freezer/index.ts';
+import type { BirthdayToday } from '../../server/modules/calendar/types.ts';
 import type { CareState } from '../../server/modules/petcare/index.ts';
 import type { CarePhone } from '../../server/modules/petcare/alerts.ts';
 import type { LightPanelView } from '../../server/modules/map/light-panel.ts';
@@ -712,7 +713,8 @@ export type MapDevice = {
   };
 };
 export type { LiveClientConfig, LiveEvents, LiveStart, LiveCandidate } from '../../server/camera-live.ts';
-export type { CareGiven, CareItem, CarePet, CarePhoto, CareState } from '../../server/modules/petcare/index.ts';
+export type { BirthdayToday } from '../../server/modules/calendar/types.ts';
+export type { CareGiven, CareItemView as CareItem, CarePet, CarePhoto, CareState } from '../../server/modules/petcare/index.ts';
 export type { CarePhone } from '../../server/modules/petcare/alerts.ts';
 export type { FreezerItem, FreezerState, FreezerCategory, FreezerPlace } from '../../server/modules/freezer/index.ts';
 /** Each live-view read gets its own address, so two in flight (a view stopped and restarted) never stand in for each other. */
@@ -1223,6 +1225,8 @@ export type CalendarDayView = {
   adds?: CalendarWallAdds;
   /** The wall panel only: Pat's newest add while it can be undone, or null. */
   voice_add?: CalendarVoiceAdd | null;
+  /** THE DÉISE, the wall panel only: whose birthday it is today, people and animals. */
+  birthdays?: BirthdayToday[];
   /** THE DÉISE, the wall panel only: the house's next day and its events, for the Today card. */
   tomorrow?: { date: string; events: CalendarEvent[] };
 };
@@ -1760,7 +1764,7 @@ export type Recipe = {
   created_at: string;
   updated_at: string;
 };
-export type RecipeSummary = Pick<Recipe, 'id' | 'title' | 'source' | 'kinds' | 'time_note' | 'serves' | 'photo'> & { steps: number };
+export type RecipeSummary = Pick<Recipe, 'id' | 'title' | 'source' | 'kinds' | 'time_note' | 'serves' | 'photo'> & { steps: number; has: string[] };
 export type RecipeBook = { recipes: RecipeSummary[]; kinds: RecipeKind[]; sources: string[]; reader: boolean };
 export type RecipeInput = Pick<Recipe, 'title' | 'source' | 'kinds' | 'time_note' | 'serves' | 'ingredients' | 'steps' | 'notes' | 'photo'>;
 export type RecipeDraft = Omit<RecipeInput, 'kinds' | 'photo'> & { unsure: string | null };
@@ -3700,10 +3704,14 @@ export const api = {
   care: () => call<CareState>('/api/m/petcare/'),
   careDo: (pet: string, what: 'given' | 'undo' | 'snooze', body: { slot: string; items?: string[]; guest?: boolean }) =>
     call<CareState>(`/api/m/petcare/pets/${encodeURIComponent(pet)}/${what}`, { method: 'POST', body: JSON.stringify(body) }),
-  carePlan: (pet: string, change: Partial<{ morning: string; evening: string; alerts: boolean; home_url: string }>) =>
+  carePlan: (pet: string, change: Partial<{ morning: string; evening: string; alerts: boolean; home_url: string; warn_days: number }>) =>
     call<CareState>(`/api/m/petcare/pets/${encodeURIComponent(pet)}`, { method: 'PATCH', body: JSON.stringify(change) }),
   careItem: (pet: string, item: string | null, body: Record<string, unknown>) =>
     call<CareState>(`/api/m/petcare/pets/${encodeURIComponent(pet)}/items${item ? `/${encodeURIComponent(item)}` : ''}`, { method: item ? 'PATCH' : 'POST', body: JSON.stringify(body) }),
+  careStock: (pet: string, item: string, body: { add: number } | { set: number | null }) =>
+    call<CareState>(`/api/m/petcare/pets/${encodeURIComponent(pet)}/items/${encodeURIComponent(item)}/stock`, { method: 'POST', body: JSON.stringify(body) }),
+  careRefill: (pet: string, item: string) => call<CareState>(`/api/m/petcare/pets/${encodeURIComponent(pet)}/refill`, { method: 'POST', body: JSON.stringify({ item }) }),
+  panelCareRefill: (pet: string, item: string) => call<CareState>(`/api/panel/m/petcare/pets/${encodeURIComponent(pet)}/refill`, { method: 'POST', body: JSON.stringify({ item }) }),
   careItemOff: (pet: string, item: string) => call<CareState>(`/api/m/petcare/pets/${encodeURIComponent(pet)}/items/${encodeURIComponent(item)}`, { method: 'DELETE' }),
   carePhotos: (pet: string) => call<{ his: string[]; others: string[]; looked: number; total: number }>(`/api/m/petcare/pets/${encodeURIComponent(pet)}/photos`),
   carePhoto: (pet: string, photo: string, his: boolean) =>

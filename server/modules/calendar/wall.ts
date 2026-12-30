@@ -25,6 +25,7 @@ import type { DB } from '../../db.ts';
 import { badRequest, json } from '../../lib/http.ts';
 import { firstPanelAnswer } from '../../lib/lane-seams.ts';
 import type { PanelApiCtx } from '../../module.ts';
+import { birthdayPhoto } from './birthday-today.ts';
 import * as week from './week.ts';
 import * as wallWrite from './write/index.ts';
 import { anyStale, familyWorkLabel, forFamily, syncedAt, viewFeeds } from './feeds.ts';
@@ -121,7 +122,9 @@ function monthPanelApi(ctx: PanelApiCtx): Response | null {
  * A-R1). With the lanes off the month is the only one, and anything else under
  * `/api/panel/m/calendar/` is a 404.
  */
-export function calendarPanelApi(ctx: PanelApiCtx): Promise<Response | null> {
+export async function calendarPanelApi(ctx: PanelApiCtx): Promise<Response | null> {
+  const photo = birthdayPhoto(ctx);
+  if (photo) return photo;
   return firstPanelAnswer(ctx, monthPanelApi, [
     [week, week.weekPanelApi],
     [wallWrite, wallWrite.writePanelApi],

@@ -30,6 +30,7 @@
  * only calendar files an export may ever hold are the ones those lanes name.
  */
 
+import { birthdaysToday } from './birthday-today.ts';
 import { startDeiseCalendars } from './subscriptions.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -189,7 +190,8 @@ function panelFor(ctx: ViewCtx) {
     ['voice_add', wallWrite, () => wallWrite.panelVoiceAdd(ctx)],
   ]);
   // THE DÉISE: the home board's Today card also lists tomorrow (Erik, 2026-12-04).
-  return { ...today, tomorrow: tomorrowFor(ctx) };
+  const birthdays = birthdaysToday(ctx.db);
+  return { ...today, tomorrow: tomorrowFor(ctx), ...(birthdays.length ? { birthdays } : {}) };
 }
 
 /** The house's next day and its events, the same way the day itself is read. */

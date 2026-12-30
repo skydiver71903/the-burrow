@@ -19,7 +19,9 @@ import { badRequest, json, notFound } from '../../lib/http.ts';
 import { now, rid } from '../../lib/ids.ts';
 import { inNets, wallNets } from '../../lib/nets.ts';
 import { exactKeys, fileText, remapUser, validIso } from '../../lib/restore.ts';
+import { supplyOf, type CareSupply } from '../../../shared/petcare.ts';
 import { dayOf, tz } from '../calendar/time.ts';
+import { addTodo } from '../todo/index.ts';
 import { icloudIds } from '../pensieve/icloud.ts';
 import type { BurrowModule, Ctx, ExportFile, PanelApiCtx, RestorePeople } from '../../module.ts';
 import { phoneList, setPhone, snooze, snoozedUntil, startAlerts, kickAlerts } from './alerts.ts';
@@ -47,13 +49,20 @@ export type CareItem = {
   /** How many each time; null = not at that time. */
   morning: number | null;
   evening: number | null;
+  /** How many are in the bottle; null = not counted. Giving takes them out, undo puts them back. */
+  stock: number | null;
+  /** When the refill was put on To Do; null = not since the last new bottle. */
+  refill_at: string | null;
 };
+export type CareItemView = CareItem & { supply: CareSupply | null };
 export type CareGiven = { slot: Slot; item_id: string; by: string; guest: boolean; at: string };
 export type CarePhoto = { id: string; x: number; y: number };
 export type CarePet = {
   id: string; name: string; pronoun: 'he' | 'she'; day: string;
   morning: string; evening: string; alerts: boolean;
-  items: CareItem[]; given: CareGiven[];
+  /** How many days before a bottle runs out it is called low. */
+  warn_days: number;
+  items: CareItemView[]; given: CareGiven[];
   /** The time being asked about now, with something still to give; null when nothing is. */
   due: Slot | null;
   /** When the reminder was put off to, while it is. */
@@ -62,20 +71,20 @@ export type CarePet = {
 };
 export type CareState = { at: number; pets: CarePet[]; people: { id: string; name: string }[] };
 
-type PlanRow = { pet_id: string; morning: string; evening: string; alerts: number; home_url: string | null };
+type PlanRow = { pet_id: string; morning: string; evening: string; alerts: number; home_url: string | null; warn_days: number };
 type PetRow = { id: string; name: string; pronoun: 'he' | 'she'; kind: string };
 export type CareAudit = (action: string, id: string, meta: Record<string, unknown>) => void;
 
 export function plans(db: DB): (PlanRow & PetRow)[] {
   return db.query<PlanRow & PetRow, []>(
-    `SELECT p.pet_id, p.morning, p.evening, p.alerts, p.home_url, d.id, d.name, d.pronoun, d.kind
+    `SELECT p.pet_id, p.morning, p.evening, p.alerts, p.home_url, p.warn_days, d.id, d.name, d.pronoun, d.kind
        FROM petcare_plans p JOIN deise_pets d ON d.id = p.pet_id ORDER BY d.sort, d.name`,
   ).all();
 }
 
 export function itemsOf(db: DB, petId: string): CareItem[] {
   return db.query<CareItem, [string]>(
-    `SELECT id, kind, name, unit, strength, what, morning, evening FROM petcare_items
+    `SELECT id, kind, name, unit, strength, what, morning, evening, stock, refill_at FROM petcare_items
       WHERE pet_id = ? AND removed_at IS NULL ORDER BY (kind = 'med'), sort, name, id`,
   ).all(petId);
 }
@@ -94,6 +103,11 @@ export function minuteOf(at: number): number {
   return (h! % 24) * 60 + m!;
 }
 export const minutes = (hhmm: string): number => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+
+/** Each thing with how long its bottle lasts. */
+export function withSupply(items: readonly CareItem[], given: readonly CareGiven[], day: string, warnDays: number): CareItemView[] {
+  return items.map((i) => ({ ...i, supply: i.stock === null ? null : supplyOf(i, i.stock, SLOTS.filter((s) => given.some((g) => g.slot === s && g.item_id === i.id)), day, warnDays) }));
+}
 
 /** What is still to give at one time today. */
 export function leftToGive(items: readonly CareItem[], given: readonly CareGiven[], slot: Slot): CareItem[] {
@@ -146,7 +160,7 @@ export function state(db: DB, at = Date.now()): CareState {
       const given = givenOn(db, p.id, day);
       const due = p.alerts ? dueSlot(p, items, given, minuteOf(at)) : null;
       return {
-        id: p.id, name: p.name, pronoun: p.pronoun, day, morning: p.morning, evening: p.evening, alerts: !!p.alerts, items, given,
+        id: p.id, name: p.name, pronoun: p.pronoun, day, morning: p.morning, evening: p.evening, alerts: !!p.alerts, warn_days: p.warn_days, items: withSupply(items, given, day, p.warn_days), given,
         due, snoozed: due ? snoozedUntil(db, p.id, day, due, at) : null, photos: some(photosOf(db, p.id, p.kind), PHOTOS_SENT),
       };
     }),
@@ -186,7 +200,7 @@ function planOf(db: DB, petId: string): PlanRow & PetRow {
   return plan;
 }
 
-function cleanItem(b: Record<string, unknown>, was?: CareItem): Omit<CareItem, 'id'> {
+function cleanItem(b: Record<string, unknown>, was?: CareItem): Omit<CareItem, 'id' | 'stock' | 'refill_at'> {
   const pick = (key: string, old: unknown) => (key in b ? b[key] : old);
   const kind = pick('kind', was?.kind ?? 'med');
   if (kind !== 'food' && kind !== 'med') throw badRequest('food or a medicine');
@@ -251,8 +265,11 @@ export function give(db: DB, petId: string, slot: Slot, only: readonly string[] 
     if (only) for (const id of only) if (!items.some((i) => i.id === id && i[slot] !== null)) throw badRequest('that is not on the list then');
     const these = only ? left.filter((i) => only.includes(i.id)) : left;
     for (const i of these) {
-      db.query('INSERT INTO petcare_given (pet_id, day, slot, item_id, by_user, guest, at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .run(petId, day, slot, i.id, by.guest ? null : by.user, by.guest ? 1 : 0, new Date(at).toISOString());
+      // What came out of the bottle is kept with the dose, so an undo puts back exactly that.
+      const took = i.stock === null ? null : Math.min(i.stock, i[slot]!);
+      if (took) db.query('UPDATE petcare_items SET stock = stock - ? WHERE id = ?').run(took, i.id);
+      db.query('INSERT INTO petcare_given (pet_id, day, slot, item_id, by_user, guest, at, took) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(petId, day, slot, i.id, by.guest ? null : by.user, by.guest ? 1 : 0, new Date(at).toISOString(), took);
     }
     if (these.length) record('petcare.given', petId, { slot, items: these.length, guest: by.guest, user: by.guest ? null : by.user });
     return these.length;
@@ -265,8 +282,37 @@ export function give(db: DB, petId: string, slot: Slot, only: readonly string[] 
 function undo(db: DB, petId: string, slot: Slot, record: CareAudit): void {
   db.transaction(() => {
     planOf(db, petId);
+    db.query(`UPDATE petcare_items SET stock = stock + (SELECT g.took FROM petcare_given g WHERE g.item_id = petcare_items.id AND g.pet_id = ?1 AND g.day = ?2 AND g.slot = ?3)
+      WHERE stock IS NOT NULL AND id IN (SELECT item_id FROM petcare_given WHERE pet_id = ?1 AND day = ?2 AND slot = ?3 AND took IS NOT NULL)`).run(petId, dayOf(Date.now(), tz()), slot);
     const gone = db.query('DELETE FROM petcare_given WHERE pet_id = ? AND day = ? AND slot = ?').run(petId, dayOf(Date.now(), tz()), slot).changes;
     record('petcare.undo', petId, { slot, items: gone });
+  }).immediate();
+}
+
+/** A new bottle ({ add }), the count put right ({ set }), or no longer counted ({ set: null }). */
+export function restock(db: DB, petId: string, id: string, body: Record<string, unknown>, record: CareAudit): void {
+  const adding = 'add' in body;
+  const n = adding ? body.add : body.set;
+  if (!(n === null && !adding) && (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 5000)) throw badRequest('how many is a number up to 5000');
+  db.transaction(() => {
+    const item = itemsOf(db, petId).find((i) => i.id === id);
+    if (!item) throw notFound('that is not on the list');
+    const stock = n === null ? null : Math.round(((adding ? item.stock ?? 0 : 0) + (n as number)) * 100) / 100;
+    db.query('UPDATE petcare_items SET stock = ?, refill_at = NULL, low_told = NULL, updated_at = ? WHERE id = ?').run(stock, now(), id);
+    record('petcare.stock', id, { [adding ? 'add' : 'set']: n });
+  }).immediate();
+}
+
+/** The refill goes on the house's To Do, once per bottle. */
+function refillToDo(db: DB, petId: string, id: string, by: string | null, record: CareAudit): void {
+  db.transaction(() => {
+    const plan = planOf(db, petId);
+    const item = itemsOf(db, petId).find((i) => i.id === id);
+    if (!item) throw notFound('that is not on the list');
+    if (item.refill_at) return;
+    db.query('UPDATE petcare_items SET refill_at = ? WHERE id = ?').run(now(), id);
+    record('petcare.refill', id, {});
+    addTodo(db, by, { text: `Refill ${plan.name}'s ${item.name}` }, record);
   }).immediate();
 }
 
@@ -278,7 +324,7 @@ function idList(value: unknown): string[] | null {
 
 // ── the wall ─────────────────────────────────────────────────────────────────
 
-const WALL_PATH = /^\/pets\/([A-Za-z0-9_-]{1,80})\/(given|undo|snooze)$/;
+const WALL_PATH = /^\/pets\/([A-Za-z0-9_-]{1,80})\/(given|undo|snooze|refill)$/;
 
 async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (ctx.method === 'GET' && ctx.subPath === '/state') return json(state(ctx.db));
@@ -287,6 +333,10 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (!inNets(ctx.ip || '127.0.0.1', wallNets() ?? '127.0.0.1,::1')) throw notFound();
   const record: CareAudit = (action, id, meta) => audit(ctx.db, PANEL_ACTOR, action, id, meta);
   const b = object(await ctx.body());
+  if (match[2] === 'refill') {
+    refillToDo(ctx.db, match[1]!, words(b.item, 80, 'which one', true), null, record);
+    return json(state(ctx.db));
+  }
   const slot = slotOf(b.slot);
   if (match[2] === 'given') {
     // On the wall nobody is signed in, so a name (or Guest) is always tapped.
@@ -306,8 +356,8 @@ const GIVEN_FILE = 'petcare/given.json';
 
 function exportCare(db: DB): ExportFile[] {
   const plan = {
-    plans: db.query('SELECT pet_id, morning, evening, alerts, home_url FROM petcare_plans ORDER BY pet_id').all(),
-    items: db.query('SELECT id, pet_id, kind, name, unit, strength, what, morning, evening, sort, created_at, updated_at, removed_at FROM petcare_items ORDER BY pet_id, sort, id').all(),
+    plans: db.query('SELECT pet_id, morning, evening, alerts, home_url, warn_days FROM petcare_plans ORDER BY pet_id').all(),
+    items: db.query('SELECT id, pet_id, kind, name, unit, strength, what, morning, evening, sort, created_at, updated_at, removed_at, stock, refill_at, low_told FROM petcare_items ORDER BY pet_id, sort, id').all(),
     photos: db.query('SELECT pet_id, photo_id, pick FROM petcare_photos ORDER BY pet_id, photo_id').all(),
     phones: db.query(
       // guests: export/restore/migration: people by name, as every module's export names them
@@ -315,7 +365,7 @@ function exportCare(db: DB): ExportFile[] {
   };
   const given = db.query(
     // guests: export/restore/migration: people by name, as every module's export names them
-    `SELECT g.pet_id, g.day, g.slot, g.item_id, u.name AS person, g.guest, g.at FROM petcare_given g LEFT JOIN users u ON u.id = g.by_user
+    `SELECT g.pet_id, g.day, g.slot, g.item_id, u.name AS person, g.guest, g.at, g.took FROM petcare_given g LEFT JOIN users u ON u.id = g.by_user
       ORDER BY g.day, g.slot, g.pet_id, g.item_id`).all();
   if (!plan.plans.length && !plan.items.length && !given.length && !plan.phones.length && !plan.photos.length) return [];
   const lines = ['# Meals and medicines', ''];
@@ -344,17 +394,18 @@ function restoreCare(db: DB, files: readonly ExportFile[], who: RestorePeople): 
   if (!Array.isArray(given)) throw new Error(`${GIVEN_FILE} must hold a list`);
   db.transaction(() => {
     for (const p of plan.plans) {
-      if (!exactKeys(p, ['alerts', 'evening', 'home_url', 'morning', 'pet_id']) || typeof p.pet_id !== 'string') throw bad('a plan');
-      db.query('INSERT INTO petcare_plans (pet_id, morning, evening, alerts, home_url) VALUES (?, ?, ?, ?, ?)')
-        .run(p.pet_id, clock(p.morning), clock(p.evening), p.alerts ? 1 : 0, homeUrl(p.home_url));
+      if (!(exactKeys(p, ['alerts', 'evening', 'home_url', 'morning', 'pet_id', 'warn_days']) || exactKeys(p, ['alerts', 'evening', 'home_url', 'morning', 'pet_id'])) || typeof p.pet_id !== 'string') throw bad('a plan');
+      db.query('INSERT INTO petcare_plans (pet_id, morning, evening, alerts, home_url, warn_days) VALUES (?, ?, ?, ?, ?, ?)')
+        .run(p.pet_id, clock(p.morning), clock(p.evening), p.alerts ? 1 : 0, homeUrl(p.home_url), warnDays(p.warn_days ?? 7));
     }
     for (const i of plan.items) {
       if (typeof i.id !== 'string' || typeof i.pet_id !== 'string' || typeof i.sort !== 'number' || !validIso(i.created_at) || !validIso(i.updated_at)
         || (i.removed_at !== null && !validIso(i.removed_at))) throw bad('an item');
       const c = cleanItem(i);
-      db.query(`INSERT INTO petcare_items (id, pet_id, kind, name, unit, strength, what, morning, evening, sort, created_at, updated_at, removed_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .run(i.id, i.pet_id, c.kind, c.name, c.unit, c.strength, c.what, c.morning, c.evening, i.sort, i.created_at as string, i.updated_at as string, i.removed_at as string | null);
+      db.query(`INSERT INTO petcare_items (id, pet_id, kind, name, unit, strength, what, morning, evening, sort, created_at, updated_at, removed_at, stock, refill_at, low_told)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(i.id, i.pet_id, c.kind, c.name, c.unit, c.strength, c.what, c.morning, c.evening, i.sort, i.created_at as string, i.updated_at as string, i.removed_at as string | null,
+          typeof i.stock === 'number' && i.stock >= 0 ? i.stock : null, validIso(i.refill_at) ? i.refill_at as string : null, typeof i.low_told === 'string' ? i.low_told : null);
     }
     for (const p of plan.photos) {
       if (typeof p.pet_id !== 'string' || typeof p.photo_id !== 'string') throw bad('a photo');
@@ -367,10 +418,15 @@ function restoreCare(db: DB, files: readonly ExportFile[], who: RestorePeople): 
     for (const [n, g] of given.entries()) {
       const malformed = `${GIVEN_FILE} row ${n} is malformed`;
       if (typeof g.pet_id !== 'string' || typeof g.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(g.day) || typeof g.item_id !== 'string' || !validIso(g.at)) throw new Error(malformed);
-      db.query('INSERT INTO petcare_given (pet_id, day, slot, item_id, by_user, guest, at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .run(g.pet_id, g.day, slotOf(g.slot), g.item_id, remapUser(who, g.person, malformed), g.guest ? 1 : 0, g.at as string);
+      db.query('INSERT INTO petcare_given (pet_id, day, slot, item_id, by_user, guest, at, took) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(g.pet_id, g.day, slotOf(g.slot), g.item_id, remapUser(who, g.person, malformed), g.guest ? 1 : 0, g.at as string, typeof g.took === 'number' ? g.took : null);
     }
   }).immediate();
+}
+
+function warnDays(value: unknown): number {
+  if (!Number.isInteger(value) || (value as number) < 1 || (value as number) > 60) throw badRequest('a warning is 1 to 60 days ahead');
+  return value as number;
 }
 
 /** The Déise's own address, which an alert opens when it is tapped. */
@@ -411,6 +467,14 @@ export const petcare: BurrowModule = {
           );
           CREATE TABLE petcare_buttons (code TEXT PRIMARY KEY, phone TEXT NOT NULL, pet_id TEXT NOT NULL, day TEXT NOT NULL, slot TEXT NOT NULL);
           CREATE TABLE petcare_scan (photo_id TEXT PRIMARY KEY, score REAL NOT NULL, x INTEGER, y INTEGER);`,
+  }, {
+    // Dec 30, later: how many are left in each bottle.
+    name: 'petcare/002_supply.sql',
+    sql: `ALTER TABLE petcare_items ADD COLUMN stock REAL CHECK (stock >= 0);
+          ALTER TABLE petcare_items ADD COLUMN refill_at TEXT;
+          ALTER TABLE petcare_items ADD COLUMN low_told TEXT;
+          ALTER TABLE petcare_given ADD COLUMN took REAL;
+          ALTER TABLE petcare_plans ADD COLUMN warn_days INTEGER NOT NULL DEFAULT 7;`,
   }],
   routes: [
     { method: 'GET', path: '/', scope: 'petcare:read', handler: (ctx) => state(ctx.db) },
@@ -420,9 +484,10 @@ export const petcare: BurrowModule = {
         const b = object(await ctx.body<unknown>());
         ctx.db.transaction(() => {
           const was = planOf(ctx.db, ctx.params.id!);
-          ctx.db.query('UPDATE petcare_plans SET morning = ?, evening = ?, alerts = ?, home_url = ? WHERE pet_id = ?').run(
+          ctx.db.query('UPDATE petcare_plans SET morning = ?, evening = ?, alerts = ?, home_url = ?, warn_days = ? WHERE pet_id = ?').run(
             'morning' in b ? clock(b.morning) : was.morning, 'evening' in b ? clock(b.evening) : was.evening,
-            'alerts' in b ? (b.alerts === true ? 1 : 0) : was.alerts, 'home_url' in b ? homeUrl(b.home_url) : was.home_url, was.id);
+            'alerts' in b ? (b.alerts === true ? 1 : 0) : was.alerts, 'home_url' in b ? homeUrl(b.home_url) : was.home_url,
+            'warn_days' in b ? warnDays(b.warn_days) : was.warn_days, was.id);
           audit(ctx.db, ctx.actor, 'petcare.plan.change', was.id, { fields: Object.keys(b).sort() });
         }).immediate();
         return state(ctx.db);
@@ -439,6 +504,20 @@ export const petcare: BurrowModule = {
       method: 'PATCH', path: '/pets/:id/items/:item', scope: 'petcare:write',
       handler: async (ctx) => {
         changeItem(ctx.db, ctx.params.id!, ctx.params.item!, object(await ctx.body<unknown>()), (action, id, meta) => audit(ctx.db, ctx.actor, action, id, meta));
+        return state(ctx.db);
+      },
+    },
+    {
+      method: 'POST', path: '/pets/:id/items/:item/stock', scope: 'petcare:write',
+      handler: async (ctx) => {
+        restock(ctx.db, ctx.params.id!, ctx.params.item!, object(await ctx.body<unknown>()), (action, id, meta) => audit(ctx.db, ctx.actor, action, id, meta));
+        return state(ctx.db);
+      },
+    },
+    {
+      method: 'POST', path: '/pets/:id/refill', scope: 'petcare:write',
+      handler: async (ctx) => {
+        refillToDo(ctx.db, ctx.params.id!, words(object(await ctx.body<unknown>()).item, 80, 'which one', true), personOf(ctx), (action, id, meta) => audit(ctx.db, ctx.actor, action, id, meta));
         return state(ctx.db);
       },
     },

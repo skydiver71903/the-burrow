@@ -116,7 +116,12 @@ export type CalendarDayView = {
   adds?: CalendarWallAdds;
   /** The wall panel only: Pat's newest add while it can be undone, or null. */
   voice_add?: CalendarVoiceAdd | null;
+  /** THE DÉISE, the wall panel only: whose birthday it is today, people and animals. */
+  birthdays?: BirthdayToday[];
 };
+
+/** Someone whose birthday is today (birthday-today.ts). `years` is an animal's only. */
+export type BirthdayToday = { id: string; name: string; kind: 'person' | 'dog' | 'cat' | 'other'; pronoun: 'he' | 'she' | null; years: number | null; photo: string | null; from: string[] };
 
 export type CalendarState = {
   feeds: CalendarFeed[];

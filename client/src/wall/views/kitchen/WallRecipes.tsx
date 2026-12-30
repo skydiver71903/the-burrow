@@ -9,11 +9,17 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { api, recipePhotoUrl, type Recipe, type RecipeBook, type RecipeKind, type RecipeSummary } from '../../../api.ts';
+import { findRecipes } from '../../../recipe-search.ts';
+import { Keyboard } from '../../kit/Keyboard.tsx';
+import { useWallHold } from '../../hold.ts';
 import type { WallPanel } from '../../contract.ts';
 
 const PAGE = 9;
 const KIND_WORDS: Record<RecipeKind, string> = { dinners: 'Dinners', baking: 'Baking', quick: 'Quick', sides: 'Sides', desserts: 'Desserts', breakfast: 'Breakfast' };
-type Filter = { kind: RecipeKind } | { source: string } | null;
+type Filter = { kind: RecipeKind } | { source: string } | { find: string } | null;
+/** What the search shows over the keyboard before "+ N more": one column by name, two by what's in them. */
+const NAMED_SHOWN = 2;
+const INSIDE_SHOWN = 4;
 
 export function WallRecipes({ visible, onCook }: { panel: WallPanel; visible: boolean; onCook: (recipe: Recipe) => void }) {
   const [book, setBook] = useState<RecipeBook | null>(null);
@@ -26,6 +32,9 @@ export function WallRecipes({ visible, onCook }: { panel: WallPanel; visible: bo
   // The original card, shown as large as the stage allows (Erik, 2026-12-05: "keep the original photo so I could look at it").
   const [cardOpen, setCardOpen] = useState(false);
 
+  // THE DÉISE (Dec 30; mockup "KITCHEN · Recipes: search"): the wall keyboard and what it has found so far.
+  const [searching, setSearching] = useState<string | null>(null);
+
   // The book is read when the page shows, and again every five minutes while it does.
   useEffect(() => {
     if (!visible) return;
@@ -36,7 +45,11 @@ export function WallRecipes({ visible, onCook }: { panel: WallPanel; visible: bo
     return () => { live = false; window.clearInterval(timer); };
   }, [visible]);
 
-  const shown = useMemo(() => (book?.recipes ?? []).filter((r) => !filter || ('kind' in filter ? r.kinds.includes(filter.kind) : r.source === filter.source)), [book, filter]);
+  const shown = useMemo(() => {
+    const all = book?.recipes ?? [];
+    if (filter && 'find' in filter) { const { named, inside } = findRecipes(all, filter.find); return [...named, ...inside.map((i) => i.recipe)]; }
+    return all.filter((r) => !filter || ('kind' in filter ? r.kinds.includes(filter.kind) : r.source === filter.source));
+  }, [book, filter]);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE));
   const onPage = shown.slice(page * PAGE, page * PAGE + PAGE);
   const chosen = openId ?? onPage[0]?.id ?? null;
@@ -73,6 +86,14 @@ export function WallRecipes({ visible, onCook }: { panel: WallPanel; visible: bo
     }
   };
 
+  if (searching !== null && book) {
+    return (
+      <RecipeSearch recipes={book.recipes} words={searching} onWords={setSearching}
+        onOpen={(id) => { choose({ find: searching.trim() }); setOpenId(id); setSearching(null); }}
+        onDone={() => { choose(searching.trim() ? { find: searching.trim() } : null); setSearching(null); }} />
+    );
+  }
+
   if (cardOpen && open?.photo) {
     return (
       <div className="wall-kr-card" role="dialog" aria-label={`The original card for ${open.title}`}>
@@ -87,6 +108,7 @@ export function WallRecipes({ visible, onCook }: { panel: WallPanel; visible: bo
       <section className="wall-kr-book" aria-label="The recipe book">
         <div className="wall-kr-chips" role="group" aria-label="Show">
           <button type="button" className={`wall-kr-chip${filter === null ? ' is-on' : ''}`} aria-pressed={filter === null} onClick={() => choose(null)}>All {book ? book.recipes.length : ''}</button>
+          <button type="button" className={`wall-kr-chip${filter && 'find' in filter ? ' is-on' : ''}`} aria-pressed={!!filter && 'find' in filter} disabled={!book?.recipes.length} onClick={() => setSearching(filter && 'find' in filter ? filter.find : '')}>{filter && 'find' in filter ? `Search: ${filter.find}` : 'Search'}</button>
           {kindsUsed.map((kind) => (
             <button key={kind} type="button" className={`wall-kr-chip${isOn({ kind }) ? ' is-on' : ''}`} aria-pressed={isOn({ kind })} onClick={() => choose({ kind })}>{KIND_WORDS[kind]}</button>
           ))}
@@ -145,6 +167,29 @@ export function WallRecipes({ visible, onCook }: { panel: WallPanel; visible: bo
           </>
         )}
       </aside>
+    </div>
+  );
+}
+
+/** Search by name or by what's in it, over the wall's keyboard. A tap opens that recipe; Done lists them all. */
+function RecipeSearch({ recipes, words, onWords, onOpen, onDone }: { recipes: readonly RecipeSummary[]; words: string; onWords: (next: string) => void; onOpen: (id: string) => void; onDone: () => void }) {
+  useWallHold(true, 'recipe search', words);
+  const { named, inside } = useMemo(() => findRecipes(recipes, words), [recipes, words]);
+  const total = named.length + inside.length;
+  const hit = (r: RecipeSummary, small: string) => <button key={r.id} type="button" className="wall-krs-hit" onClick={() => onOpen(r.id)}><b>{r.title}</b><span>{small}</span></button>;
+  const more = (n: number) => (n > 0 ? <small>+ {n} more: tap Done to see them all</small> : null);
+  return (
+    <div className="wall-krs">
+      <div className="wall-krs-top">
+        <div className="wall-krs-field"><span aria-live="polite">{words || <em>Type a recipe, or something in it</em>}</span>{words.trim() ? <small>{total === 0 ? 'nothing matches' : total === 1 ? '1 recipe' : `${total} recipes`}</small> : null}</div>
+        <button type="button" disabled={!words} onClick={() => onWords('')}>Clear</button>
+        <button type="button" onClick={onDone}>Done</button>
+      </div>
+      <div className="wall-krs-found">
+        {named.length ? <section><h2>In the name {more(named.length - NAMED_SHOWN)}</h2><div>{named.slice(0, NAMED_SHOWN).map((r) => hit(r, r.kinds.map((k) => KIND_WORDS[k]).join(' · ')))}</div></section> : null}
+        {inside.length ? <section className="is-wide"><h2>Has it in the ingredients {more(inside.length - INSIDE_SHOWN)}</h2><div>{inside.slice(0, INSIDE_SHOWN).map(({ recipe, has }) => hit(recipe, has))}</div></section> : null}
+      </div>
+      <Keyboard value={words} onChange={onWords} max={40} label="Keyboard for the recipe search" />
     </div>
   );
 }

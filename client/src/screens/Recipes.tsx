@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api, recipePhotoUrl, type Recipe, type RecipeBook, type RecipeIngredient, type RecipeInput, type RecipeKind } from '../api.ts';
+import { findRecipes } from '../recipe-search.ts';
 import { Masthead } from '../ui.tsx';
 import '../recipes.css';
 
@@ -52,8 +53,10 @@ function Book({ book, problem, onOpen, onNew }: { book: RecipeBook | null; probl
   const [find, setFind] = useState('');
   const [kind, setKind] = useState<RecipeKind | null>(null);
   const shown = useMemo(() => {
-    const words = find.trim().toLowerCase();
-    return (book?.recipes ?? []).filter((r) => (!kind || r.kinds.includes(kind)) && (!words || `${r.title} ${r.source ?? ''}`.toLowerCase().includes(words)));
+    const list = (book?.recipes ?? []).filter((r) => !kind || r.kinds.includes(kind));
+    if (!find.trim()) return list.map((r) => ({ r, has: null as string | null }));
+    const { named, inside } = findRecipes(list, find);
+    return [...named.map((r) => ({ r, has: null as string | null })), ...inside.map(({ recipe, has }) => ({ r: recipe, has: has as string | null }))];
   }, [book, find, kind]);
   const kinds = ALL_KINDS.filter((k) => book?.recipes.some((r) => r.kinds.includes(k)));
   return (
@@ -61,7 +64,7 @@ function Book({ book, problem, onOpen, onNew }: { book: RecipeBook | null; probl
       <button type="button" className="recipes-new" onClick={onNew}>+ Add a recipe <small>snap the card or type it in</small></button>
       {book && book.recipes.length > 0 ? (
         <>
-          <input className="recipes-find" type="search" placeholder="Find a recipe" value={find} onChange={(e) => setFind(e.currentTarget.value)} aria-label="Find a recipe" />
+          <input className="recipes-find" type="search" placeholder="Find a recipe, or something in it" value={find} onChange={(e) => setFind(e.currentTarget.value)} aria-label="Find a recipe" />
           {kinds.length ? (
             <div className="recipes-chips" role="group" aria-label="Show">
               <button type="button" className={kind === null ? 'is-on' : ''} aria-pressed={kind === null} onClick={() => setKind(null)}>All</button>
@@ -74,12 +77,13 @@ function Book({ book, problem, onOpen, onNew }: { book: RecipeBook | null; probl
       {book === null && !problem ? <p className="recipes-quiet">Opening the recipe book…</p> : null}
       {book && book.recipes.length === 0 ? <p className="recipes-quiet">No recipes yet. Add the first one: Nana's cards are a good place to start.</p> : null}
       <ul className="recipes-list">
-        {shown.map((r) => (
+        {shown.map(({ r, has }) => (
           <li key={r.id}>
             <button type="button" onClick={() => onOpen(r.id)}>
               {r.source ? <span className="recipes-from">{r.source}</span> : null}
               <b>{r.title}</b>
               <span className="recipes-meta">{[r.time_note, r.serves ? `serves ${r.serves}` : null, ...r.kinds.map((k) => KIND_WORDS[k])].filter(Boolean).join(' · ')}</span>
+              {has ? <span className="recipes-meta">has {has}</span> : null}
             </button>
           </li>
         ))}

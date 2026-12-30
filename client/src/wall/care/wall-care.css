@@ -63,3 +63,14 @@
 .wall-care-done svg { flex: none; width: 32px; height: 32px; fill: none; stroke: var(--accent-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .wall-care-done span { flex: 1; min-width: 0; }
 .wall-care-done button { all: unset; flex: none; min-height: 64px; padding: 0 16px; display: grid; place-items: center; font: 600 23px/1 var(--wall-serif); color: var(--accent-ink); text-decoration: underline; cursor: pointer; }
+.wall-care-words em { display: flex; align-items: center; gap: 10px; font: 600 21px/1.2 var(--wall-serif); color: var(--ink-2); }
+.wall-care-words em.is-low { color: var(--ink); }
+.wall-care-words em i { padding: 3px 14px; border: 2px solid var(--cal-max); border-radius: 999px; font-style: normal; color: var(--cal-max); background: var(--surface); }
+.wall-care-pic.is-page.is-short { height: 270px; }
+.wall-care-low { display: flex; flex-direction: column; gap: 14px; }
+.wall-care-low section { padding: 16px 18px; border: 4px solid var(--cal-max); border-radius: 6px; background: var(--surface); color: var(--ink); display: flex; flex-direction: column; gap: 8px; }
+.wall-care-low b { font: 600 25px/1.15 var(--wall-serif); }
+.wall-care-page > aside .wall-care-low section p { font-size: 21px; line-height: 1.2; color: var(--ink-2); }
+.wall-care-low button { all: unset; box-sizing: border-box; min-height: 64px; display: grid; place-items: center; border-radius: 6px; background: var(--accent); color: var(--on-bg); font: 600 24px/1 var(--wall-serif); cursor: pointer; touch-action: manipulation; }
+.wall-care-page > aside .wall-care-low .wall-care-asked { display: flex; align-items: center; gap: 10px; min-height: 40px; font-weight: 600; color: var(--ink); }
+.wall-care-asked svg { width: 26px; height: 26px; fill: none; stroke: var(--accent-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }

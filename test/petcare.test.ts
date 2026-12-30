@@ -4,10 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openDb, type DB } from '../server/db.ts';
 import { allMigrations } from '../server/modules/index.ts';
-import { addItem, dueSlot, give, givenOn, itemsOf, leftToGive, petcare, state } from '../server/modules/petcare/index.ts';
+import { addItem, dueSlot, give, givenOn, itemsOf, leftToGive, petcare, restock, state } from '../server/modules/petcare/index.ts';
 import { AGAIN_MS, guessOwner, phoneList, pressed, settled, SNOOZE_MS, tick, usePhoneDoor, type PhoneDoor } from '../server/modules/petcare/alerts.ts';
 import { bestDog, letterbox } from '../server/modules/petcare/spot-worker.ts';
-import { amountText, heyLine } from '../shared/petcare.ts';
+import { birthdaysToday } from '../server/modules/calendar/birthday-today.ts';
+import { birthdayLine } from '../client/src/wall/birthday/BirthdayTakeover.tsx';
+import { findRecipes } from '../client/src/recipe-search.ts';
+import { amountText, dayWords, heyLine, supplyOf } from '../shared/petcare.ts';
 import { careLines } from '../client/src/screens/HomeCare.tsx';
 import { careSetup } from '../tools/care-setup.ts';
 import type { RestorePeople } from '../server/module.ts';
@@ -196,6 +199,91 @@ describe('the dog’s meals and medicines', () => {
     give(db, pet, 'evening', null, { user: null, guest: true }, quiet, T(18, 40));
     expect(card(20).big).toBe('All done for today');
     db.close();
+  });
+
+  test('how long a bottle lasts', () => {
+    const pred = { morning: 4, evening: null };
+    expect(supplyOf(pred, 20, ['morning'], '2026-12-30', 7)).toEqual({ left: 20, days: 5, through: '2027-01-04', low: true });
+    expect(supplyOf(pred, 20, [], '2026-12-30', 7).through).toBe('2027-01-03');
+    expect(supplyOf(pred, 3, [], '2026-12-30', 7)).toEqual({ left: 3, days: 0, through: null, low: true });
+    expect(supplyOf(pred, 0, ['morning'], '2026-12-30', 7).through).toBe('2026-12-30');
+    expect(supplyOf({ morning: 2, evening: 2 }, 32, ['morning'], '2026-12-30', 7)).toEqual({ left: 32, days: 8, through: '2027-01-06', low: false });
+    expect(supplyOf({ morning: 0.5, evening: 0.5 }, 1.5, ['morning', 'evening'], '2026-12-30', 1).days).toBe(1);
+    expect([dayWords('2026-12-30', '2026-12-30'), dayWords('2026-12-31', '2026-12-30'), dayWords('2027-01-04', '2026-12-30'), dayWords('2027-01-20', '2026-12-30')]).toEqual(['today', 'tomorrow', 'Monday', 'Wednesday January 20']);
+  });
+
+  test('giving takes pills out, undo puts back exactly those, a bottle adds, a refill lands on To Do once', async () => {
+    const { db, pet, erik } = house();
+    const alpha = () => itemsOf(db, pet).find((i) => i.name === 'Alphazole')!;
+    give(db, pet, 'morning', [alpha().id], { user: erik, guest: false }, quiet);
+    expect(alpha().stock).toBeNull();
+    restock(db, pet, alpha().id, { set: 10 }, quiet);
+    const wall = async (what: string, body: unknown) => petcare.panelApi!({ db, method: 'POST', subPath: `/pets/${pet}/${what}`, ip: '127.0.0.1', body: async () => body } as never);
+    await wall('undo', { slot: 'morning' });
+    expect(alpha().stock).toBe(10); // that dose was given before counting began
+    await wall('given', { slot: 'morning', user_id: erik });
+    await wall('given', { slot: 'morning', guest: true });
+    expect(alpha().stock).toBe(7);
+    await wall('undo', { slot: 'morning' });
+    expect(alpha().stock).toBe(10);
+    restock(db, pet, alpha().id, { add: 30 }, quiet);
+    expect(alpha().stock).toBe(40);
+    restock(db, pet, alpha().id, { set: 2 }, quiet);
+    await wall('given', { slot: 'morning', user_id: erik });
+    expect(alpha().stock).toBe(0);
+    await wall('undo', { slot: 'morning' });
+    expect(alpha().stock).toBe(2);
+    await wall('refill', { item: alpha().id });
+    await wall('refill', { item: alpha().id });
+    expect(db.query('SELECT text FROM todo_items').all()).toEqual([{ text: "Refill Rex's Alphazole" }]);
+    expect(() => restock(db, pet, alpha().id, { add: -1 }, quiet)).toThrow();
+    db.close();
+  });
+
+  test('phones hear once that a bottle is low, in the daytime', async () => {
+    const { db, pet } = house();
+    const box = phones(['mobile_app_eriks_iphone']);
+    const alpha = itemsOf(db, pet).find((i) => i.name === 'Alphazole')!;
+    restock(db, pet, alpha.id, { set: 18 }, quiet);
+    await tick(db, T(5));
+    expect(box.sent).toHaveLength(0);
+    await tick(db, T(12));
+    await tick(db, T(12, 1));
+    expect(box.sent).toHaveLength(1);
+    expect(box.sent[0]).toMatchObject({ title: 'Rex’s Alphazole is running low', message: '18 pills left, enough through Monday. Time for a refill.' });
+    restock(db, pet, alpha.id, { add: 90 }, quiet);
+    await tick(db, T(13));
+    expect(box.sent).toHaveLength(1);
+    db.close();
+  });
+
+  test('birthdays today: people without their age, animals with, who it is from', () => {
+    const { db, pet } = house();
+    db.query("UPDATE users SET birthday = '1980-07-01' WHERE id = 'u1'").run();
+    db.query("UPDATE deise_pets SET birthday = '2025-07-01' WHERE id = ?").run(pet);
+    const two = birthdaysToday(db, T(12));
+    expect(two.map((b) => [b.name, b.years])).toEqual([['Fionna', null], ['Rex', 1]]);
+    expect(birthdayLine(two[0]!)).toBe('With love from Erik and Rex.');
+    expect(birthdayLine(two[1]!)).toBe('One year old today, and still the best boy in Bethlehem.');
+    expect(birthdaysToday(db, T(24 + 12))).toEqual([]);
+    db.query("UPDATE deise_pets SET birthday = '2024-02-29' WHERE id = ?").run(pet);
+    expect(birthdaysToday(db, Date.UTC(2027, 1, 28, 18)).map((b) => b.name)).toEqual(['Rex']);
+    db.close();
+  });
+
+  test('recipes are found by name, then by what is in them', () => {
+    const book = [
+      { title: 'Peanut Butter Cookies', source: null, has: ['butter, softened', 'flour'] },
+      { title: 'Colcannon', source: null, has: ['potatoes', 'Kerrygold butter', 'cream'] },
+      { title: 'Buttermilk Bread', source: null, has: ['buttermilk'] },
+      { title: 'Crème Brûlée', source: null, has: ['cream', 'sugar'] },
+    ];
+    const names = (typed: string) => { const f = findRecipes(book, typed); return [f.named.map((r) => r.title), f.inside.map((i) => `${i.recipe.title}: ${i.has}`)]; };
+    expect(names('butter')).toEqual([['Peanut Butter Cookies', 'Buttermilk Bread'], ['Colcannon: Kerrygold butter']]);
+    expect(names('potato cream')).toEqual([[], ['Colcannon: potatoes, cream']]);
+    expect(names('creme')).toEqual([['Crème Brûlée'], []]);
+    expect(names(' ')).toEqual([[], []]);
+    expect(names('utter')).toEqual([[], []]);
   });
 
   test('nothing left means nothing due', () => {

@@ -54,7 +54,7 @@ export type Recipe = {
   created_at: string;
   updated_at: string;
 };
-export type RecipeSummary = Pick<Recipe, 'id' | 'title' | 'source' | 'kinds' | 'time_note' | 'serves' | 'photo'> & { steps: number };
+export type RecipeSummary = Pick<Recipe, 'id' | 'title' | 'source' | 'kinds' | 'time_note' | 'serves' | 'photo'> & { steps: number; /** What's in it, for the search. */ has: string[] };
 
 export const BOOK_FILE = 'recipes/book.md';
 const MAX_INGREDIENTS = 60;
@@ -165,7 +165,7 @@ export function oneRecipe(db: DB, id: string): Recipe {
 
 function summary(recipe: Recipe): RecipeSummary {
   const { id, title, source, kinds, time_note, serves, photo } = recipe;
-  return { id, title, source, kinds, time_note, serves, photo, steps: recipe.steps.length };
+  return { id, title, source, kinds, time_note, serves, photo, steps: recipe.steps.length, has: recipe.ingredients.map((i) => i.item) };
 }
 
 function book(db: DB) {
