@@ -701,7 +701,8 @@ export class HomeAssistantClient {
     if (!Array.isArray(entries)) return [];
     return entries.flatMap((e: { ei?: string; entity_id?: string; pl?: string; platform?: string }) => {
       const id = e?.ei ?? e?.entity_id;
-      if ((e?.pl ?? e?.platform) !== 'anylist' || typeof id !== 'string' || !/^todo\.[a-z0-9_]+$/.test(id)) return [];
+      // Home Assistant's own integration is `any_list` (2026.11); the older add-on ones are `anylist`
+      if (!['any_list', 'anylist'].includes(e?.pl ?? e?.platform ?? '') || typeof id !== 'string' || !/^todo\.[a-z0-9_]+$/.test(id)) return [];
       const friendly = this.getState(id)?.attributes.friendly_name;
       return [{ entity_id: id, name: (typeof friendly === 'string' && friendly.trim() ? friendly.trim() : id.slice(5).replace(/_/g, ' ')).slice(0, 40) }];
     });

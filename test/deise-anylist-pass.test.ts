@@ -28,3 +28,13 @@ test('Store failing leaves Grab This in step, and finding no lists is asked agai
   expect(db.query<{ name: string; list: string }, []>('SELECT name, list FROM grocery_items').all()).toEqual([{ name: 'Tape', list: 'todo.grab_this' }]);
   delete process.env.BURROW_ANYLIST_TODO;
 });
+
+test("the lists are found under Home Assistant's own name for the integration, any_list", async () => {
+  const { HomeAssistantClient } = await import('../server/ha.ts');
+  const client = Object.create(HomeAssistantClient.prototype);
+  client.registryRequest = async () => ({ entities: [
+    { ei: 'todo.store', pl: 'any_list' }, { ei: 'todo.wish', pl: 'anylist' }, { ei: 'todo.shopping_list', pl: 'shopping_list' }, { ei: 'sensor.x', pl: 'any_list' },
+  ] });
+  client.getState = (id: string) => (id === 'todo.store' ? { attributes: { friendly_name: 'Store' } } : undefined);
+  expect(await client.deiseAnyLists()).toEqual([{ entity_id: 'todo.store', name: 'Store' }, { entity_id: 'todo.wish', name: 'wish' }]);
+});
