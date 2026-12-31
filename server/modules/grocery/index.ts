@@ -21,6 +21,7 @@ import type {
   ViewCtx,
 } from '../../module.ts';
 import { kickAnyList, startAnyList } from './anylist.ts';
+import { changeList, listSettings, mainList, pickList, shownLists } from './lists.ts';
 import { DINNER_FILE, dinnerRoutes, exportDinners, insertDinners, panelDinner, readDinners } from './dinner.ts';
 
 const PANEL_ACTOR = {
@@ -41,13 +42,14 @@ export function norm(name: string): string {
 }
 
 /** Shared parent/member intake. The caller's audit participates in the same transaction. */
-export function addGroceryItem(db: DB, userId: string, input: { name: unknown; qty_note?: unknown },
+export function addGroceryItem(db: DB, userId: string, input: { name: unknown; qty_note?: unknown; list?: unknown },
   recordAudit: (action: string, id: string, meta: { user: string }) => void) {
   const name = itemName(input.name), normName = norm(name), note = qtyNote(input.qty_note), createdAt = now();
+  const list = pickList(db, input.list);
   return db.transaction(() => {
-    const existing = db.query<{ id: string }, [string]>(
-      `SELECT id FROM grocery_items WHERE state='active' AND norm_name=? ORDER BY created_at,id LIMIT 1`,
-    ).get(normName);
+    const existing = db.query<{ id: string }, [string, string]>(
+      `SELECT id FROM grocery_items WHERE state='active' AND list=? AND norm_name=? ORDER BY created_at,id LIMIT 1`,
+    ).get(list, normName);
     if (existing) {
       db.query(`INSERT INTO grocery_item_requests(item_id,user_id,created_at) VALUES(?,?,?)
         ON CONFLICT(item_id,user_id) DO NOTHING`).run(existing.id, userId, createdAt);
@@ -55,8 +57,8 @@ export function addGroceryItem(db: DB, userId: string, input: { name: unknown; q
       return intakeItem(db, existing.id, userId)!;
     }
     const id = rid('gri');
-    db.query(`INSERT INTO grocery_items(id,name,norm_name,qty_note,state,added_by,created_at,resolved_at)
-      VALUES(?,?,?,?,'active',?,?,NULL)`).run(id, name, normName, note, userId, createdAt);
+    db.query(`INSERT INTO grocery_items(id,name,norm_name,qty_note,state,added_by,created_at,resolved_at,list)
+      VALUES(?,?,?,?,'active',?,?,NULL,?)`).run(id, name, normName, note, userId, createdAt, list);
     recordAudit('grocery.item.add', id, { user: userId });
     return intakeItem(db, id, userId)!;
   }).immediate();
@@ -69,14 +71,15 @@ export function addGroceryItem(db: DB, userId: string, input: { name: unknown; q
 export function putOnGroceries(db: DB, rawName: string, addedBy: string | null,
   recordAudit: (action: string, id: string, meta: Record<string, unknown>) => void): { id: string; name: string; already: boolean } {
   const name = itemName(rawName), normName = norm(name), createdAt = now();
+  const list = mainList(db);
   const result = db.transaction(() => {
-    const existing = db.query<{ id: string }, [string]>(
-      `SELECT id FROM grocery_items WHERE state='active' AND norm_name=? ORDER BY created_at,id LIMIT 1`,
-    ).get(normName);
+    const existing = db.query<{ id: string }, [string, string]>(
+      `SELECT id FROM grocery_items WHERE state='active' AND list=? AND norm_name=? ORDER BY created_at,id LIMIT 1`,
+    ).get(list, normName);
     if (existing) return { id: existing.id, name, already: true };
     const id = rid('gri');
-    db.query(`INSERT INTO grocery_items(id,name,norm_name,qty_note,state,added_by,created_at,resolved_at)
-      VALUES(?,?,?,NULL,'active',?,?,NULL)`).run(id, name, normName, addedBy, createdAt);
+    db.query(`INSERT INTO grocery_items(id,name,norm_name,qty_note,state,added_by,created_at,resolved_at,list)
+      VALUES(?,?,?,NULL,'active',?,?,NULL,?)`).run(id, name, normName, addedBy, createdAt, list);
     recordAudit('grocery.item.add', id, { from: 'freezer' });
     return { id, name, already: false };
   }).immediate();
@@ -110,14 +113,14 @@ export function editGroceryItem(db: DB, id: string, body: Record<string, unknown
   if (Object.keys(body).some((key) => key !== 'name' && key !== 'qty_note')) throw badRequest('Only the name and the amount can be changed.');
   if (body.name === undefined && body.qty_note === undefined) throw badRequest('Nothing to change.');
   const edited = db.transaction(() => {
-    const row = db.query<{ name: string; qty_note: string | null }, [string]>(
-      "SELECT name, qty_note FROM grocery_items WHERE id = ? AND state = 'active'").get(id);
+    const row = db.query<{ name: string; qty_note: string | null; list: string }, [string]>(
+      "SELECT name, qty_note, list FROM grocery_items WHERE id = ? AND state = 'active'").get(id);
     if (!row) throw notFound('That item is not on the list any more.');
     const name = body.name === undefined ? row.name : itemName(body.name).slice(0, 120);
     const note = body.qty_note === undefined ? row.qty_note : qtyNote(body.qty_note)?.slice(0, 80) ?? null;
     const normName = norm(name);
-    const twin = db.query<{ id: string }, [string, string]>(
-      "SELECT id FROM grocery_items WHERE state = 'active' AND norm_name = ? AND id <> ? LIMIT 1").get(normName, id);
+    const twin = db.query<{ id: string }, [string, string, string]>(
+      "SELECT id FROM grocery_items WHERE state = 'active' AND list = ? AND norm_name = ? AND id <> ? LIMIT 1").get(row.list, normName, id);
     if (twin) throw badRequest(`${name} is already on the list.`);
     db.query('UPDATE grocery_items SET name = ?, norm_name = ?, qty_note = ? WHERE id = ?').run(name, normName, note, id);
     record('grocery.item.edit', id, { renamed: name !== row.name, amount: note !== row.qty_note });
@@ -180,17 +183,17 @@ function intakeItem(db: DB, id: string, viewerId: string) {
   return item ? withRequesters(db, item, viewerId) : null;
 }
 
-function intake(db: DB, viewerId: string) {
+function intake(db: DB, viewerId: string, list: string) {
   return db
     // guests: filtered by helper: guest identities are visible only to their own viewer
-    .query<IntakeRow, []>(
+    .query<IntakeRow, [string]>(
       `SELECT i.id, i.name, i.qty_note, adder.name AS added_by_name, i.created_at, i.added_by
          FROM grocery_items i
          LEFT JOIN users adder ON adder.id = i.added_by
-        WHERE i.state = 'active'
+        WHERE i.state = 'active' AND i.list = ?
         ORDER BY i.created_at, i.id`,
     )
-    .all()
+    .all(list)
     .map((item) => withRequesters(db, item, viewerId));
 }
 
@@ -207,17 +210,21 @@ function historyNames(db: DB): string[] {
 
 function state(ctx: Ctx) {
   const userId = personFor(ctx);
+  const list = pickList(ctx.db, ctx.url.searchParams.get('list'));
   return {
     viewer: { user_id: userId },
-    items: intake(ctx.db, userId),
+    items: intake(ctx.db, userId, list),
     history_names: historyNames(ctx.db),
+    // THE DÉISE (Dec 31): the family's lists, and which one this is
+    list,
+    lists: shownLists(ctx.db),
   };
 }
 
 function widget(ctx: ViewCtx) {
   const needs = ctx.db
-    .query<{ n: number }, []>("SELECT COUNT(*) AS n FROM grocery_items WHERE state = 'active'")
-    .get()!.n;
+    .query<{ n: number }, [string]>("SELECT COUNT(*) AS n FROM grocery_items WHERE state = 'active' AND list = ?")
+    .get(mainList(ctx.db))!.n;
   return { needs };
 }
 
@@ -241,13 +248,13 @@ function panel(ctx: ViewCtx) {
   return dinner ? { needs, items, dinner } : { needs, items };
 }
 
-function panelItems(db: DB): GroceryPanelItem[] {
+function panelItems(db: DB, list = mainList(db)): GroceryPanelItem[] {
   const rows = db
-    .query<GroceryPanelItem, []>(
+    .query<GroceryPanelItem, [string]>(
       `SELECT id, name, qty_note FROM grocery_items
-        WHERE state = 'active' ORDER BY created_at, id`,
+        WHERE state = 'active' AND list = ? ORDER BY created_at, id`,
     )
-    .all();
+    .all(list);
   if (rows.length === 0 && isDemoMode()) {
     const anyRow = db.query<{ one: number }, []>('SELECT 1 AS one FROM grocery_items LIMIT 1').get();
     if (!anyRow) return DEMO_GROCERY_ITEMS;
@@ -255,9 +262,10 @@ function panelItems(db: DB): GroceryPanelItem[] {
   return rows;
 }
 
-function panelState(db: DB) {
-  const items = panelItems(db);
-  return { needs: items.length, items };
+function panelState(db: DB, requested?: unknown) {
+  const list = pickList(db, requested);
+  const items = panelItems(db, list);
+  return { needs: items.length, items, list, lists: shownLists(db) };
 }
 
 function panelItem(db: DB, id: string): GroceryPanelItem {
@@ -284,7 +292,7 @@ async function panelBody(ctx: PanelApiCtx): Promise<Record<string, unknown>> {
 
 async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
   if (ctx.method === 'GET' && ctx.subPath === '/state') {
-    return json(panelState(ctx.db));
+    return json(panelState(ctx.db, new URL(ctx.req.url).searchParams.get('list')));
   }
 
   if (ctx.method === 'POST' && ctx.subPath === '/items') {
@@ -293,15 +301,16 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     const normName = norm(name);
     const note = qtyNote(body.qty_note);
     const createdAt = now();
+    const list = pickList(ctx.db, body.list);
 
     const item = ctx.db.transaction(() => {
       const existing = ctx.db
-        .query<{ id: string }, [string]>(
+        .query<{ id: string }, [string, string]>(
           `SELECT id FROM grocery_items
-            WHERE state = 'active' AND norm_name = ?
+            WHERE state = 'active' AND list = ? AND norm_name = ?
             ORDER BY created_at, id LIMIT 1`,
         )
-        .get(normName);
+        .get(list, normName);
       if (existing) {
         auditPanel(ctx.db, 'grocery.panel.item.bump', existing.id, {});
         return panelItem(ctx.db, existing.id);
@@ -310,9 +319,9 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
       const id = rid('gri');
       ctx.db.query(
         `INSERT INTO grocery_items
-           (id, name, norm_name, qty_note, state, added_by, created_at, resolved_at)
-         VALUES (?, ?, ?, ?, 'active', NULL, ?, NULL)`,
-      ).run(id, name, normName, note, createdAt);
+           (id, name, norm_name, qty_note, state, added_by, created_at, resolved_at, list)
+         VALUES (?, ?, ?, ?, 'active', NULL, ?, NULL, ?)`,
+      ).run(id, name, normName, note, createdAt, list);
       auditPanel(ctx.db, 'grocery.panel.item.add', id, {});
       return panelItem(ctx.db, id);
     }).immediate();
@@ -327,7 +336,8 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     if (!inNets(ctx.ip || '127.0.0.1', wallNets() ?? '127.0.0.1,::1')) throw notFound();
     const body = await panelBody(ctx);
     editGroceryItem(ctx.db, edit[1]!, body, (action, id, meta) => auditPanel(ctx.db, action.replace('grocery.', 'grocery.panel.'), id, meta));
-    return json(panelState(ctx.db));
+    const listOf = ctx.db.query<{ list: string }, [string]>('SELECT list FROM grocery_items WHERE id = ?').get(edit[1]!);
+    return json(panelState(ctx.db, listOf?.list));
   }
 
   // THE DÉISE (Erik, Dec 30): a tap on the wall ticks an item off, and a second tap within moments puts it back.
@@ -336,19 +346,20 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     if (!inNets(ctx.ip || '127.0.0.1', wallNets() ?? '127.0.0.1,::1')) throw notFound();
     const [, id, what] = tick;
     ctx.db.transaction(() => {
-      const row = ctx.db.query<{ state: string; norm_name: string }, [string]>('SELECT state, norm_name FROM grocery_items WHERE id = ?').get(id!);
+      const row = ctx.db.query<{ state: string; norm_name: string; list: string }, [string]>('SELECT state, norm_name, list FROM grocery_items WHERE id = ?').get(id!);
       if (!row) throw notFound('no such grocery item');
       if (what === 'done' && row.state === 'active') {
         ctx.db.query("UPDATE grocery_items SET state = 'done', resolved_at = ? WHERE id = ?").run(now(), id!);
         auditPanel(ctx.db, 'grocery.panel.item.done', id!, {});
       } else if (what === 'back' && row.state === 'done'
-        && !ctx.db.query("SELECT 1 FROM grocery_items WHERE state = 'active' AND norm_name = ?").get(row.norm_name)) {
+        && !ctx.db.query("SELECT 1 FROM grocery_items WHERE state = 'active' AND list = ? AND norm_name = ?").get(row.list, row.norm_name)) {
         ctx.db.query("UPDATE grocery_items SET state = 'active', resolved_at = NULL WHERE id = ?").run(id!);
         auditPanel(ctx.db, 'grocery.panel.item.back', id!, {});
       }
     }).immediate();
     kickAnyList(ctx.db);
-    return json(panelState(ctx.db));
+    const listOf = ctx.db.query<{ list: string }, [string]>('SELECT list FROM grocery_items WHERE id = ?').get(id!);
+    return json(panelState(ctx.db, listOf?.list));
   }
 
   return null;
@@ -368,15 +379,18 @@ function exportGrocery(db: DB): ExportFile[] {
         added_by: string | null;
         created_at: string;
         resolved_at: string | null;
+        list?: string;
       },
       []
     >(
       `SELECT i.id, i.name, i.norm_name, i.qty_note, i.state,
-              u.name AS added_by, i.created_at, i.resolved_at
+              u.name AS added_by, i.created_at, i.resolved_at, i.list
          FROM grocery_items i LEFT JOIN users u ON u.id = i.added_by
         ORDER BY i.created_at, i.id`,
     )
-    .all();
+    .all()
+    // THE DÉISE (Dec 31): the AnyList list an item is on rides along, when it has one
+    .map((row) => { if (!row.list) delete row.list; return row; });
   const requestRows = db
     // guests: export/restore/migration: household-readable durable content preserves authors
     .query<{ item_id: string; user: string; created_at: string }, []>(
@@ -456,6 +470,9 @@ function restoreGrocery(db: DB, files: readonly ExportFile[], people: RestorePeo
       const item = { ...row };
       if (Object.hasOwn(item, 'store_id')) delete item.store_id;
       if (Object.hasOwn(item, 'order_id')) delete item.order_id;
+      const list = Object.hasOwn(item, 'list') ? item.list : '';
+      delete item.list;
+      if (typeof list !== 'string' || (list !== '' && !/^todo\.[a-z0-9_]+$/.test(list))) throw new Error(`grocery item marker ${index} is malformed`);
       if (!exactKeys(item, itemKeys)
         || !nonBlank(item.id) || !nonBlank(item.name) || !nonBlank(item.norm_name)
         || !nonBlankTextOrNull(item.qty_note)
@@ -471,11 +488,11 @@ function restoreGrocery(db: DB, files: readonly ExportFile[], people: RestorePeo
         : text(item.state);
       db.query(
         `INSERT INTO grocery_items
-           (id, name, norm_name, qty_note, state, added_by, created_at, resolved_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+           (id, name, norm_name, qty_note, state, added_by, created_at, resolved_at, list)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         text(item.id), text(item.name), text(item.norm_name), nullable(item.qty_note),
-        state, addedBy, text(item.created_at), nullable(item.resolved_at),
+        state, addedBy, text(item.created_at), nullable(item.resolved_at), list,
       );
     }
     for (const [index, row] of requests.entries()) {
@@ -520,6 +537,10 @@ export const grocery: BurrowModule = {
       name: 'grocery/006_anylist_note.sql',
       sql: readFileSync(join(import.meta.dir, '006_anylist_note.sql'), 'utf8'),
     },
+    {
+      name: 'grocery/007_lists.sql',
+      sql: readFileSync(join(import.meta.dir, '007_lists.sql'), 'utf8'),
+    },
   ],
   routes: [
     {
@@ -536,10 +557,31 @@ export const grocery: BurrowModule = {
         refusePatHouseToken(ctx);
         const userId = personFor(ctx);
         const body = objectValue(await ctx.body<unknown>());
-        const added = addGroceryItem(ctx.db, userId, { name: body.name, qty_note: body.qty_note },
+        const added = addGroceryItem(ctx.db, userId, { name: body.name, qty_note: body.qty_note, list: body.list },
           (action, id, meta) => audit(ctx.db, ctx.actor, action, id, meta));
         kickAnyList(ctx.db);
         return added;
+      },
+    },
+    {
+      // THE DÉISE (Dec 31): /admin → Groceries: every AnyList list, shown or not, and the main one
+      method: 'GET',
+      path: '/lists',
+      scope: 'grocery:read',
+      admin: true,
+      handler: (ctx) => ({ lists: listSettings(ctx.db) }),
+    },
+    {
+      method: 'POST',
+      path: '/lists/:id',
+      scope: 'grocery:write',
+      admin: true,
+      handler: async (ctx) => {
+        const body = objectValue(await ctx.body<unknown>(), 'expected a JSON object');
+        const lists = changeList(ctx.db, ctx.params.id!, { shown: body.shown, main: body.main });
+        audit(ctx.db, ctx.actor, 'grocery.list.change', ctx.params.id!, { shown: body.shown, main: body.main });
+        kickAnyList(ctx.db);
+        return { lists };
       },
     },
     {

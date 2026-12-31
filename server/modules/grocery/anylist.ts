@@ -17,6 +17,7 @@ import { audit } from '../../audit.ts';
 import type { DB } from '../../db.ts';
 import { now, rid } from '../../lib/ids.ts';
 import { sharedMapHomeAssistant } from '../../demo/index.ts';
+import { rememberLists, syncedLists } from './lists.ts';
 
 const EVERY_MS = 20_000;
 const ACTOR = { kind: 'agent', id: 'anylist', name: 'AnyList', scopes: [] } as const satisfies Actor;
@@ -92,17 +93,36 @@ let busy = false;
 let again = false;
 let said = '';
 
+const LISTS_EVERY_MS = 5 * 60_000;
+let listsAt = 0;
+
 async function pass(db: DB): Promise<void> {
-  const entity = anyListEntity();
-  if (!entity) return;
+  if (!anyListEntity()) return;
   const ha = await sharedMapHomeAssistant().catch(() => undefined);
   if (!ha) return;
+  // THE DÉISE (Dec 31): which lists there are, asked again every few minutes (a new AnyList list shows up by itself)
+  if (Date.now() - listsAt > LISTS_EVERY_MS) {
+    const found = await ha.deiseAnyLists().catch(() => null);
+    if (found) { rememberLists(db, found); listsAt = Date.now(); }
+  }
+  const lists = syncedLists(db);
+  if (!lists.length) db.query("UPDATE grocery_items SET list = ? WHERE list = ''").run(anyListEntity()!);
+  for (const entity of lists.length ? lists : [anyListEntity()!]) await passList(db, ha, entity);
+  if (said) { console.log('Groceries · AnyList is back in step'); said = ''; }
+}
+
+type House = NonNullable<Awaited<ReturnType<typeof sharedMapHomeAssistant>>>;
+
+/** One list's pass: the wall's items on that list against AnyList's items on it. */
+async function passList(db: DB, ha: House, entity: string): Promise<void> {
   const list = await ha.deiseTodoItems(entity);
-  const wall = db.query<WallItem, []>(
+  const wall = db.query<WallItem, [string]>(
     `SELECT id, name, norm_name, qty_note, state FROM grocery_items
-      WHERE state = 'active' OR id IN (SELECT item_id FROM grocery_anylist)`,
-  ).all();
-  const links = db.query<Link, []>('SELECT item_id, uid, summary, note, note_known FROM grocery_anylist').all();
+      WHERE list = ? AND (state = 'active' OR id IN (SELECT item_id FROM grocery_anylist))`,
+  ).all(entity);
+  const links = db.query<Link, [string]>(
+    `SELECT l.item_id, l.uid, l.summary, l.note, l.note_known FROM grocery_anylist l
+       JOIN grocery_items i ON i.id = l.item_id WHERE i.list = ?`).all(entity);
   const p = plan(wall, links, list);
   const at = now();
 
@@ -130,7 +150,7 @@ async function pass(db: DB): Promise<void> {
     }
     for (const id of p.unlink) db.query('DELETE FROM grocery_anylist WHERE item_id = ?').run(id);
     for (const c of p.changeHere) {
-      const twin = db.query("SELECT 1 FROM grocery_items WHERE state = 'active' AND norm_name = ? AND id <> ?").get(norm(c.name), c.item_id);
+      const twin = db.query("SELECT 1 FROM grocery_items WHERE state = 'active' AND list = ? AND norm_name = ? AND id <> ?").get(entity, norm(c.name), c.item_id);
       const name = twin ? db.query<{ name: string }, [string]>('SELECT name FROM grocery_items WHERE id = ?').get(c.item_id)!.name : c.name;
       db.query('UPDATE grocery_items SET name = ?, norm_name = ?, qty_note = ? WHERE id = ?').run(name, norm(name), c.note, c.item_id);
       db.query('UPDATE grocery_anylist SET summary = ?, note = ?, note_known = 1, synced_at = ? WHERE item_id = ?').run(c.name, c.note, at, c.item_id);
@@ -144,8 +164,8 @@ async function pass(db: DB): Promise<void> {
       const id = rid('gri');
       const name = a.summary.trim().slice(0, 120) || 'Something';
       const note = a.description?.trim() ? a.description.trim().slice(0, 80) : null;
-      db.query(`INSERT INTO grocery_items (id, name, norm_name, qty_note, state, added_by, created_at, resolved_at)
-        VALUES (?, ?, ?, ?, 'active', NULL, ?, NULL)`).run(id, name, norm(name), note, at);
+      db.query(`INSERT INTO grocery_items (id, name, norm_name, qty_note, state, added_by, created_at, resolved_at, list)
+        VALUES (?, ?, ?, ?, 'active', NULL, ?, NULL, ?)`).run(id, name, norm(name), note, at, entity);
       db.query('INSERT INTO grocery_anylist(item_id, uid, summary, synced_at, note, note_known) VALUES (?, ?, ?, ?, ?, 1)').run(id, a.uid, a.summary, at, note);
       audit(db, ACTOR, 'grocery.anylist.add', id, {});
     }
@@ -155,13 +175,14 @@ async function pass(db: DB): Promise<void> {
   if (p.addThere.length) {
     const fresh = await ha.deiseTodoItems(entity);
     const taken = new Set(db.query<{ uid: string }, []>('SELECT uid FROM grocery_anylist WHERE uid IS NOT NULL').all().map((r) => r.uid));
-    for (const l of db.query<Link, []>('SELECT item_id, uid, summary FROM grocery_anylist WHERE uid IS NULL').all()) {
+    for (const l of db.query<Link, [string]>(`SELECT l.item_id, l.uid, l.summary FROM grocery_anylist l
+        JOIN grocery_items i ON i.id = l.item_id WHERE l.uid IS NULL AND i.list = ?`).all(entity)) {
       const match = fresh.find((a) => a.status === 'needs_action' && !taken.has(a.uid) && norm(a.summary) === norm(l.summary));
       if (match) { db.query('UPDATE grocery_anylist SET uid = ? WHERE item_id = ?').run(match.uid, l.item_id); taken.add(match.uid); }
     }
   }
-  if (said) { console.log('Groceries · AnyList is back in step'); said = ''; }
 }
+
 
 /** Run a pass now (one at a time; a request during one runs once more after it). */
 export function kickAnyList(db: DB): void {

@@ -176,6 +176,7 @@ describe('Groceries person-bound agent lane', () => {
       { method: 'POST', route: '/items/:id/done', path: '/items/missing/done' },
       // THE DÉISE (Dec 31): changing an item after it's added
       { method: 'PATCH', route: '/items/:id', path: '/items/missing', body: { name: 'No binding' } },
+      { method: 'POST', route: '/lists/:id', path: '/lists/todo.store', body: { shown: true } },
       // Dinner (wall beats Skylight F10): a parent's two routes, and Pat's door, which needs a bound person too.
       { method: 'PUT', route: '/dinner/:day', path: '/dinner/2026-11-22', body: { dish: 'No binding' } },
       { method: 'DELETE', route: '/dinner/:day', path: '/dinner/2026-11-22' },

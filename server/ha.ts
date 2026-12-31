@@ -694,6 +694,19 @@ export class HomeAssistantClient {
     });
   }
 
+  /** THE DÉISE (Dec 31): the family's AnyList lists, as Home Assistant's AnyList integration names them. */
+  async deiseAnyLists(): Promise<{ entity_id: string; name: string }[]> {
+    const raw = await this.registryRequest('config/entity_registry/list_for_display');
+    const entries = Array.isArray(raw) ? raw : (raw as { entities?: unknown })?.entities;
+    if (!Array.isArray(entries)) return [];
+    return entries.flatMap((e: { ei?: string; entity_id?: string; pl?: string; platform?: string }) => {
+      const id = e?.ei ?? e?.entity_id;
+      if ((e?.pl ?? e?.platform) !== 'anylist' || typeof id !== 'string' || !/^todo\.[a-z0-9_]+$/.test(id)) return [];
+      const friendly = this.getState(id)?.attributes.friendly_name;
+      return [{ entity_id: id, name: (typeof friendly === 'string' && friendly.trim() ? friendly.trim() : id.slice(5).replace(/_/g, ' ')).slice(0, 40) }];
+    });
+  }
+
   async deiseTodo(entityId: string, service: 'add_item' | 'update_item' | 'remove_item', data: Record<string, unknown>): Promise<void> {
     if (!/^todo\.[a-z0-9_]+$/.test(entityId)) throw new Error('Invalid list');
     const response = await this.request(`/api/services/todo/${service}`, {

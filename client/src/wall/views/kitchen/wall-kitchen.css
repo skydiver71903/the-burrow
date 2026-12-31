@@ -226,3 +226,13 @@
 .wall-kg-pick b { flex: none; font: 600 20px/1 var(--wall-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
 .wall-kg-pick.is-on { box-shadow: 0 0 0 4px var(--accent); }
 .wall-kg-qty { flex: 0 0 420px; }
+
+/* THE DÉISE (Dec 31): the family's AnyList lists, one button each, above the list */
+.wall-kg-lists { flex: none; display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; }
+.wall-kg-listchip {
+  flex: none; display: inline-flex; align-items: center; gap: 14px; min-height: 72px; padding: 0 30px; border-radius: 36px; cursor: pointer;
+  border: 2px solid var(--line-soft); background: var(--surface); color: var(--ink); font: 400 26px/1 var(--wall-serif);
+}
+.wall-kg-listchip span { color: var(--ink-2); font-size: 24px; }
+.wall-kg-listchip.is-on { background: var(--accent); border-color: var(--on-accent); color: var(--on-accent); }
+.wall-kg-listchip.is-on span { color: var(--on-accent); opacity: .8; }

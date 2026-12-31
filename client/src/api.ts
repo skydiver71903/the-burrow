@@ -718,6 +718,8 @@ export type { CareGiven, CareItemView as CareItem, CarePet, CarePhoto, CareState
 export type { CarePhone } from '../../server/modules/petcare/alerts.ts';
 export type { FreezerItem, FreezerState, FreezerCategory, FreezerPlace } from '../../server/modules/freezer/index.ts';
 /** Each live-view read gets its own address, so two in flight (a view stopped and restarted) never stand in for each other. */
+/** THE DÉISE (Dec 31): the AnyList list the phone's Groceries page is on (undefined: the main list). */
+let groceryViewing: string | undefined;
 let liveReads = 0;
 function liveNonce(): number { liveReads += 1; return liveReads; }
 export type MapCommandResult =
@@ -1782,9 +1784,15 @@ export type GroceryPanelBlock = {
   /** Lane D10's: the dinners set for today and the next 7 days, by day; a day with none is absent. */
   dinner?: GroceryDinner[];
 };
+/** THE DÉISE (Dec 31): one of the family's AnyList lists, with how many things are on it. */
+export type GroceryListInfo = { entity_id: string; name: string; count: number };
+export type GroceryListSetting = GroceryListInfo & { shown: boolean; is_main: boolean };
 export type GroceryPanelState = {
   needs: number;
   items: GroceryPanelItem[];
+  /** The list these items are on, and the lists to pick from (absent on the home board's card). */
+  list?: string;
+  lists?: GroceryListInfo[];
 };
 export type GroceryItem = {
   id: string;
@@ -1798,6 +1806,8 @@ export type GroceryState = {
   viewer: { user_id: string };
   items: GroceryItem[];
   history_names: string[];
+  list?: string;
+  lists?: GroceryListInfo[];
 };
 export type CopyworkPassage = { reference: string; text: string };
 /**
@@ -3452,12 +3462,18 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ exempt }),
     }),
-  groceryState: () => call<GroceryState>('/api/m/grocery/state'),
-  addGroceryItem: (name: string, qty_note?: string) =>
+  groceryState: (list: string | undefined = groceryViewing) => call<GroceryState>(list ? `/api/m/grocery/state?list=${encodeURIComponent(list)}` : '/api/m/grocery/state'),
+  /** THE DÉISE (Dec 31): the list the phone's Groceries is showing; reads without a list read this one. */
+  viewGroceryList: (list: string | undefined) => { groceryViewing = list; },
+  addGroceryItem: (name: string, qty_note?: string, list?: string) =>
     call<GroceryItem>('/api/m/grocery/items', {
       method: 'POST',
-      body: JSON.stringify(qty_note === undefined ? { name } : { name, qty_note }),
+      body: JSON.stringify({ name, ...(qty_note === undefined ? {} : { qty_note }), ...(list ? { list } : {}) }),
     }),
+  /** THE DÉISE (Dec 31): /admin → Groceries. */
+  groceryLists: () => call<{ lists: GroceryListSetting[] }>('/api/m/grocery/lists'),
+  changeGroceryList: (entity_id: string, change: { shown?: boolean; main?: boolean }) =>
+    call<{ lists: GroceryListSetting[] }>(`/api/m/grocery/lists/${encodeURIComponent(entity_id)}`, { method: 'POST', body: JSON.stringify(change) }),
   /** THE DÉISE (Dec 31): change an item's name or amount after it's added. */
   editGroceryItem: (id: string, change: { name?: string; qty_note?: string | null }) =>
     call<GroceryPanelItem>(`/api/m/grocery/items/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(change) }),
@@ -3767,8 +3783,8 @@ export const api = {
   panelRecipe: (id: string) => call<Recipe>(`/api/panel/m/recipes/recipe/${encodeURIComponent(id)}`),
   panelRecipeGroceries: (id: string) => call<{ added: number }>(`/api/panel/m/recipes/recipe/${encodeURIComponent(id)}/groceries`, { method: 'POST', body: '{}' }),
   panelRecipeDinner: (id: string) => call<{ day: string; dish: string }>(`/api/panel/m/recipes/recipe/${encodeURIComponent(id)}/dinner`, { method: 'POST', body: '{}' }),
-  panelGroceryState: () =>
-    call<GroceryPanelState>('/api/panel/m/grocery/state'),
+  panelGroceryState: (list?: string) =>
+    call<GroceryPanelState>(list ? `/api/panel/m/grocery/state?list=${encodeURIComponent(list)}` : '/api/panel/m/grocery/state'),
   panelTodo: () => call<TodoState>('/api/panel/m/todo/state'),
   panelAddTodo: (text: string, user_id: string | null) =>
     call<TodoItem>('/api/panel/m/todo/items', { method: 'POST', body: JSON.stringify({ text, user_id }) }),
@@ -3778,12 +3794,10 @@ export const api = {
     call<GroceryPanelState>(`/api/panel/m/grocery/items/${encodeURIComponent(id)}/edit`, { method: 'POST', body: JSON.stringify(change) }),
   panelGroceryTick: (id: string, done: boolean) =>
     call<GroceryPanelState>(`/api/panel/m/grocery/items/${encodeURIComponent(id)}/${done ? 'done' : 'back'}`, { method: 'POST', body: '{}' }),
-  panelAddGroceryItem: (name: string, qty_note?: string) =>
+  panelAddGroceryItem: (name: string, qty_note?: string, list?: string) =>
     call<GroceryPanelItem>('/api/panel/m/grocery/items', {
       method: 'POST',
-      body: JSON.stringify(
-        qty_note === undefined ? { name } : { name, qty_note },
-      ),
+      body: JSON.stringify({ name, ...(qty_note === undefined ? {} : { qty_note }), ...(list ? { list } : {}) }),
     }),
   panelCastMapSpell: (entity_id: string, verb: MapSpellVerb) =>
     call<Record<string, unknown>>('/api/panel/m/map/spells/cast', {

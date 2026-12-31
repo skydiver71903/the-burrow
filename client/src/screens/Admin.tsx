@@ -33,9 +33,10 @@ import { Masthead, plural } from '../ui.tsx';
 import { Icon } from '../icons.tsx';
 import { GuidedSettings } from '../GuidedSettings.tsx';
 import { KeeperMapArea } from './KeeperMap.tsx';
+import { GroceryKeeperArea } from './GroceryKeeper.tsx';
 import { MusicKeeperArea } from './Music.tsx';
 
-type AdminView = 'people' | 'memory' | 'map' | 'stats' | 'history' | 'keys' | 'music';
+type AdminView = 'people' | 'memory' | 'map' | 'stats' | 'history' | 'keys' | 'music' | 'groceries';
 type PersonForm = {
   name: string;
   username: string;
@@ -62,6 +63,7 @@ const AREAS: { id: AdminView; label: string; note: string }[] = [
   // THE DÉISE: no flashcards or study here (Erik, 2026-12-09), so the Remembrall's area is off the Desk.
   { id: 'map', label: 'The Map', note: 'rooms & live marks' },
   { id: 'music', label: 'Music', note: 'home speakers' },
+  { id: 'groceries', label: 'Groceries', note: 'your AnyList lists' },
   { id: 'stats', label: 'Family activity', note: 'counts & recent work' },
   { id: 'history', label: 'Sessions & the log', note: 'devices & changes' },
   { id: 'keys', label: 'Agent keys', note: 'careful access' },
@@ -372,6 +374,7 @@ export function Admin({ remembrall }: { remembrall?: Person['remembrall'] } = {}
         <div hidden={view !== 'memory'}>{remembrall === 'decks' ? <RemembrallMoved /> : <RemembrallArea />}</div>
         <div hidden={view !== 'map'}><KeeperMapArea /></div>
         <div hidden={view !== 'music'}><MusicKeeperArea /></div>
+        <div hidden={view !== 'groceries'}>{view === 'groceries' ? <GroceryKeeperArea /> : null}</div>
         <div hidden={view !== 'stats'}><ActivityStatsArea /></div>
         <div hidden={view !== 'history'}><SessionsLogArea /></div>
         <div hidden={view !== 'keys'}><AgentKeysArea /></div>

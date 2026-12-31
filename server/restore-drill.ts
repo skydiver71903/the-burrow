@@ -41,6 +41,7 @@ type Counts = Record<string, number>;
  * argued for in writing rather than arrived at by forgetting.
  */
 export const NOT_IN_THE_EXPORT: Record<string, string> = {
+  grocery_lists: "which of the family's AnyList lists show on the Déise and which is the main one; Home Assistant lists them again on the next pass (all shown, the settings file's list the main one)",
   grocery_anylist: "which wall grocery item is which item on the family's AnyList list; AnyList holds its own items, and the next sync re-matches open items by name",
   deise_cal_events: 'a copy of the family\'s subscribed calendars (iCloud links, the venues), re-read within minutes of a restart',
   anki_publication: 'transient retry cursor; boot enqueues a full reconcile from durable notes and deck_members',

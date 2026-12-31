@@ -31,6 +31,8 @@ type GroceryViewProps = {
   onDoneItem: (id: string, at?: TapPoint) => MaybeResult;
   /** THE DÉISE (Dec 31): tap an item's name to change it. */
   onEditItem?: (item: GroceryItem) => void;
+  /** THE DÉISE (Dec 31): show another of the family's lists. */
+  onPickList?: (entityId: string) => void;
   /** Items shown checked before the server has answered: the one tick that runs ahead (ISC-61, ISA Decisions 2026-11-13 07:50). */
   ticked?: ReadonlySet<string>;
   /** True while that item's check-off is saving: its box alone wears the in-flight cue (ISC-59). */
@@ -223,6 +225,7 @@ export function GroceryView({
   onAddItem,
   onDoneItem,
   onEditItem,
+  onPickList,
   ticked = NONE,
   saving = NOT_SAVING,
   go,
@@ -233,6 +236,16 @@ export function GroceryView({
       {go ? <KitchenSwitch on="grocery" go={go} /> : null}
       <div className="grocery-stack">
         {notice ? <p ref={(el) => placeNotice(el)} className="grocery-notice page-notice" role="status">{notice}</p> : null}
+        {(state.lists?.length ?? 0) > 1 ? (
+          <div className="grocery-lists" role="group" aria-label="Which list">
+            {state.lists!.map((l) => (
+              <button key={l.entity_id} type="button" className={`grocery-listchip${l.entity_id === state.list ? ' is-on' : ''}`}
+                aria-pressed={l.entity_id === state.list} onClick={() => onPickList?.(l.entity_id)}>
+                {l.name}<span>{l.count}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <section className="grocery-region" aria-labelledby="grocery-intake-heading">
           <h2 className="grocery-region-title" id="grocery-intake-heading">THE INTAKE</h2>
@@ -265,6 +278,9 @@ export function GroceryView({
 
 export function Grocery({ me: _me, go }: { me: Person; go?: (path: string) => void }) {
   const [state, setState] = useState<GroceryState | null>(() => kept(() => api.groceryState()) ?? null);
+  // THE DÉISE (Dec 31): which of the family's AnyList lists is showing (undefined: the main one); api remembers it
+  const chosen = useRef<string | undefined>(undefined);
+  useEffect(() => () => api.viewGroceryList(undefined), []);
   const [loaded, setLoaded] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -422,7 +438,8 @@ export function Grocery({ me: _me, go }: { me: Person; go?: (path: string) => vo
       notice={notice}
       ticked={ticked}
       saving={(id) => guard.saving(`grocery:done:${id}`)}
-      onAddItem={(name, qtyNote) => run('add-item', () => api.addGroceryItem(name, qtyNote))}
+      onAddItem={(name, qtyNote) => run('add-item', () => api.addGroceryItem(name, qtyNote, chosen.current))}
+      onPickList={(id) => { if (id === state.list) return; chosen.current = id; api.viewGroceryList(id); setState({ ...state, list: id, items: [] }); void load(); }}
       onDoneItem={(id, at) => checkOff(id, at)}
       onEditItem={(item) => setEditing(item)}
       go={go}

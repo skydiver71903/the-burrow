@@ -75,9 +75,11 @@ function KitchenGroceries() {
   const [typing, setTyping] = useState(false);
   const [busy, setBusy] = useState(false);
   const live = useRef(true);
+  // THE DÉISE (Dec 31): which of the family's AnyList lists is showing (null: the main one)
+  const chosen = useRef<string | undefined>(undefined);
   const [list] = useState(() => createWallGroceryList({
-    read: api.panelGroceryState,
-    add: api.panelAddGroceryItem,
+    read: () => api.panelGroceryState(chosen.current),
+    add: (name: string) => api.panelAddGroceryItem(name, undefined, chosen.current),
     show: (next) => { if (live.current) setState(next); },
     problem: (update) => { if (live.current) setProblem(update); },
     clear: () => setDraft(''),
@@ -150,10 +152,29 @@ function KitchenGroceries() {
       setProblem('That did not go through. Try again.');
     }
   };
+  const lists = state?.lists ?? [];
+  const showing = lists.find((l) => l.entity_id === state?.list);
+  const pickList = (id: string) => {
+    if (id === state?.list) return;
+    chosen.current = id;
+    setEditing(null); setTicked([]);
+    setState((was) => (was ? { ...was, list: id, items: [] } : was));
+    void list.poll();
+  };
   return (
     <div className={`wall-kg${typing ? ' is-typing' : ''}`}>
+      {lists.length > 1 ? (
+        <div className="wall-kg-lists" role="group" aria-label="Which list">
+          {lists.map((l) => (
+            <button key={l.entity_id} type="button" className={`wall-kg-listchip${l.entity_id === state?.list ? ' is-on' : ''}`}
+              aria-pressed={l.entity_id === state?.list} onClick={() => pickList(l.entity_id)}>
+              {l.name}<span>{l.count}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
       <section className="wall-kg-list" aria-label="The grocery list">
-        <h2 className="wall-kg-head">The list <em>{state === null ? 'looking…' : items.length === 0 ? '' : `${items.length === 1 ? '1 item' : `${items.length} items`} · tap one when you have it · hold one to change it`}</em></h2>
+        <h2 className="wall-kg-head">{showing && lists.length > 1 ? showing.name : 'The list'} <em>{state === null ? 'looking…' : items.length === 0 ? '' : `${items.length === 1 ? '1 item' : `${items.length} items`} · tap one when you have it · hold one to change it`}</em></h2>
         {state !== null && rows.length === 0 ? <p className="wall-kg-none">Nothing is needed right now.</p> : null}
         <ul>
           {rows.map(({ item, done }, at) => (

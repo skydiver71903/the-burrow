@@ -1,0 +1,16 @@
+/* THE DÉISE: /admin → Groceries (GroceryKeeper.tsx) */
+.gk { display: grid; gap: 12px; max-width: 640px; }
+.gk h2 { margin: 0; }
+.gk p { margin: 0; color: var(--on-bg-2); }
+.gk p b { color: var(--on-bg); }
+.gk-said:empty { display: none; }
+.gk ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gk li { color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line-soft); }
+.gk li.is-main { box-shadow: 0 0 0 2px var(--accent); }
+.gk-show { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.gk-show input { width: 22px; height: 22px; }
+.gk-show span { display: grid; gap: 2px; }
+.gk-show b { color: var(--ink); }
+.gk-show small { color: var(--ink-2); }
+.gk-main { font-weight: 600; color: var(--accent-ink); }
+.gk-make { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
