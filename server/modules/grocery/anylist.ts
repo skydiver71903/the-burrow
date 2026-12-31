@@ -91,24 +91,50 @@ export function plan(wall: readonly WallItem[], links: readonly Link[], list: re
 
 let busy = false;
 let again = false;
-let said = '';
+/** What was last said in the log about each list ('' = finding the lists), so a trouble is said once, not every 20 s. */
+const said = new Map<string, string>();
+function trouble(about: string, line: string): void {
+  if (said.get(about) !== line) console.log(line);
+  said.set(about, line);
+}
+const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const LISTS_EVERY_MS = 5 * 60_000;
 let listsAt = 0;
+let foundLine = '';
 
-async function pass(db: DB): Promise<void> {
+export async function pass(db: DB): Promise<void> {
   if (!anyListEntity()) return;
   const ha = await sharedMapHomeAssistant().catch(() => undefined);
-  if (!ha) return;
+  if (!ha) { trouble('pass', 'Groceries · no connection to Home Assistant, so AnyList waits'); return; }
+  said.delete('pass');
   // THE DÉISE (Dec 31): which lists there are, asked again every few minutes (a new AnyList list shows up by itself)
   if (Date.now() - listsAt > LISTS_EVERY_MS) {
-    const found = await ha.deiseAnyLists().catch(() => null);
-    if (found) { rememberLists(db, found); listsAt = Date.now(); }
+    try {
+      const found = await ha.deiseAnyLists();
+      if (found.length) {
+        rememberLists(db, found);
+        listsAt = Date.now();
+        said.delete('');
+        const names = `Groceries · AnyList lists found: ${found.map((l) => l.name).join(', ')}`;
+        if (names !== foundLine) console.log(names);
+        foundLine = names;
+      } else trouble('', 'Groceries · Home Assistant has no AnyList lists (is its AnyList integration set up and signed in?)');
+    } catch (error) {
+      trouble('', `Groceries · could not ask Home Assistant for the AnyList lists: ${reason(error)}`);
+    }
   }
   const lists = syncedLists(db);
   if (!lists.length) db.query("UPDATE grocery_items SET list = ? WHERE list = ''").run(anyListEntity()!);
-  for (const entity of lists.length ? lists : [anyListEntity()!]) await passList(db, ha, entity);
-  if (said) { console.log('Groceries · AnyList is back in step'); said = ''; }
+  for (const entity of lists.length ? lists : [anyListEntity()!]) {
+    // one list that won't answer must not stop the others
+    try {
+      await passList(db, ha, entity);
+      if (said.delete(entity)) console.log(`Groceries · ${entity} is back in step`);
+    } catch (error) {
+      trouble(entity, `Groceries · ${entity} is not in step yet (the wall's list carries on): ${reason(error)}`);
+    }
+  }
 }
 
 type House = NonNullable<Awaited<ReturnType<typeof sharedMapHomeAssistant>>>;
@@ -190,11 +216,7 @@ export function kickAnyList(db: DB): void {
   if (busy) { again = true; return; }
   busy = true;
   void pass(db)
-    .catch((error) => {
-      const why = error instanceof Error ? error.message : String(error);
-      if (why !== said) console.log(`Groceries · AnyList not in step yet (the wall's list carries on): ${why}`);
-      said = why;
-    })
+    .catch((error) => trouble('pass', `Groceries · AnyList not in step yet (the wall's list carries on): ${reason(error)}`))
     .finally(() => { busy = false; if (again) { again = false; kickAnyList(db); } });
 }
 
