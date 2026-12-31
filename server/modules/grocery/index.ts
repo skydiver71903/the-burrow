@@ -100,6 +100,33 @@ function objectValue(
   return value as Record<string, unknown>;
 }
 
+/**
+ * THE DÉISE (Erik, Dec 31: "can i edit things once they get added?"): change an item still on the list, its name,
+ * its amount or both, from the phone or the wall. A new name the list already has elsewhere is refused, so the
+ * list never holds the same thing twice. AnyList hears about it on the next pass (kickAnyList).
+ */
+export function editGroceryItem(db: DB, id: string, body: Record<string, unknown>,
+  record: (action: string, id: string, meta: Record<string, unknown>) => void): GroceryPanelItem {
+  if (Object.keys(body).some((key) => key !== 'name' && key !== 'qty_note')) throw badRequest('Only the name and the amount can be changed.');
+  if (body.name === undefined && body.qty_note === undefined) throw badRequest('Nothing to change.');
+  const edited = db.transaction(() => {
+    const row = db.query<{ name: string; qty_note: string | null }, [string]>(
+      "SELECT name, qty_note FROM grocery_items WHERE id = ? AND state = 'active'").get(id);
+    if (!row) throw notFound('That item is not on the list any more.');
+    const name = body.name === undefined ? row.name : itemName(body.name).slice(0, 120);
+    const note = body.qty_note === undefined ? row.qty_note : qtyNote(body.qty_note)?.slice(0, 80) ?? null;
+    const normName = norm(name);
+    const twin = db.query<{ id: string }, [string, string]>(
+      "SELECT id FROM grocery_items WHERE state = 'active' AND norm_name = ? AND id <> ? LIMIT 1").get(normName, id);
+    if (twin) throw badRequest(`${name} is already on the list.`);
+    db.query('UPDATE grocery_items SET name = ?, norm_name = ?, qty_note = ? WHERE id = ?').run(name, normName, note, id);
+    record('grocery.item.edit', id, { renamed: name !== row.name, amount: note !== row.qty_note });
+    return { id, name, qty_note: note };
+  }).immediate();
+  kickAnyList(db);
+  return edited as GroceryPanelItem;
+}
+
 function itemName(value: unknown): string {
   if (typeof value !== 'string') throw badRequest('name is required');
   const name = value.trim().replace(/\s+/g, ' ');
@@ -294,6 +321,15 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     return json(item);
   }
 
+  // THE DÉISE (Erik, Dec 31): press and hold an item on the wall to change it
+  const edit = /^\/items\/([A-Za-z0-9_-]{1,80})\/edit$/.exec(ctx.subPath);
+  if (ctx.method === 'POST' && edit) {
+    if (!inNets(ctx.ip || '127.0.0.1', wallNets() ?? '127.0.0.1,::1')) throw notFound();
+    const body = await panelBody(ctx);
+    editGroceryItem(ctx.db, edit[1]!, body, (action, id, meta) => auditPanel(ctx.db, action.replace('grocery.', 'grocery.panel.'), id, meta));
+    return json(panelState(ctx.db));
+  }
+
   // THE DÉISE (Erik, Dec 30): a tap on the wall ticks an item off, and a second tap within moments puts it back.
   const tick = /^\/items\/([A-Za-z0-9_-]{1,80})\/(done|back)$/.exec(ctx.subPath);
   if (ctx.method === 'POST' && tick) {
@@ -480,6 +516,10 @@ export const grocery: BurrowModule = {
       name: 'grocery/005_anylist.sql',
       sql: readFileSync(join(import.meta.dir, '005_anylist.sql'), 'utf8'),
     },
+    {
+      name: 'grocery/006_anylist_note.sql',
+      sql: readFileSync(join(import.meta.dir, '006_anylist_note.sql'), 'utf8'),
+    },
   ],
   routes: [
     {
@@ -500,6 +540,18 @@ export const grocery: BurrowModule = {
           (action, id, meta) => audit(ctx.db, ctx.actor, action, id, meta));
         kickAnyList(ctx.db);
         return added;
+      },
+    },
+    {
+      // THE DÉISE (Dec 31): change an item's name or amount
+      method: 'PATCH',
+      path: '/items/:id',
+      scope: 'grocery:write',
+      handler: async (ctx) => {
+        refusePatHouseToken(ctx);
+        personFor(ctx);
+        const body = objectValue(await ctx.body<unknown>());
+        return editGroceryItem(ctx.db, ctx.params.id!, body, (action, id, meta) => audit(ctx.db, ctx.actor, action, id, meta));
       },
     },
     {

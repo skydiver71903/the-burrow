@@ -218,3 +218,11 @@
 .wall-krs-hit b, .wall-krs-hit span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wall-krs-hit b { font-size: 25px; font-weight: 600; line-height: 1.15; }
 .wall-krs-hit span { font-size: 20px; color: var(--ink-2); }
+
+/* THE DÉISE (Dec 31): press and hold an item to change it */
+.wall-kg-list button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.wall-kg-list button.is-editing { box-shadow: 0 0 0 3px var(--accent); border-radius: 8px; }
+.wall-kg-pick { border: 0; cursor: pointer; gap: 18px; font-family: inherit; text-align: left; }
+.wall-kg-pick b { flex: none; font: 600 20px/1 var(--wall-serif); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.wall-kg-pick.is-on { box-shadow: 0 0 0 4px var(--accent); }
+.wall-kg-qty { flex: 0 0 420px; }

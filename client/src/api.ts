@@ -3458,6 +3458,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(qty_note === undefined ? { name } : { name, qty_note }),
     }),
+  /** THE DÉISE (Dec 31): change an item's name or amount after it's added. */
+  editGroceryItem: (id: string, change: { name?: string; qty_note?: string | null }) =>
+    call<GroceryPanelItem>(`/api/m/grocery/items/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(change) }),
   checkOffGroceryItem: (id: string) =>
     call<GroceryItem>(
       `/api/m/grocery/items/${encodeURIComponent(id)}/done`,
@@ -3771,6 +3774,8 @@ export const api = {
     call<TodoItem>('/api/panel/m/todo/items', { method: 'POST', body: JSON.stringify({ text, user_id }) }),
   panelTodoDone: (id: string, done: boolean) =>
     call<TodoItem>(`/api/panel/m/todo/items/${encodeURIComponent(id)}/done`, { method: 'POST', body: JSON.stringify({ done }) }),
+  panelGroceryEdit: (id: string, change: { name?: string; qty_note?: string | null }) =>
+    call<GroceryPanelState>(`/api/panel/m/grocery/items/${encodeURIComponent(id)}/edit`, { method: 'POST', body: JSON.stringify(change) }),
   panelGroceryTick: (id: string, done: boolean) =>
     call<GroceryPanelState>(`/api/panel/m/grocery/items/${encodeURIComponent(id)}/${done ? 'done' : 'back'}`, { method: 'POST', body: '{}' }),
   panelAddGroceryItem: (name: string, qty_note?: string) =>

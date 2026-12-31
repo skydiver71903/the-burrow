@@ -30,3 +30,23 @@ test('an item just sent there is matched by name, not sent again', () => {
   expect(p.addThere).toEqual([]);
   expect(p.addHere).toEqual([]);
 });
+
+// THE DÉISE (Dec 31): items changed after they're added, on either side
+test('an item renamed or re-amounted on the wall is changed in AnyList, and one changed in AnyList is changed here', () => {
+  const agreed = { item_id: 'w1', uid: 'u1', summary: 'Milk', note: '1 gal', note_known: 1 };
+  const here = plan([w('w1', '2% milk', 'active', '1 gal')], [agreed], [{ ...a('u1', 'Milk'), description: '1 gal' }]);
+  expect(here.changeThere).toEqual([{ uid: 'u1', item_id: 'w1', name: '2% milk', note: '1 gal', renamed: true }]);
+  expect(here.changeHere).toEqual([]);
+  const amount = plan([w('w1', 'Milk', 'active', '2 gal')], [agreed], [{ ...a('u1', 'Milk'), description: '1 gal' }]);
+  expect(amount.changeThere).toEqual([{ uid: 'u1', item_id: 'w1', name: 'Milk', note: '2 gal', renamed: false }]);
+  const there = plan([w('w1', 'Milk', 'active', '1 gal')], [agreed], [{ ...a('u1', 'Oat milk'), description: '2 cartons' }]);
+  expect(there.changeHere).toEqual([{ item_id: 'w1', name: 'Oat milk', note: '2 cartons' }]);
+  expect(there.changeThere).toEqual([]);
+  const both = plan([w('w1', 'Skim milk', 'active', '1 gal')], [agreed], [{ ...a('u1', 'Oat milk'), description: '1 gal' }]);
+  expect(both.changeThere.map((c) => c.name)).toEqual(['Skim milk']);
+  const still = plan([w('w1', 'Milk', 'active', '1 gal')], [agreed], [{ ...a('u1', 'Milk'), description: '1 gal' }]);
+  expect([still.changeThere, still.changeHere]).toEqual([[], []]);
+  // an older link that never knew the amount learns it quietly, without sending anything
+  const old = plan([w('w1', 'Milk', 'active', '1 gal')], [{ item_id: 'w1', uid: 'u1', summary: 'Milk' }], [a('u1', 'Milk')]);
+  expect([old.changeThere, old.changeHere, old.agree]).toEqual([[], [], [{ item_id: 'w1', summary: 'Milk', note: '1 gal' }]]);
+});

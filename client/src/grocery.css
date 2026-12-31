@@ -319,3 +319,17 @@
   .grocery-check input:checked { background-color: var(--accent); box-shadow: inset 0 0 0 var(--border) var(--accent); }
   .grocery-check input:checked::before { content: '\2713'; }
 }
+
+/* THE DÉISE (Dec 31): tap an item's name to change it (GroceryEditSheet) */
+.grocery-item-edit { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.grocery-item-edit:disabled { cursor: default; }
+.grocery-edit-veil { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; background: var(--lamp-veil); }
+.grocery-edit { box-sizing: border-box; width: 100%; display: grid; gap: var(--sp-3); padding: var(--sp-4) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0; background: var(--surface); color: var(--ink); box-shadow: 0 -10px 40px var(--cam-shadow); }
+.grocery-edit h2 { margin: 0; font: 600 15px var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--accent-ink); }
+.grocery-edit label { display: grid; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.grocery-edit label small { font-size: 12px; }
+.grocery-edit .grocery-text-input { width: 100%; box-sizing: border-box; }
+.grocery-edit-actions { display: grid; grid-template-columns: 2fr 1fr; gap: var(--sp-2); }
+.grocery-edit-cancel { min-height: 44px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.grocery-edit-off { min-height: 44px; border: 0; background: transparent; color: var(--live); font: inherit; text-decoration: underline; cursor: pointer; }

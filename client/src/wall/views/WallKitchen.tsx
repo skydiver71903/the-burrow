@@ -55,6 +55,8 @@ export function WallKitchen({ panel, onHome }: { panel: WallPanel; onHome: () =>
 
 /** How long a ticked item stays, crossed off in its own place, so a wrong tap can be tapped back. */
 export const GROCERY_TICK_MS = 8_000;
+/** How long a press on an item must last to open its change (Dec 31). */
+export const GROCERY_HOLD_MS = 550;
 type GroceryItem = GroceryPanelState['items'][number];
 export type Ticked = { item: GroceryItem; at: number };
 
@@ -105,6 +107,34 @@ function KitchenGroceries() {
   const timers = useRef(new Map<string, number>());
   useEffect(() => { const all = timers.current; return () => { for (const t of all.values()) window.clearTimeout(t); }; }, []);
   const rows = withTicked(items, ticked);
+  // THE DÉISE (Erik, Dec 31): press and hold an item to change it; a tap still ticks it off
+  const [editing, setEditing] = useState<{ item: GroceryItem; field: 'name' | 'qty'; name: string; qty: string } | null>(null);
+  const hold = useRef<{ timer: number | null; held: boolean }>({ timer: null, held: false });
+  const stopHold = () => { if (hold.current.timer) window.clearTimeout(hold.current.timer); hold.current.timer = null; };
+  const startHold = (item: GroceryItem) => {
+    stopHold();
+    hold.current.held = false;
+    hold.current.timer = window.setTimeout(() => {
+      hold.current.timer = null; hold.current.held = true;
+      setTyping(false); setDraft('');
+      setEditing({ item, field: 'name', name: item.name, qty: item.qty_note ?? '' });
+    }, GROCERY_HOLD_MS);
+  };
+  const saveEdit = async () => {
+    if (!editing || busy) return;
+    const name = editing.name.trim();
+    if (!name) return;
+    setBusy(true);
+    try {
+      await api.panelGroceryEdit(editing.item.id, { name, qty_note: editing.qty.trim() || null });
+      await list.poll();
+      setEditing(null);
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : 'That did not go through. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
   const settle = (id: string) => { window.clearTimeout(timers.current.get(id)); timers.current.delete(id); setTicked((was) => was.filter((t) => t.item.id !== id)); };
   const tick = async (item: GroceryItem, at: number, done: boolean) => {
     if (done) {
@@ -123,12 +153,15 @@ function KitchenGroceries() {
   return (
     <div className={`wall-kg${typing ? ' is-typing' : ''}`}>
       <section className="wall-kg-list" aria-label="The grocery list">
-        <h2 className="wall-kg-head">The list <em>{state === null ? 'looking…' : items.length === 0 ? '' : `${items.length === 1 ? '1 item' : `${items.length} items`} · tap one when you have it`}</em></h2>
+        <h2 className="wall-kg-head">The list <em>{state === null ? 'looking…' : items.length === 0 ? '' : `${items.length === 1 ? '1 item' : `${items.length} items`} · tap one when you have it · hold one to change it`}</em></h2>
         {state !== null && rows.length === 0 ? <p className="wall-kg-none">Nothing is needed right now.</p> : null}
         <ul>
           {rows.map(({ item, done }, at) => (
             <li key={item.id}>
-              <button type="button" className={done ? 'is-done' : ''} aria-pressed={done} onClick={() => void tick(item, at, !done)}>
+              <button type="button" className={`${done ? 'is-done' : ''}${editing?.item.id === item.id ? ' is-editing' : ''}`} aria-pressed={done}
+                onPointerDown={() => { if (!done) startHold(item); }} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold}
+                onContextMenu={(event) => event.preventDefault()}
+                onClick={() => { if (hold.current.held) { hold.current.held = false; return; } void tick(item, at, !done); }}>
                 <i aria-hidden="true" /><span>{item.name}</span>{item.qty_note ? <small>{item.qty_note}</small> : null}
               </button>
             </li>
@@ -136,7 +169,25 @@ function KitchenGroceries() {
         </ul>
         {problem ? <p className="wall-kg-problem" role="alert">{problem}</p> : null}
       </section>
-      {typing ? (
+      {editing ? (
+        <section className="wall-kg-add" aria-label={`Change ${editing.item.name}`}>
+          <div className="wall-kg-field">
+            <button type="button" className={`wall-kg-typed wall-kg-pick${editing.field === 'name' ? ' is-on' : ''}`}
+              onClick={() => setEditing({ ...editing, field: 'name' })}>
+              <b>What</b>{editing.name || <em>What it is</em>}
+            </button>
+            <button type="button" className={`wall-kg-typed wall-kg-pick wall-kg-qty${editing.field === 'qty' ? ' is-on' : ''}`}
+              onClick={() => setEditing({ ...editing, field: 'qty' })}>
+              <b>How much</b>{editing.qty || <em>optional</em>}
+            </button>
+            <button type="button" className="wall-kg-go" disabled={!editing.name.trim() || busy} onClick={() => void saveEdit()}>{busy ? 'Saving…' : 'Save'}</button>
+            <button type="button" className="wall-kg-close" onClick={() => setEditing(null)}>Cancel</button>
+          </div>
+          <Keyboard value={editing.field === 'name' ? editing.name : editing.qty}
+            onChange={(value) => setEditing((was) => (was ? { ...was, [was.field === 'name' ? 'name' : 'qty']: value } : was))}
+            max={editing.field === 'name' ? 60 : 40} label={editing.field === 'name' ? 'Keyboard for the item' : 'Keyboard for how much'} />
+        </section>
+      ) : typing ? (
         <section className="wall-kg-add" aria-label="Add to the list">
           <div className="wall-kg-field">
             <span className="wall-kg-typed" aria-live="polite">{draft || <em>Type what's needed</em>}</span>

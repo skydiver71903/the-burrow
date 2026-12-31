@@ -5,6 +5,8 @@
  * - Added on the wall or a phone here → added to AnyList (name, and the amount as AnyList's note).
  * - Added in AnyList → appears on the wall.
  * - Checked off (or removed) on either side → done on the other.
+ * - Renamed, or its amount changed, on either side → changed on the other (Dec 31). The link remembers what both
+ *   sides last agreed, so whichever side moved away from it is the one that changed; if both did, the wall wins.
  * - An item already on both sides by the same name is matched, not doubled.
  *
  * It runs every 20 seconds, and straight after any change here (kickAnyList). If AnyList or Home Assistant is down,
@@ -27,7 +29,7 @@ export function anyListEntity(): string | null {
 const norm = (s: string) => s.toLowerCase().trim().replace(/\s+/g, ' ');
 
 type WallItem = { id: string; name: string; norm_name: string; qty_note: string | null; state: 'active' | 'done' };
-type Link = { item_id: string; uid: string | null; summary: string };
+type Link = { item_id: string; uid: string | null; summary: string; note?: string | null; note_known?: number };
 type ListItem = { uid: string; summary: string; status: string; description?: string | null };
 
 /** What one pass would do, worked out without touching anything (exported for the test). */
@@ -43,7 +45,11 @@ export function plan(wall: readonly WallItem[], links: readonly Link[], list: re
     link: [] as { item_id: string; uid: string; summary: string }[],
     addHere: [] as ListItem[], // AnyList items new to the wall
     addThere: [] as WallItem[], // wall items new to AnyList
+    changeThere: [] as { uid: string; item_id: string; name: string; note: string | null; renamed: boolean }[], // changed here → AnyList
+    changeHere: [] as { item_id: string; name: string; note: string | null }[], // changed in AnyList → here
+    agree: [] as { item_id: string; summary: string; note: string | null }[], // the link learns what both sides now hold
   };
+  const clean = (v: string | null | undefined) => (v ?? '').trim();
   for (const l of links) {
     const w = byId.get(l.item_id);
     const a = l.uid ? byUid.get(l.uid) : undefined;
@@ -54,6 +60,19 @@ export function plan(wall: readonly WallItem[], links: readonly Link[], list: re
     } else if (!a || a.status !== 'needs_action') {
       out.doneHere.push(w.id);
       out.unlink.push(l.item_id);
+    } else {
+      const agreedNote = l.note_known ? clean(l.note) : clean(w.qty_note);
+      const hereMoved = w.name !== l.summary || clean(w.qty_note) !== agreedNote;
+      const thereMoved = a.summary !== l.summary || (l.note_known ? clean(a.description) !== agreedNote : false);
+      if (hereMoved) {
+        out.changeThere.push({ uid: a.uid, item_id: w.id, name: w.name, note: w.qty_note, renamed: a.summary !== w.name });
+      } else if (thereMoved) {
+        const name = a.summary.trim().slice(0, 120) || w.name;
+        const note = l.note_known ? (clean(a.description).slice(0, 80) || null) : w.qty_note;
+        out.changeHere.push({ item_id: w.id, name, note });
+      } else if (!l.note_known) {
+        out.agree.push({ item_id: w.id, summary: l.summary, note: w.qty_note });
+      }
     }
   }
   const openHere = wall.filter((w) => w.state === 'active');
@@ -83,14 +102,25 @@ async function pass(db: DB): Promise<void> {
     `SELECT id, name, norm_name, qty_note, state FROM grocery_items
       WHERE state = 'active' OR id IN (SELECT item_id FROM grocery_anylist)`,
   ).all();
-  const links = db.query<Link, []>('SELECT item_id, uid, summary FROM grocery_anylist').all();
+  const links = db.query<Link, []>('SELECT item_id, uid, summary, note, note_known FROM grocery_anylist').all();
   const p = plan(wall, links, list);
   const at = now();
 
   for (const uid of p.doneThere) await ha.deiseTodo(entity, 'update_item', { item: uid, status: 'completed' });
+  for (const c of p.changeThere) {
+    try {
+      await ha.deiseTodo(entity, 'update_item', { item: c.uid, ...(c.renamed ? { rename: c.name } : {}), description: c.note ?? '' });
+    } catch (error) {
+      // a list that won't take an amount still takes the new name; the amount then stays only on the wall
+      if (!c.renamed) { console.log(`Groceries · AnyList did not take the new amount for ${c.name}`); }
+      else await ha.deiseTodo(entity, 'update_item', { item: c.uid, rename: c.name });
+      void error;
+    }
+    db.query('UPDATE grocery_anylist SET summary = ?, note = ?, note_known = 1, synced_at = ? WHERE item_id = ?').run(c.name, c.note, at, c.item_id);
+  }
   for (const w of p.addThere) {
     await ha.deiseTodo(entity, 'add_item', { item: w.name, ...(w.qty_note ? { description: w.qty_note } : {}) });
-    db.query('INSERT OR REPLACE INTO grocery_anylist(item_id, uid, summary, synced_at) VALUES (?, NULL, ?, ?)').run(w.id, w.name, at);
+    db.query('INSERT OR REPLACE INTO grocery_anylist(item_id, uid, summary, synced_at, note, note_known) VALUES (?, NULL, ?, ?, ?, 1)').run(w.id, w.name, at, w.qty_note);
   }
 
   db.transaction(() => {
@@ -99,6 +129,14 @@ async function pass(db: DB): Promise<void> {
       audit(db, ACTOR, 'grocery.anylist.done', id, {});
     }
     for (const id of p.unlink) db.query('DELETE FROM grocery_anylist WHERE item_id = ?').run(id);
+    for (const c of p.changeHere) {
+      const twin = db.query("SELECT 1 FROM grocery_items WHERE state = 'active' AND norm_name = ? AND id <> ?").get(norm(c.name), c.item_id);
+      const name = twin ? db.query<{ name: string }, [string]>('SELECT name FROM grocery_items WHERE id = ?').get(c.item_id)!.name : c.name;
+      db.query('UPDATE grocery_items SET name = ?, norm_name = ?, qty_note = ? WHERE id = ?').run(name, norm(name), c.note, c.item_id);
+      db.query('UPDATE grocery_anylist SET summary = ?, note = ?, note_known = 1, synced_at = ? WHERE item_id = ?').run(c.name, c.note, at, c.item_id);
+      audit(db, ACTOR, 'grocery.anylist.edit', c.item_id, {});
+    }
+    for (const g of p.agree) db.query('UPDATE grocery_anylist SET note = ?, note_known = 1 WHERE item_id = ?').run(g.note, g.item_id);
     for (const l of p.link) {
       db.query('INSERT OR REPLACE INTO grocery_anylist(item_id, uid, summary, synced_at) VALUES (?, ?, ?, ?)').run(l.item_id, l.uid, l.summary, at);
     }
@@ -108,7 +146,7 @@ async function pass(db: DB): Promise<void> {
       const note = a.description?.trim() ? a.description.trim().slice(0, 80) : null;
       db.query(`INSERT INTO grocery_items (id, name, norm_name, qty_note, state, added_by, created_at, resolved_at)
         VALUES (?, ?, ?, ?, 'active', NULL, ?, NULL)`).run(id, name, norm(name), note, at);
-      db.query('INSERT INTO grocery_anylist(item_id, uid, summary, synced_at) VALUES (?, ?, ?, ?)').run(id, a.uid, a.summary, at);
+      db.query('INSERT INTO grocery_anylist(item_id, uid, summary, synced_at, note, note_known) VALUES (?, ?, ?, ?, ?, 1)').run(id, a.uid, a.summary, at, note);
       audit(db, ACTOR, 'grocery.anylist.add', id, {});
     }
   }).immediate();

@@ -17,6 +17,7 @@ import { TickGuard, tapPoint, type TapPoint } from '../tick.ts';
 import { placeNotice } from '../notice.ts';
 import { Masthead } from '../ui.tsx';
 import { KitchenSwitch } from './Recipes.tsx';
+import { createPortal } from 'react-dom';
 
 type MaybeResult = boolean | void | Promise<boolean | void>;
 /** A read of the list: its place in the screen's order (`n`) and the save count when it was sent (`at`). */
@@ -28,6 +29,8 @@ type GroceryViewProps = {
   notice: string | null;
   onAddItem: (name: string, qtyNote?: string) => MaybeResult;
   onDoneItem: (id: string, at?: TapPoint) => MaybeResult;
+  /** THE DÉISE (Dec 31): tap an item's name to change it. */
+  onEditItem?: (item: GroceryItem) => void;
   /** Items shown checked before the server has answered: the one tick that runs ahead (ISC-61, ISA Decisions 2026-11-13 07:50). */
   ticked?: ReadonlySet<string>;
   /** True while that item's check-off is saving: its box alone wears the in-flight cue (ISC-59). */
@@ -117,20 +120,23 @@ function IntakeItemRow({
   checked,
   saving,
   onDone,
+  onEdit,
 }: {
   item: GroceryItem;
   busy: boolean;
   checked: boolean;
   saving: boolean;
   onDone: (id: string, at?: TapPoint) => MaybeResult;
+  onEdit?: (item: GroceryItem) => void;
 }) {
   return (
     <li className="grocery-intake-item">
-      <div className="grocery-item-copy">
+      <button type="button" className="grocery-item-copy grocery-item-edit" disabled={!onEdit || busy}
+        aria-label={`Change ${item.name}`} onClick={() => onEdit?.(item)}>
         <strong>{item.name}</strong>
         {item.qty_note ? <span className="grocery-qty">{item.qty_note}</span> : null}
         <small>{requesterLine(item)}</small>
-      </div>
+      </button>
       <label className="grocery-check">
         <input
           type="checkbox"
@@ -154,12 +160,14 @@ function IntakeGroup({
   ticked,
   saving,
   onDone,
+  onEdit,
 }: {
   items: GroceryItem[];
   pending: string | null;
   ticked: ReadonlySet<string>;
   saving: (id: string) => boolean;
   onDone: (id: string, at?: TapPoint) => MaybeResult;
+  onEdit?: (item: GroceryItem) => void;
 }) {
   return (
     <section className="card grocery-card grocery-intake-group">
@@ -171,6 +179,7 @@ function IntakeGroup({
             checked={ticked.has(item.id) || pending === `done:${item.id}`}
             saving={saving(item.id)}
             onDone={onDone}
+            onEdit={onEdit}
             key={item.id}
           />
         ))}
@@ -213,6 +222,7 @@ export function GroceryView({
   notice,
   onAddItem,
   onDoneItem,
+  onEditItem,
   ticked = NONE,
   saving = NOT_SAVING,
   go,
@@ -240,6 +250,7 @@ export function GroceryView({
               ticked={ticked}
               saving={saving}
               onDone={onDoneItem}
+              onEdit={onEditItem}
             />
           ) : (
             <section className="card grocery-card grocery-empty">
@@ -257,6 +268,7 @@ export function Grocery({ me: _me, go }: { me: Person; go?: (path: string) => vo
   const [loaded, setLoaded] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [editing, setEditing] = useState<GroceryItem | null>(null);
   // The check-off is a tick (smooth pass, CONTRACT.md §11): one guard, one key per item, so only the box tapped shows the
   // cue and a second tap at the same spot sends nothing. Groceries is the one tick that runs ahead of the server (ISA
   // Decisions 2026-11-13 07:50): the box shows checked at the tap, and `ticked` holds those items until the list is read.
@@ -394,7 +406,16 @@ export function Grocery({ me: _me, go }: { me: Person; go?: (path: string) => vo
     );
   }
 
+  async function saveEdit(id: string, change: { name: string; qty_note: string | null }): Promise<boolean> {
+    return run(`edit:${id}`, () => api.editGroceryItem(id, change));
+  }
+  async function takeOff(id: string): Promise<void> {
+    setEditing(null);
+    await checkOff(id);
+  }
+
   return (
+    <>
     <GroceryView
       state={state}
       pending={pending}
@@ -403,7 +424,47 @@ export function Grocery({ me: _me, go }: { me: Person; go?: (path: string) => vo
       saving={(id) => guard.saving(`grocery:done:${id}`)}
       onAddItem={(name, qtyNote) => run('add-item', () => api.addGroceryItem(name, qtyNote))}
       onDoneItem={(id, at) => checkOff(id, at)}
+      onEditItem={(item) => setEditing(item)}
       go={go}
     />
+    {editing ? (
+      <GroceryEditSheet item={editing} busy={pending !== null} onClose={() => setEditing(null)}
+        onSave={async (change) => { await saveEdit(editing.id, change); setEditing(null); }}
+        onTakeOff={() => void takeOff(editing.id)} />
+    ) : null}
+    </>
   );
+}
+
+/** THE DÉISE (Erik, Dec 31): change an item after it's added: what it is and how much, or take it off. */
+export function GroceryEditSheet({ item, busy, onClose, onSave, onTakeOff }: {
+  item: { name: string; qty_note: string | null };
+  busy: boolean;
+  onClose: () => void;
+  onSave: (change: { name: string; qty_note: string | null }) => void;
+  onTakeOff: () => void;
+}) {
+  const [name, setName] = useState(item.name);
+  const [qty, setQty] = useState(item.qty_note ?? '');
+  const same = name.trim() === item.name && qty.trim() === (item.qty_note ?? '');
+  const sheet = (
+    <div className="grocery-edit-veil" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <form className="grocery-edit" role="dialog" aria-modal="true" aria-label={`Change ${item.name}`}
+        onSubmit={(event) => { event.preventDefault(); if (name.trim() && !same) onSave({ name: name.trim(), qty_note: qty.trim() || null }); }}>
+        <h2>Change it</h2>
+        <label>What it is
+          <input className="grocery-text-input" value={name} maxLength={120} autoFocus onChange={(event) => { const v = event.target.value; setName(v); }} />
+        </label>
+        <label>How much <small>(optional)</small>
+          <input className="grocery-text-input" value={qty} maxLength={80} placeholder="2 bags, 1 gallon…" onChange={(event) => { const v = event.target.value; setQty(v); }} />
+        </label>
+        <div className="grocery-edit-actions">
+          <button type="submit" className="grocery-action" disabled={busy || !name.trim() || same}>Save</button>
+          <button type="button" className="grocery-edit-cancel" onClick={onClose}>Cancel</button>
+        </div>
+        <button type="button" className="grocery-edit-off" disabled={busy} onClick={onTakeOff}>Take it off the list</button>
+      </form>
+    </div>
+  );
+  return createPortal(sheet, document.body);
 }
