@@ -26,6 +26,7 @@ import '../home.css';
 import { MusicHomeCard } from './Music.tsx';
 import { HomeThermostat } from './HomeThermostat.tsx';
 import { HomeHouseLights } from './HomeHouseLights.tsx';
+import { HomeBedtime } from '../bedtime/HomeBedtime.tsx';
 import { HomeCare } from './HomeCare.tsx';
 import { PensieveHomeRow } from './PensieveHome.tsx';
 import { footprint, kept, keptPage, recordFootprint } from '../kept.ts';
@@ -81,6 +82,7 @@ export function Home({ me, go }: Props) {
       </header>
 
       <HomeThermostat />
+      <HomeBedtime />
       <HomeHouseLights house={widgets?.map} go={go} />
       {widgets?.petcare ? <HomeCare care={widgets.petcare} go={go} /> : null}
 

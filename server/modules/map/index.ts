@@ -48,6 +48,7 @@ import * as timerStart from './timer-start.ts';
 import * as weather from './weather.ts';
 import { houseControlRoutes } from './controls.ts';
 import { lightPanelView, setLightFromPanel } from './light-panel.ts';
+import { BEDTIME_MIGRATION, bedtimeState, changeBedtimeSettings, putHouseToBed, tomorrowFor } from './bedtime.ts';
 import { dinnerControl, dinnerRoute, isDinnerScript } from './dinner.ts';
 import { sonosMembers } from './music.ts';
 import {
@@ -1708,6 +1709,17 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     return json(result);
   }
 
+  // THE DÉISE (Jan 1): put the house to bed, from the wall (the tap is wall-fenced)
+  if (ctx.method === 'GET' && ctx.subPath === '/bedtime') {
+    return json({ ...bedtimeState(ctx.db, (await homeAssistant()) ?? null), tomorrow: tomorrowFor(ctx.db) });
+  }
+  if (ctx.method === 'POST' && ctx.subPath === '/bedtime') {
+    if (!inNets(ctx.ip || '127.0.0.1', wallNets() ?? '127.0.0.1,::1')) throw notFound();
+    const result = await putHouseToBed(ctx.db, await requiredHomeAssistant(), 'panel', 'the wall');
+    auditPanel(ctx.db, 'map.panel.bedtime', result.state.night, { off: result.off, nest: result.nest?.to ?? null, music: result.music.length, problems: result.problems.length });
+    return json(result);
+  }
+
   // THE DÉISE: a light's panel (press and hold its candle): what it can do, then a change, wall-fenced
   if (ctx.method === 'GET' && ctx.subPath.startsWith('/light/')) {
     const house = await requiredHomeAssistant();
@@ -1922,6 +1934,8 @@ export const map: BurrowModule = {
               updated_at TEXT NOT NULL
             );`,
     },
+    // THE DÉISE (Erik, Jan 1): put the house to bed
+    BEDTIME_MIGRATION,
   ],
 
   routes: [
@@ -1930,6 +1944,39 @@ export const map: BurrowModule = {
       actor: ctx => actorKey(ctx.actor), spells: visibleMapSpells,
       devices: (db, client, adults) => mapEntities(db, true).map(row => mapDevice(row, client?.getState(row.entity_id), client, adults)),
     }),
+    {
+      // THE DÉISE (Jan 1): put the house to bed, from the phone
+      method: 'GET',
+      path: '/bedtime',
+      scope: 'map:read',
+      handler: async (ctx) => ({ ...bedtimeState(ctx.db, (await homeAssistant()) ?? null), tomorrow: tomorrowFor(ctx.db) }),
+    },
+    {
+      method: 'POST',
+      path: '/bedtime',
+      scope: 'map:write',
+      handler: async (ctx) => {
+        mine(ctx);
+        const by = ctx.actor.kind === 'user' ? ctx.actor.user.name : 'someone';
+        const result = await putHouseToBed(ctx.db, await requiredHomeAssistant(), actorKey(ctx.actor), by);
+        audit(ctx.db, ctx.actor, 'map.bedtime', result.state.night, { off: result.off, nest: result.nest?.to ?? null, music: result.music.length, problems: result.problems.length });
+        return result;
+      },
+    },
+    {
+      // bedtime's settings: the time, the night temperature, the lights kept on, and the night sky or the clock
+      method: 'POST',
+      path: '/bedtime/settings',
+      scope: 'map:write',
+      handler: async (ctx) => {
+        mine(ctx);
+        const body = await ctx.body<Record<string, unknown>>();
+        if (!body || typeof body !== 'object' || Array.isArray(body)) throw badRequest('expected a JSON object');
+        const settings = changeBedtimeSettings(ctx.db, body);
+        audit(ctx.db, ctx.actor, 'map.bedtime.settings', 'bedtime', { fields: Object.keys(body).sort() });
+        return settings;
+      },
+    },
     {
       // THE DÉISE: a light's panel on the phone (press and hold its candle)
       method: 'GET',

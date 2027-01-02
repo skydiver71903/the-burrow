@@ -1,0 +1,24 @@
+/* THE DÉISE: the wall at night, once the house is put to bed (NightView.tsx). Above the board, under the timers. */
+.night { position: absolute; inset: 0; z-index: 60; margin: 0; padding: 0; border: 0; cursor: pointer; overflow: hidden; font-family: var(--wall-serif); text-align: left; -webkit-tap-highlight-color: transparent; }
+.night-sky { background: radial-gradient(ellipse at 70% 20%, var(--night-top) 0%, var(--night-mid) 45%, var(--night-low) 100%); color: var(--night-ink); }
+.night-stars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.night-stars circle { fill: var(--night-star); }
+.night-stars circle.is-twinkle { animation: night-twinkle ease-in-out infinite alternate; }
+@keyframes night-twinkle { from { opacity: .15; } to { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .night-stars circle.is-twinkle { animation: none; } }
+.night-moon { position: absolute; left: 1280px; top: 170px; width: 230px; height: 230px; border-radius: 50%; box-shadow: 0 0 90px 24px var(--moon-glow); pointer-events: none; }
+.night-moon svg { width: 100%; height: 100%; display: block; }
+.night-moon-dark { fill: var(--moon-dark); }
+.night-moon-lit { fill: var(--moon-lit); }
+.night-moon-name { position: absolute; left: 1195px; top: 420px; width: 400px; text-align: center; font: italic 24px var(--wall-serif); color: var(--night-dim); }
+.night-clock-small { position: absolute; left: 90px; bottom: 80px; display: flex; flex-direction: column; }
+.night-clock-small b { font: 300 120px/1 var(--wall-serif); color: var(--night-ink); }
+.night-clock-small i { font: italic 28px var(--wall-serif); color: var(--night-dim); }
+.night-lines { position: absolute; right: 90px; bottom: 92px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font: 26px var(--wall-serif); color: var(--night-dim); }
+.night-lines em { font-style: normal; color: var(--night-warm); }
+
+.night-amber { background: var(--amber-black); color: var(--amber); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.night-amber b { font: 300 380px/1 var(--wall-serif); color: var(--amber); text-shadow: 0 0 40px var(--amber-glow); }
+.night-amber i { font: italic 38px var(--wall-serif); color: var(--amber-dim); margin-top: 10px; }
+.night-amber .night-lines { position: static; flex-direction: row; gap: 90px; margin-top: 80px; font-size: 30px; color: var(--amber-dim); }
+.night-amber .night-lines em { color: var(--amber); }

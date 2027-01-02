@@ -41,6 +41,8 @@ type Counts = Record<string, number>;
  * argued for in writing rather than arrived at by forgetting.
  */
 export const NOT_IN_THE_EXPORT: Record<string, string> = {
+  map_bedtime_settings: "bedtime's time, night temperature, lights kept on and night view; if lost, back to 10 PM, 65°, the Night Stands and the night sky",
+  map_bedtime_nights: 'which nights the house was put to bed; only tonight matters, and tomorrow night starts fresh',
   grocery_lists: "which of the family's AnyList lists show on the Déise and which is the main one; Home Assistant lists them again on the next pass (all shown, the settings file's list the main one)",
   grocery_anylist: "which wall grocery item is which item on the family's AnyList list; AnyList holds its own items, and the next sync re-matches open items by name",
   deise_cal_events: 'a copy of the family\'s subscribed calendars (iCloud links, the venues), re-read within minutes of a restart',

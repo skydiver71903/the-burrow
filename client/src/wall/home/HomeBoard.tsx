@@ -1,3 +1,5 @@
+import { BedtimeCard, readWallBedtime } from '../../bedtime/BedtimeCard.tsx';
+import { useBedtime } from '../../bedtime/store.ts';
 import type { ReactNode } from 'react';
 import type { WallDoor, WallPanel } from '../contract.ts';
 import { usePensieveTurn, wallSlides } from '../../screens/PensieveWall.tsx';
@@ -66,6 +68,7 @@ export function HomeBoard({
   places?: readonly WallPlaceId[];
 }) {
   const blocks = panel?.blocks;
+  const bedtime = useBedtime(readWallBedtime);
   const turn = usePensieveTurn(wallSlides(blocks?.pensieve).length);
   const day = houseDay(now);
   const shown = wallPlacesToday(places, blocks?.grocery?.dinner, day, blocks?.map?.weather, now, blocks?.pensieve?.people, blocks?.calendar?.countdowns);
@@ -80,7 +83,8 @@ export function HomeBoard({
       {/* THE DÉISE: Erik's Spotify on the Echos (the Burrow's Sonos card, MusicCard.tsx, is kept but not shown). */}
       <DeiseMusicCard onOpen={() => onMusic?.()} />
       {/* THE DÉISE (2026-12-25): the house's To Do list, in place of the chore rings. */}
-      <TodoCard block={blocks?.todo} />
+      {/* THE DÉISE (Jan 1): from 10 PM to 6 AM the To Do card is Bedtime */}
+      {bedtime?.window ? <BedtimeCard state={bedtime} /> : <TodoCard block={blocks?.todo} />}
       {shown.includes('note') ? <div className="wall-place" data-place="note"><NoteSlip note={blocks?.owlery?.note} onOpen={() => onNote?.()} /></div> : null}
       <PhotoCard block={blocks?.pensieve} index={turn} onOpen={onMemories} />
       <GroceriesCard block={blocks?.grocery} onOpen={() => { openKitchenOn('groceries'); onDoor('kitchen'); }} />

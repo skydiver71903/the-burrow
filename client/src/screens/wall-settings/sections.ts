@@ -16,6 +16,7 @@ import * as dinner from './DinnerSection.tsx';
 import * as night from './NightHoursSection.tsx';
 import * as calendar from './CalendarSection.tsx';
 import * as note from './NoteSection.tsx';
+import * as bedtime from './BedtimeSection.tsx';
 
 /** What every section is handed: the signed-in parent and the app's navigation. */
 export type WallSettingsSectionProps = { me: Person; go: (href: string) => void };
@@ -33,6 +34,7 @@ export const WALL_SETTINGS_PATH = '/wall-settings';
 
 export const WALL_SETTINGS_SECTIONS: readonly WallSettingsSection[] = [
   { id: 'faces', label: 'Faces', lane: 'C', ready: faces.READY, Section: faces.FacesSection },
+  { id: 'bedtime', label: 'Bedtime', lane: 'DÉISE', ready: bedtime.READY, Section: bedtime.BedtimeSection },
   { id: 'countdowns', label: 'Countdowns', lane: 'D4', ready: countdowns.READY, Section: countdowns.CountdownsSection },
   { id: 'dinner', label: 'Dinner', lane: 'D10', ready: dinner.READY, Section: dinner.DinnerSection },
   { id: 'night', label: 'Night hours', lane: 'F', ready: night.READY, Section: night.NightHoursSection },

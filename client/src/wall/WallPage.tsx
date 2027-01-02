@@ -26,6 +26,9 @@ import { FrontPage, READY as FRONT_PAGE_READY } from './front/FrontPage.tsx';
 import { CalendarSaver } from './front/CalendarSaver.tsx';
 import { HolidayFrame } from './frames/HolidayFrame.tsx';
 import { calendarSaverShowing, setCalendarSaver } from './front/calendar-saver.ts';
+import { readWallBedtime } from '../bedtime/BedtimeCard.tsx';
+import { NightLayer } from '../bedtime/NightView.tsx';
+import { useBedtime } from '../bedtime/store.ts';
 import { openDayOn } from './views/WallDayDoor.tsx';
 import { WallFacesProvider } from './people/faces.tsx';
 import { wallPlacesOn, wallPlacesToday } from './home/places.ts';
@@ -327,6 +330,9 @@ function WallStage() {
   }), [reader, reload, moments]);
 
   const birthdays = panel?.blocks.calendar?.birthdays ?? [];
+  // THE DÉISE (Jan 1): put to bed tonight, and still before 6 AM
+  const bedtime = useBedtime(readWallBedtime);
+  const asleep = !!(bedtime?.window && bedtime.done);
   const lost = houseLostLine(heardAt, openedAt, now.getTime());
   // The home board's places whose lanes are on, less the dinner on a day with none and the weather
   // while there is no reading to say, the faces until one is chosen, and the countdown on a day with
@@ -382,10 +388,14 @@ function WallStage() {
           ? <FrontPage panel={panel} now={now} lost={lost} patActive={pat.active} openPhoto={openMemories} />
           : null}
         {/* THE DÉISE (Dec 30): on a birthday the takeover is the screensaver, and the calendar rests. */}
-        {birthdays.length && birthdayHours(now) && view === 'home' && !memories
+        {!asleep && birthdays.length && birthdayHours(now) && view === 'home' && !memories
           ? <BirthdayTakeover birthdays={birthdays} day={houseDay(now)} patActive={pat.active} pets={panel?.blocks.petcare?.pets ?? []} />
           : null}
-        {CALENDAR_SAVER && !(birthdays.length && birthdayHours(now)) && view === 'home' && !memories
+        {/* THE DÉISE (Jan 1): once the house is put to bed, the night sky (or clock) rests here until 6 AM */}
+        {asleep && view === 'home' && !memories
+          ? <NightLayer state={bedtime!} weather={panel?.blocks.weather} held={pat.active} />
+          : null}
+        {CALENDAR_SAVER && !asleep && !(birthdays.length && birthdayHours(now)) && view === 'home' && !memories
           ? <CalendarSaver patActive={pat.active} onOpen={() => { openDayOn('month'); setCalendarSaver(true); setView('day'); }} />
           : null}
         {/* What Pat just added by voice, with Undo (lane H, H3): read with the panel the moment her turn ends. Its z-index
